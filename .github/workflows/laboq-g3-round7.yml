@@ -1,0 +1,75 @@
+name: LaboQ G3 round 7 chronological reliability learning
+on:
+  push:
+    branches: [research/laboq-g3-specialist-20261202]
+    paths:
+      - 'research/laboq_g3_round7/**'
+      - '.github/workflows/laboq-g3-round7.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/laboq_g3_round7
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 pandas==2.2.3 scikit-learn==1.6.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: laboq-g3-specialist-results
+          run-id: 46884788287
+          github-token: ${{ github.token }}
+          path: prior_results/r1
+      - uses: actions/download-artifact@v4
+        with:
+          name: laboq-g3-round2-results
+          run-id: 46896317942
+          github-token: ${{ github.token }}
+          path: prior_results/r2
+      - uses: actions/download-artifact@v4
+        with:
+          name: laboq-g3-round3-results
+          run-id: 46903264526
+          github-token: ${{ github.token }}
+          path: prior_results/r3
+      - uses: actions/download-artifact@v4
+        with:
+          name: laboq-g3-nonrate-results
+          run-id: 46904779740
+          github-token: ${{ github.token }}
+          path: prior_results/r4
+      - uses: actions/download-artifact@v4
+        with:
+          name: laboq-g3-round5-results
+          run-id: 46921699498
+          github-token: ${{ github.token }}
+          path: prior_results/r5
+      - uses: actions/download-artifact@v4
+        with:
+          name: laboq-g3-round6-results
+          run-id: 46992117285
+          github-token: ${{ github.token }}
+          path: prior_results/r6
+      - name: Train and evaluate chronological model reliability
+        run: |
+          python -m py_compile research/laboq_g3_round7/reliability.py
+          python -u research/laboq_g3_round7/reliability.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laboq-g3-round7-results
+          path: |
+            g3_reliability_output/*.json
+            g3_reliability_output/*.csv
+          if-no-files-found: error
