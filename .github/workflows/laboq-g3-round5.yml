@@ -1,0 +1,59 @@
+name: LaboQ G3 matched integration round 5
+on:
+  push:
+    branches: [research/laboq-g3-specialist-20261202]
+    paths:
+      - 'research/laboq_g3_round5/**'
+      - '.github/workflows/laboq-g3-round5.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            research/laboq_g3_specialist
+            research/laboq_g3_round3
+            research/laboq_g3_nonrate
+            research/laboq_g3_round5
+          sparse-checkout-cone-mode: true
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 pandas==2.2.3 scikit-learn==1.6.1 joblib==1.4.2
+      - name: Prepare audited G3 schema
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/yuhevita-wq/keirin-market-analysis-/26cbd285ed266c4cdaa4cfdc0866320d3c047ddd/research/race_type_policy_20261202/train.py -o "$RUNNER_TEMP/contextual_schema.py"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"contextual_schema.py"
+          s=p.read_text()
+          for a,b in [('for grade in ("F1","F2","G3"):','for grade in ("G3",):'),('if len(races)<5000:','if len(races)<1000:')]:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_text(s)
+          PY
+          python -m py_compile research/laboq_g3_round5/run.py
+      - name: Compare matched models and learn integrated policies
+        run: python -u research/laboq_g3_round5/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laboq-g3-round5-results
+          path: |
+            g3_round2_output/*.json
+            g3_round2_output/*.csv
+            g3_round2_output/*.joblib
+            g3_round2_output/generated_round5_train.py
+          if-no-files-found: warn
