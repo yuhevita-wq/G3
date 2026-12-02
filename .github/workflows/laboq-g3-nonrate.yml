@@ -1,0 +1,55 @@
+name: LaboQ G3 non-rate feature learning
+on:
+  push:
+    branches: [research/laboq-g3-specialist-20261202]
+    paths:
+      - 'research/laboq_g3_nonrate/**'
+      - '.github/workflows/laboq-g3-nonrate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/laboq_g3_nonrate
+          sparse-checkout-cone-mode: true
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 pandas==2.2.3 scikit-learn==1.6.1 joblib==1.4.2
+      - name: Prepare audited G3 data adapter
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/yuhevita-wq/keirin-market-analysis-/26cbd285ed266c4cdaa4cfdc0866320d3c047ddd/research/race_type_policy_20261202/train.py -o "$RUNNER_TEMP/contextual_schema.py"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"contextual_schema.py"
+          s=p.read_text()
+          pairs=[('for grade in ("F1","F2","G3"):','for grade in ("G3",):'),('for year in (2025,2026):','for year in range(2022,2027):'),('if not "2025-01-01"<=date<="2026-10-31":continue','if not "2022-01-01"<=date<="2026-06-30":continue')]
+          for a,b in pairs:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_text(s)
+          PY
+          python -m py_compile "$RUNNER_TEMP/contextual_schema.py" research/laboq_g3_nonrate/train.py
+      - name: Train non-rate feature models and evaluate all five markets
+        run: python -u research/laboq_g3_nonrate/train.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laboq-g3-nonrate-results
+          path: |
+            g3_nonrate_output/*.json
+            g3_nonrate_output/*.csv
+            g3_nonrate_output/*.joblib
+          if-no-files-found: warn
