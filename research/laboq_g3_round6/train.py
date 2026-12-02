@@ -34,8 +34,15 @@ def settle():
     p=OUT/"g3_2026.sqlite.gz"
     url="https://raw.githubusercontent.com/yuhevita-wq/G3/a589d9597f93e1f8e47ae891303a7b2d8daa1fd5/data/ready/g3_2026.sqlite.gz"
     with urllib.request.urlopen(url,timeout=180) as f,p.open("wb") as w:shutil.copyfileobj(f,w)
-    digest=hashlib.sha256(p.read_bytes()).hexdigest()
-    assert digest=="1cc6c481334e003bfe4c565dfdc8d45a1f8ed4aeea06b08efa7fb679"
+    raw=p.read_bytes()
+    digest=hashlib.sha256(raw).hexdigest()
+    # Verify the exact Git blob recorded for the pinned source commit.
+    blob=hashlib.sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest()
+    expected_blob="20e85f10254cd285d175a6ade1773e4e0dd29b99"
+    if blob!=expected_blob or len(raw)!=17777105:
+        raise RuntimeError(f"Source integrity mismatch: git_blob={blob} bytes={len(raw)} sha256={digest}")
+    (OUT/"source_integrity.json").write_text(json.dumps(dict(commit="a589d9597f93e1f8e47ae891303a7b2d8daa1fd5",git_blob=blob,sha256=digest,bytes=len(raw)),indent=2))
+    print("SOURCE_INTEGRITY",blob,digest,len(raw),flush=True)
     db=p.with_suffix("")
     with gzip.open(p,"rb") as f,db.open("wb") as w:shutil.copyfileobj(f,w)
     payout=defaultdict(dict);stage={};dates={}
