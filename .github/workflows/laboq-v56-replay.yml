@@ -1,0 +1,55 @@
+name: LaboQ v56 frozen five-pool G3 replay
+on:
+  push:
+    branches: [laboq-current-source]
+    paths: ['.github/workflows/laboq-v56-replay.yml','research/laboq_v56_replay/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            laboq
+            data/ready
+            research/laboq_v56_replay
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and unpack original data
+        working-directory: laboq
+        run: |
+          cat data/part-*.xz > /tmp/laboq-v56-data.tar.xz
+          echo 'fcd0bd2cc2d4573d4621cb85d2ff517664c18303d5a3d203fc97734c0c4f4e0f  /tmp/laboq-v56-data.tar.xz' | sha256sum -c -
+          tar -xJf /tmp/laboq-v56-data.tar.xz
+          sha256sum -c replay/source-sha256.txt > /tmp/source-check.txt
+      - name: Original CLI example smoke test
+        working-directory: laboq
+        run: |
+          node replay/run.mjs replay/example.json > /tmp/v56-example.json
+          node -e 'const d=require("/tmp/v56-example.json");if(d.sourceCommit!=="202d33f073ca89d89eb0bf6de30108ad2497635a" || !d.venueDays.length)process.exit(1);console.log("SMOKE_OK",d.venueDays.length)'
+      - name: Match original archived cards and G3 official results
+        run: python -u research/laboq_v56_replay/prepare.py
+      - name: Run original unmodified CLI in monthly batches
+        run: |
+          for f in v56_replay_output/input-*.json; do
+            m=$(basename "$f" .json | cut -c7-)
+            echo "REPLAY $m"
+            node laboq/replay/run.mjs "$f" > "v56_replay_output/replay-$m.json"
+          done
+      - name: Independent settlement audit and aggregate results
+        run: python -u research/laboq_v56_replay/summarize.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laboq-v56-replay
+          path: |
+            v56_replay_output/coverage.json
+            v56_replay_output/summary.json
+            v56_replay_output/settlement-ledger.csv
+            v56_replay_output/replay-*.json
+          if-no-files-found: warn
