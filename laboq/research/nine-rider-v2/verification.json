@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "all": {
+    "n": 587,
+    "offered": 528,
+    "hits": 49,
+    "cost": 215500,
+    "returned": 411910,
+    "roi": 191.14153132250578,
+    "meanPoints": 3.6712095400340714
+  },
+  "october": {
+    "n": 183,
+    "offered": 165,
+    "hits": 13,
+    "cost": 65000,
+    "returned": 55870,
+    "roi": 85.95384615384616,
+    "meanPoints": 3.551912568306011
+  },
+  "rawPagesChecked": 587
+}

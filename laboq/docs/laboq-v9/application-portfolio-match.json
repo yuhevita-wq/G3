@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "races": 3239,
+  "points": 14742,
+  "mismatches": 0,
+  "modelFeatures": 18513,
+  "modelUnaffectedByAprilJune": true,
+  "ticketHash": "fe92959619a5c5927da1d0fd98b538fde497363cb3b1b535fce1a96ddd8bc2e5",
+  "mask": 1,
+  "strategy": "C"
+}

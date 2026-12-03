@@ -1,0 +1,501 @@
+{
+  "protocol": {
+    "discovery": "2026-02",
+    "confirmation": "2026-05..2026-06",
+    "history": "2025-01-01から各レース前日",
+    "model": "公開版55、none/all中心案、各組100円",
+    "families": [
+      [
+        "lineCount"
+      ],
+      [
+        "soloCount"
+      ],
+      [
+        "maxLineLength"
+      ],
+      [
+        "pairAgreement"
+      ],
+      [
+        "typeRoleHead"
+      ],
+      [
+        "typeRolePair"
+      ],
+      [
+        "headsRelation"
+      ],
+      [
+        "headsRoles"
+      ],
+      [
+        "primaryHeadAgreement"
+      ],
+      [
+        "trackGap"
+      ],
+      [
+        "trackSample"
+      ],
+      [
+        "trackHeadRole"
+      ],
+      [
+        "trackPairLine"
+      ],
+      [
+        "typeGap"
+      ],
+      [
+        "typeSample"
+      ],
+      [
+        "typeHeadRole"
+      ],
+      [
+        "typePairLine"
+      ],
+      [
+        "lengthGap"
+      ],
+      [
+        "lengthSample"
+      ],
+      [
+        "lengthHeadRole"
+      ],
+      [
+        "lengthPairLine"
+      ],
+      [
+        "roleGap"
+      ],
+      [
+        "roleSample"
+      ],
+      [
+        "roleHeadRole"
+      ],
+      [
+        "rolePairLine"
+      ],
+      [
+        "grade",
+        "typeRolePair"
+      ],
+      [
+        "grade",
+        "headsRelation"
+      ],
+      [
+        "stage",
+        "headsRelation"
+      ],
+      [
+        "grade",
+        "typeRoleHead"
+      ],
+      [
+        "class",
+        "pairAgreement"
+      ],
+      [
+        "day",
+        "primaryHeadAgreement"
+      ]
+    ],
+    "discoveryFilter": "100レース以上、全体比的中率1.25倍以上、1点あたり的中頻度も全体以上、対補集合の片側Fisher検定にBH補正5%",
+    "confirmationFilter": "凍結候補のみ、100レース以上、的中率・1点あたり的中頻度が確認期間全体を上回る、対補集合の片側Fisher検定にHolm補正5%",
+    "money": "払戻がある同条件の全購入を計上。欠損を払戻ゼロにしない。ROIは別表示し得意マークを購入推奨にしない。",
+    "limitations": "両期間は従来研究で観測済み。今回の条件は2月だけで選ぶ時系列分割であり、完全な未知期間ではない。重複条件を加点しない。"
+  },
+  "baseline": {
+    "discovery": {
+      "n": 1958,
+      "hits": 289,
+      "hitRate": 14.759959141981614,
+      "points": 19429,
+      "meanPoints": 9.92288049029622,
+      "hitPerPoint": 0.014874671882237891,
+      "priced": 1893,
+      "cost": 1866900,
+      "returned": 1948820,
+      "roi": 104.38802292570571,
+      "net": 81920
+    },
+    "confirmation": {
+      "n": 4083,
+      "hits": 646,
+      "hitRate": 15.821699730590252,
+      "points": 39419,
+      "meanPoints": 9.654420769042371,
+      "hitPerPoint": 0.016388036226185343,
+      "priced": 3523,
+      "cost": 3423300,
+      "returned": 2197910,
+      "roi": 64.20442263313177,
+      "net": -1225390
+    }
+  },
+  "testCount": 106,
+  "candidates": [
+    {
+      "fields": [
+        "typeRolePair"
+      ],
+      "values": [
+        "◎○の組一致"
+      ],
+      "discovery": {
+        "n": 401,
+        "hits": 80,
+        "hitRate": 19.950124688279303,
+        "points": 3097,
+        "meanPoints": 7.723192019950124,
+        "hitPerPoint": 0.02583144979011947,
+        "priced": 394,
+        "cost": 302700,
+        "returned": 603790,
+        "roi": 199.46812025107366,
+        "net": 301090,
+        "p": 0.0009014534701114626,
+        "adjustedP": 0.008404446153666973
+      },
+      "confirmation": {
+        "n": 992,
+        "hits": 210,
+        "hitRate": 21.169354838709676,
+        "points": 7876,
+        "meanPoints": 7.939516129032258,
+        "hitPerPoint": 0.026663280853224988,
+        "priced": 932,
+        "cost": 730900,
+        "returned": 498360,
+        "roi": 68.18443015460392,
+        "net": -232540,
+        "p": 1.4995354572359974e-07,
+        "adjustedP": 5.99814182894399e-07
+      },
+      "accepted": true
+    },
+    {
+      "fields": [
+        "headsRelation"
+      ],
+      "values": [
+        "同ライン2人"
+      ],
+      "discovery": {
+        "n": 170,
+        "hits": 45,
+        "hitRate": 26.470588235294116,
+        "points": 914,
+        "meanPoints": 5.376470588235295,
+        "hitPerPoint": 0.04923413566739606,
+        "priced": 168,
+        "cost": 90600,
+        "returned": 77360,
+        "roi": 85.38631346578366,
+        "net": -13240,
+        "p": 2.1214403426291312e-05,
+        "adjustedP": 0.0005621816907967198
+      },
+      "confirmation": {
+        "n": 406,
+        "hits": 133,
+        "hitRate": 32.758620689655174,
+        "points": 2180,
+        "meanPoints": 5.369458128078818,
+        "hitPerPoint": 0.06100917431192661,
+        "priced": 382,
+        "cost": 204400,
+        "returned": 172130,
+        "roi": 84.21232876712328,
+        "net": -32270,
+        "p": 1.8699800315640662e-19,
+        "adjustedP": 1.1219880189384397e-18
+      },
+      "accepted": true
+    },
+    {
+      "fields": [
+        "typePairLine"
+      ],
+      "values": [
+        "同ライン"
+      ],
+      "discovery": {
+        "n": 580,
+        "hits": 131,
+        "hitRate": 22.586206896551722,
+        "points": 5791,
+        "meanPoints": 9.98448275862069,
+        "hitPerPoint": 0.02262130892764635,
+        "priced": 568,
+        "cost": 565200,
+        "returned": 441260,
+        "roi": 78.07147912243454,
+        "net": -123940,
+        "p": 6.075842905705156e-10,
+        "adjustedP": 3.220196740023733e-08
+      },
+      "confirmation": {
+        "n": 1180,
+        "hits": 303,
+        "hitRate": 25.677966101694917,
+        "points": 11652,
+        "meanPoints": 9.874576271186442,
+        "hitPerPoint": 0.026004119464469618,
+        "priced": 1087,
+        "cost": 1068600,
+        "returned": 789480,
+        "roi": 73.87984278495227,
+        "net": -279120,
+        "p": 1.8656603788568722e-26,
+        "adjustedP": 1.4925283030854978e-25
+      },
+      "accepted": true
+    },
+    {
+      "fields": [
+        "lengthPairLine"
+      ],
+      "values": [
+        "同ライン"
+      ],
+      "discovery": {
+        "n": 407,
+        "hits": 81,
+        "hitRate": 19.9017199017199,
+        "points": 3910,
+        "meanPoints": 9.606879606879607,
+        "hitPerPoint": 0.02071611253196931,
+        "priced": 391,
+        "cost": 371500,
+        "returned": 215510,
+        "roi": 58.01076716016151,
+        "net": -155990,
+        "p": 0.0008963402910057769,
+        "adjustedP": 0.008404446153666973
+      },
+      "confirmation": {
+        "n": 831,
+        "hits": 232,
+        "hitRate": 27.918170878459687,
+        "points": 7855,
+        "meanPoints": 9.452466907340554,
+        "hitPerPoint": 0.029535327816677275,
+        "priced": 778,
+        "cost": 725200,
+        "returned": 510080,
+        "roi": 70.33645890788748,
+        "net": -215120,
+        "p": 3.57943346843364e-24,
+        "adjustedP": 2.505603427903548e-23
+      },
+      "accepted": true
+    },
+    {
+      "fields": [
+        "roleGap"
+      ],
+      "values": [
+        "15pt以上"
+      ],
+      "discovery": {
+        "n": 629,
+        "hits": 121,
+        "hitRate": 19.236883942766294,
+        "points": 5807,
+        "meanPoints": 9.232114467408586,
+        "hitPerPoint": 0.02083692095746513,
+        "priced": 619,
+        "cost": 570100,
+        "returned": 376390,
+        "roi": 66.02175057007543,
+        "net": -193710,
+        "p": 0.0001026823760919085,
+        "adjustedP": 0.0021768663731484604
+      },
+      "confirmation": {
+        "n": 1200,
+        "hits": 218,
+        "hitRate": 18.166666666666668,
+        "points": 10739,
+        "meanPoints": 8.949166666666667,
+        "hitPerPoint": 0.020299841698482167,
+        "priced": 1110,
+        "cost": 980000,
+        "returned": 537050,
+        "roi": 54.80102040816327,
+        "net": -442950,
+        "p": 0.004959775725523789,
+        "adjustedP": 0.009919551451047578
+      },
+      "accepted": true
+    },
+    {
+      "fields": [
+        "rolePairLine"
+      ],
+      "values": [
+        "同ライン"
+      ],
+      "discovery": {
+        "n": 484,
+        "hits": 126,
+        "hitRate": 26.03305785123967,
+        "points": 4733,
+        "meanPoints": 9.77892561983471,
+        "hitPerPoint": 0.0266215930699345,
+        "priced": 474,
+        "cost": 459300,
+        "returned": 386790,
+        "roi": 84.21293272371,
+        "net": -72510,
+        "p": 1.4316067053213938e-14,
+        "adjustedP": 1.5175031076406775e-12
+      },
+      "confirmation": {
+        "n": 1061,
+        "hits": 285,
+        "hitRate": 26.861451460885956,
+        "points": 10248,
+        "meanPoints": 9.658812441093309,
+        "hitPerPoint": 0.02781030444964871,
+        "priced": 997,
+        "cost": 954400,
+        "returned": 643190,
+        "roi": 67.39207879295893,
+        "net": -311210,
+        "p": 4.49024405541755e-28,
+        "adjustedP": 4.0412196498757946e-27
+      },
+      "accepted": true
+    },
+    {
+      "fields": [
+        "grade",
+        "typeRolePair"
+      ],
+      "values": [
+        "F2",
+        "◎○の組一致"
+      ],
+      "discovery": {
+        "n": 240,
+        "hits": 55,
+        "hitRate": 22.916666666666668,
+        "points": 1753,
+        "meanPoints": 7.304166666666666,
+        "hitPerPoint": 0.03137478608100399,
+        "priced": 236,
+        "cost": 172300,
+        "returned": 545410,
+        "roi": 316.5467208357516,
+        "net": 373110,
+        "p": 0.00020689113058070796,
+        "adjustedP": 0.003132922834507863
+      },
+      "confirmation": {
+        "n": 600,
+        "hits": 153,
+        "hitRate": 25.5,
+        "points": 4557,
+        "meanPoints": 7.595,
+        "hitPerPoint": 0.03357472021066491,
+        "priced": 600,
+        "cost": 455700,
+        "returned": 380050,
+        "roi": 83.39916611806012,
+        "net": -75650,
+        "p": 1.88376966556266e-11,
+        "adjustedP": 9.418848327813299e-11
+      },
+      "accepted": true
+    },
+    {
+      "fields": [
+        "stage",
+        "headsRelation"
+      ],
+      "values": [
+        "A12|予選",
+        "3人以上"
+      ],
+      "discovery": {
+        "n": 147,
+        "hits": 42,
+        "hitRate": 28.571428571428573,
+        "points": 1642,
+        "meanPoints": 11.170068027210885,
+        "hitPerPoint": 0.025578562728380026,
+        "priced": 145,
+        "cost": 161600,
+        "returned": 115930,
+        "roi": 71.73886138613861,
+        "net": -45670,
+        "p": 5.133588334693202e-06,
+        "adjustedP": 0.00018138678782582648
+      },
+      "confirmation": {
+        "n": 312,
+        "hits": 59,
+        "hitRate": 18.91025641025641,
+        "points": 3560,
+        "meanPoints": 11.41025641025641,
+        "hitPerPoint": 0.01657303370786517,
+        "priced": 305,
+        "cost": 349300,
+        "returned": 158300,
+        "roi": 45.31920984826797,
+        "net": -191000,
+        "p": 0.07236419194921737,
+        "adjustedP": 0.07236419194921737
+      },
+      "accepted": false
+    },
+    {
+      "fields": [
+        "day",
+        "primaryHeadAgreement"
+      ],
+      "values": [
+        "1日目",
+        3
+      ],
+      "discovery": {
+        "n": 234,
+        "hits": 54,
+        "hitRate": 23.076923076923077,
+        "points": 1830,
+        "meanPoints": 7.82051282051282,
+        "hitPerPoint": 0.029508196721311476,
+        "priced": 229,
+        "cost": 178800,
+        "returned": 181400,
+        "roi": 101.45413870246085,
+        "net": 2600,
+        "p": 0.00019654376136545856,
+        "adjustedP": 0.003132922834507863
+      },
+      "confirmation": {
+        "n": 547,
+        "hits": 111,
+        "hitRate": 20.29250457038391,
+        "points": 4463,
+        "meanPoints": 8.159049360146252,
+        "hitPerPoint": 0.024871162894913736,
+        "priced": 522,
+        "cost": 427100,
+        "returned": 250670,
+        "roi": 58.69117302739405,
+        "net": -176430,
+        "p": 0.001635146132321008,
+        "adjustedP": 0.004905438396963024
+      },
+      "accepted": true
+    }
+  ]
+}

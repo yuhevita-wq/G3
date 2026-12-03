@@ -1,0 +1,10 @@
+{
+  "targets": 8192,
+  "statusCounts": {
+    "fetched_final": 7416,
+    "existing_cache": 776
+  },
+  "conditionedOnResults": false,
+  "archiveType": "historical final boards",
+  "manifestSha256": "3da080119d93617abd4f889d7fb3a7dc5b2cf5b8dbcc03eb0b0e5f838f8f8c7f"
+}

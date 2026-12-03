@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "rawPagesChecked": 587,
+  "all": {
+    "n": 587,
+    "hits": 67,
+    "cost": 597300,
+    "returned": 736670
+  },
+  "october": {
+    "n": 183,
+    "hits": 18,
+    "cost": 183900,
+    "returned": 185720
+  }
+}

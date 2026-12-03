@@ -1,0 +1,212 @@
+{
+  "training_races": 30747,
+  "points": {
+    "wide": 2,
+    "quinella": 2,
+    "exacta": 2,
+    "trio": 4,
+    "trifecta": 6
+  },
+  "2026-07_to_08": {
+    "eligible_races": 4299,
+    "published_line_races": 3777,
+    "baseline_common_races": 4227,
+    "results": {
+      "ml": {
+        "races": 4227,
+        "podium_log_loss": 4.483535068868963,
+        "top3_brier": 0.202576486959263,
+        "markets": {
+          "wide": {
+            "settled_races": 3732,
+            "stake_yen": 746400,
+            "payout_yen": 586580,
+            "hit_races": 2701,
+            "hit_rate": 0.6389874615566595,
+            "return_rate": 0.7858788853161843
+          },
+          "quinella": {
+            "settled_races": 3732,
+            "stake_yen": 746400,
+            "payout_yen": 531150,
+            "hit_races": 1863,
+            "hit_rate": 0.44073811213626685,
+            "return_rate": 0.7116157556270096
+          },
+          "exacta": {
+            "settled_races": 3732,
+            "stake_yen": 746400,
+            "payout_yen": 566450,
+            "hit_races": 1397,
+            "hit_rate": 0.33049444050153776,
+            "return_rate": 0.7589094319399786
+          },
+          "trio": {
+            "settled_races": 3732,
+            "stake_yen": 1492800,
+            "payout_yen": 1156170,
+            "hit_races": 2049,
+            "hit_rate": 0.48474095102909864,
+            "return_rate": 0.7744975884244373
+          },
+          "trifecta": {
+            "settled_races": 3732,
+            "stake_yen": 2239200,
+            "payout_yen": 1610480,
+            "hit_races": 1214,
+            "hit_rate": 0.28720132481665483,
+            "return_rate": 0.719221150410861
+          }
+        }
+      },
+      "site_probability_baseline": {
+        "races": 4227,
+        "podium_log_loss": 5.203869754899348,
+        "top3_brier": 0.22832256959653183,
+        "markets": {
+          "wide": {
+            "settled_races": 3732,
+            "stake_yen": 746400,
+            "payout_yen": 566790,
+            "hit_races": 1990,
+            "hit_rate": 0.4707830612727703,
+            "return_rate": 0.7593649517684887
+          },
+          "quinella": {
+            "settled_races": 3732,
+            "stake_yen": 746400,
+            "payout_yen": 534440,
+            "hit_races": 1069,
+            "hit_rate": 0.252898036432458,
+            "return_rate": 0.7160235798499464
+          },
+          "exacta": {
+            "settled_races": 3732,
+            "stake_yen": 746400,
+            "payout_yen": 559670,
+            "hit_races": 647,
+            "hit_rate": 0.15306363851431276,
+            "return_rate": 0.7498258306538049
+          },
+          "trio": {
+            "settled_races": 3732,
+            "stake_yen": 1492800,
+            "payout_yen": 1025230,
+            "hit_races": 1183,
+            "hit_rate": 0.27986751833451623,
+            "return_rate": 0.6867832261521972
+          },
+          "trifecta": {
+            "settled_races": 3732,
+            "stake_yen": 2239200,
+            "payout_yen": 1665670,
+            "hit_races": 403,
+            "hit_rate": 0.09533948426780223,
+            "return_rate": 0.7438683458377993
+          }
+        }
+      }
+    }
+  },
+  "2026-09_to_10": {
+    "eligible_races": 4104,
+    "published_line_races": 1568,
+    "baseline_common_races": 4102,
+    "results": {
+      "ml": {
+        "races": 4102,
+        "podium_log_loss": 4.581841576891769,
+        "top3_brier": 0.20170255998049447,
+        "markets": {
+          "wide": {
+            "settled_races": 1579,
+            "stake_yen": 315800,
+            "payout_yen": 246320,
+            "hit_races": 2554,
+            "hit_rate": 0.6226231106777181,
+            "return_rate": 0.7799873337555415
+          },
+          "quinella": {
+            "settled_races": 1579,
+            "stake_yen": 315800,
+            "payout_yen": 239180,
+            "hit_races": 1674,
+            "hit_rate": 0.4080936128717699,
+            "return_rate": 0.7573780873970868
+          },
+          "exacta": {
+            "settled_races": 1579,
+            "stake_yen": 315800,
+            "payout_yen": 235700,
+            "hit_races": 1169,
+            "hit_rate": 0.28498293515358364,
+            "return_rate": 0.7463584547181761
+          },
+          "trio": {
+            "settled_races": 1579,
+            "stake_yen": 631600,
+            "payout_yen": 451600,
+            "hit_races": 1806,
+            "hit_rate": 0.4402730375426621,
+            "return_rate": 0.7150094996833439
+          },
+          "trifecta": {
+            "settled_races": 1579,
+            "stake_yen": 947400,
+            "payout_yen": 667070,
+            "hit_races": 956,
+            "hit_rate": 0.23305704534373475,
+            "return_rate": 0.704105974245303
+          }
+        }
+      },
+      "site_probability_baseline": {
+        "races": 4102,
+        "podium_log_loss": 5.078334765357572,
+        "top3_brier": 0.21848513904195704,
+        "markets": {
+          "wide": {
+            "settled_races": 1579,
+            "stake_yen": 315800,
+            "payout_yen": 239250,
+            "hit_races": 2274,
+            "hit_rate": 0.5543637250121892,
+            "return_rate": 0.7575997466751109
+          },
+          "quinella": {
+            "settled_races": 1579,
+            "stake_yen": 315800,
+            "payout_yen": 232370,
+            "hit_races": 1310,
+            "hit_rate": 0.31935641150658217,
+            "return_rate": 0.7358138062064598
+          },
+          "exacta": {
+            "settled_races": 1579,
+            "stake_yen": 315800,
+            "payout_yen": 225440,
+            "hit_races": 779,
+            "hit_rate": 0.18990736226231106,
+            "return_rate": 0.7138695376820773
+          },
+          "trio": {
+            "settled_races": 1579,
+            "stake_yen": 631600,
+            "payout_yen": 434330,
+            "hit_races": 1470,
+            "hit_rate": 0.3583617747440273,
+            "return_rate": 0.6876662444585181
+          },
+          "trifecta": {
+            "settled_races": 1579,
+            "stake_yen": 947400,
+            "payout_yen": 596250,
+            "hit_races": 528,
+            "hit_rate": 0.128717698683569,
+            "return_rate": 0.6293540215326155
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+'use client';
+import {useState} from 'react';
+import {BET_KINDS,BET_LABELS,type BetKind,type SevenMarkets} from '@/lib/seven-markets';
+const time=(s:string|null|undefined)=>s?new Date(s).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false}):'未確認';
+export default function SevenMarketBoard({book,loading,onRefresh}:{book:SevenMarkets|null;loading:boolean;onRefresh:()=>void}){
+ const [kind,setKind]=useState<BetKind>('trifecta'),[find,setFind]=useState('');const market=book?.markets[kind],quotes=Object.entries(market?.quotes??{}).filter(([k])=>!find||k.includes(find.replaceAll('=','-'))).sort((a,b)=>a[1].low-b[1].low);
+ return <section className="filter-card"><div className="v9-title"><h2>全7券種の実オッズ</h2><button className="outline-button" onClick={onRefresh} disabled={loading}>{loading?'取得中…':'価格を更新して再比較'}</button></div><div className="scope-buttons" role="tablist" aria-label="券種ごとのオッズ">{BET_KINDS.map(k=><button key={k} role="tab" aria-selected={kind===k} className={kind===k?'scope active':'scope'} onClick={()=>{setKind(k);setFind('');}}>{BET_LABELS[k]}</button>)}</div>
+ {market?<><p><strong>{market.status==='available'?'取得済':market.status==='not_offered'?'未発売':market.status==='partial'?'一部取得':market.status==='failed'?'取得失敗':'未取得'}</strong> · {market.message} · {market.phase==='final'?'確定オッズ・事後比較':market.phase==='pre_race'?'発走前の価格':'価格時点未確認'}</p><small>オッズ時刻 {time(market.observedAt)} ／ 取得 {time(market.fetchedAt)}<br/>投票締切 {time(book?.deadline)} · <a href={market.source} target="_blank" rel="noreferrer">取得元</a></small><label className="field-label" htmlFor="haruq-odds-find">組番検索</label><input id="haruq-odds-find" value={find} onChange={e=>setFind(e.target.value)} placeholder="1-2"/><div className="v9-odds-grid">{quotes.slice(0,100).map(([key,q])=><div key={key}><strong>{key}</strong><span>{q.low.toFixed(1)}{q.high!==q.low?'〜'+q.high.toFixed(1):''}</span></div>)}</div>{quotes.length>100&&<small>価格順で先頭100組を表示。検索で全組番を確認できます。</small>}{kind==='wide'&&<p>下限・上限を区別しています。収支は実際の確定払戻で計算し、複数同時的中を含むため単一の合成オッズは表示しません。</p>}</>:<p>{loading?'取得しています…':'オッズ未取得'}</p>}
+ </section>;
+}

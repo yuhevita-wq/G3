@@ -1,0 +1,144 @@
+{
+  "periods": [
+    "2025年",
+    "2026年1〜3月",
+    "2026年4〜6月"
+  ],
+  "baseline": [
+    {
+      "n": 4955,
+      "stake": 991000,
+      "paid": 747990,
+      "roi": 0.7547830474268415,
+      "withoutTop": 0.7501311806256307,
+      "days": 796,
+      "positive": 208
+    },
+    {
+      "n": 2526,
+      "stake": 505200,
+      "paid": 434370,
+      "roi": 0.8597980997624703,
+      "withoutTop": 0.8523950910530483,
+      "days": 583,
+      "positive": 219
+    },
+    {
+      "n": 1954,
+      "stake": 390800,
+      "paid": 336830,
+      "roi": 0.8618986693961106,
+      "withoutTop": 0.8493858751279427,
+      "days": 410,
+      "positive": 140
+    }
+  ],
+  "two": {
+    "candidates": 463,
+    "leader": {
+      "conditions": [
+        "同ライン役割で軸△",
+        "軸に上位印が2軸以上"
+      ],
+      "train": {
+        "n": 111,
+        "stake": 22200,
+        "paid": 20540,
+        "roi": 0.9252252252252252,
+        "withoutTop": 0.8693693693693694,
+        "days": 106,
+        "positive": 39
+      },
+      "validation": {
+        "n": 61,
+        "stake": 12200,
+        "paid": 12140,
+        "roi": 0.9950819672131147,
+        "withoutTop": 0.9016393442622951,
+        "days": 57,
+        "positive": 22
+      }
+    },
+    "test": {
+      "n": 50,
+      "stake": 10000,
+      "paid": 10960,
+      "roi": 1.096,
+      "withoutTop": 0.977,
+      "days": 46,
+      "positive": 21
+    },
+    "deploy": false
+  },
+  "one": {
+    "candidates": 1648,
+    "leader": {
+      "conditions": [
+        "同バンクで相手△",
+        "同レース種別で相手が上位印"
+      ],
+      "train": {
+        "n": 196,
+        "stake": 19600,
+        "paid": 20190,
+        "roi": 1.0301020408163266,
+        "withoutTop": 0.9653061224489796,
+        "days": 163,
+        "positive": 50
+      },
+      "validation": {
+        "n": 166,
+        "stake": 16600,
+        "paid": 16470,
+        "roi": 0.9921686746987952,
+        "withoutTop": 0.9228915662650602,
+        "days": 136,
+        "positive": 48
+      }
+    },
+    "test": {
+      "n": 183,
+      "stake": 18300,
+      "paid": 17400,
+      "roi": 0.9508196721311475,
+      "withoutTop": 0.8918032786885246,
+      "days": 138,
+      "positive": 46
+    },
+    "deploy": false
+  },
+  "direct": {
+    "candidates": 96,
+    "leader": {
+      "policy": "role/○▲/same",
+      "train": {
+        "n": 1309,
+        "stake": 130900,
+        "paid": 111130,
+        "roi": 0.8489686783804431,
+        "withoutTop": 0.8337662337662337,
+        "days": 676,
+        "positive": 198
+      },
+      "validation": {
+        "n": 736,
+        "stake": 73600,
+        "paid": 72590,
+        "roi": 0.9862771739130435,
+        "withoutTop": 0.9479619565217391,
+        "days": 421,
+        "positive": 152
+      }
+    },
+    "test": {
+      "n": 499,
+      "stake": 49900,
+      "paid": 51540,
+      "roi": 1.032865731462926,
+      "withoutTop": 0.9603206412825651,
+      "days": 282,
+      "positive": 98
+    },
+    "deploy": false
+  }
+}

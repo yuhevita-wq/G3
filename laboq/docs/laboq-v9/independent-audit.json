@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "officialPagesCompared": 8192,
+  "quoteCellsCompared": 3065944,
+  "payoutRangeChecks": 59424,
+  "cappedWinningPrices": 1,
+  "domMismatches": 0,
+  "portfolios": 310,
+  "ledgerRows": 1004090,
+  "cashMismatches": 0,
+  "monthlyMismatches": 0,
+  "hashMismatches": 0,
+  "multiplicityDiagnostic": {
+    "method": "2000 paired day-cluster bootstrap samples, studentized max over310; post-selection diagnostic, not pristine unknown validation",
+    "days": 61,
+    "selectedProfitCI95": [
+      -324465.75,
+      522211.75
+    ],
+    "selectedFamilywiseP": 0.9995002498750625,
+    "bestObservedStudentizedMean": 0.7883456996812481
+  }
+}

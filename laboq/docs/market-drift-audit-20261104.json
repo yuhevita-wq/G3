@@ -1,0 +1,633 @@
+{
+  "audit": {
+    "inputs": 12387,
+    "matched": 8241,
+    "noMarket": 4146,
+    "invalidMarket": 0,
+    "missingLine": 278,
+    "errors": [],
+    "ties": 53
+  },
+  "stages": {
+    "v13": {
+      "races": 8241,
+      "generated": 7318,
+      "meanPoints": 54.40067952918335,
+      "popularShare": 0.21082942661617693,
+      "marketDensity": 2.1903922089298034,
+      "meanRank": 0.35746758979279375,
+      "hits": 3375
+    },
+    "v17": {
+      "races": 8241,
+      "generated": 6138,
+      "meanPoints": 10.456133964324717,
+      "popularShare": 0.2890839397119813,
+      "marketDensity": 2.9105499644148165,
+      "meanRank": 0.30086965187943,
+      "hits": 985
+    },
+    "v18": {
+      "races": 8241,
+      "generated": 8146,
+      "meanPoints": 44.69227035553938,
+      "popularShare": 0.3241777547425064,
+      "marketDensity": 3.1212517140031815,
+      "meanRank": 0.2682106991369778,
+      "hits": 4126
+    },
+    "v19": {
+      "races": 8241,
+      "generated": 8146,
+      "meanPoints": 17.72515471423371,
+      "popularShare": 0.4086061814863561,
+      "marketDensity": 4.443544262319376,
+      "meanRank": 0.22320296524858751,
+      "hits": 2339
+    },
+    "v20": {
+      "races": 8241,
+      "generated": 8146,
+      "meanPoints": 28.9515835456862,
+      "popularShare": 0.3530327113300934,
+      "marketDensity": 3.5885506719067752,
+      "meanRank": 0.2525655455078499,
+      "hits": 3158
+    },
+    "v23": {
+      "races": 8241,
+      "generated": 8236,
+      "meanPoints": 32.29062007037981,
+      "popularShare": 0.33090171144626057,
+      "marketDensity": 3.3040341052600857,
+      "meanRank": 0.26657007838849595,
+      "hits": 3337
+    },
+    "v24": {
+      "races": 8241,
+      "generated": 8234,
+      "meanPoints": 13.504186385147433,
+      "popularShare": 0.4099735619267773,
+      "marketDensity": 4.151670167096672,
+      "meanRank": 0.22280737704893436,
+      "hits": 1917
+    },
+    "v25": {
+      "races": 8241,
+      "generated": 8240,
+      "meanPoints": 14.70816648464992,
+      "popularShare": 0.4085007738941814,
+      "marketDensity": 4.13434345270742,
+      "meanRank": 0.2236058711908492,
+      "hits": 2040
+    },
+    "v30": {
+      "races": 8241,
+      "generated": 8240,
+      "meanPoints": 8.893702220604295,
+      "popularShare": 0.44970783828093674,
+      "marketDensity": 4.512053971888146,
+      "meanRank": 0.19935814520692868,
+      "hits": 1495
+    },
+    "v31": {
+      "races": 8241,
+      "generated": 8240,
+      "meanPoints": 11.706103628200461,
+      "popularShare": 0.4415165006889914,
+      "marketDensity": 4.428053191224537,
+      "meanRank": 0.20196438212657308,
+      "hits": 1899
+    },
+    "v33": {
+      "races": 8241,
+      "generated": 8240,
+      "meanPoints": 11.719451522873438,
+      "popularShare": 0.49535553345329253,
+      "marketDensity": 5.021386420463944,
+      "meanRank": 0.17406958971773814,
+      "hits": 2077
+    },
+    "v35": {
+      "races": 8241,
+      "generated": 8240,
+      "meanPoints": 14.112607693241111,
+      "popularShare": 0.503115150046672,
+      "marketDensity": 4.9903453157708055,
+      "meanRank": 0.16960466151047007,
+      "hits": 2477
+    },
+    "v36": {
+      "races": 8241,
+      "generated": 8240,
+      "meanPoints": 14.112607693241111,
+      "popularShare": 0.503115150046672,
+      "marketDensity": 4.9903453157708055,
+      "meanRank": 0.16960466151047007,
+      "hits": 2477
+    },
+    "repaired": {
+      "races": 8241,
+      "generated": 8240,
+      "meanPoints": 15.359301055697124,
+      "popularShare": 0.4185692358917935,
+      "marketDensity": 4.175130971928427,
+      "meanRank": 0.21848092315373457,
+      "hits": 2164
+    }
+  },
+  "transitions": {
+    "v18>v19": {
+      "races": 8146,
+      "changed": 7557,
+      "equalCount": 614,
+      "liftDelta": 10771.395098583687,
+      "rankDelta": -366.63300025482675,
+      "popularDelta": 687.7539642553868,
+      "pointDelta": -222236,
+      "liftUp": 5370,
+      "liftDown": 2187,
+      "removed": 233536,
+      "added": 11300,
+      "addedRankSum": 4491.756996909965,
+      "removedRankSum": 78466.30993152504,
+      "comparableChanges": 1267,
+      "removedVsAddedRank": -43.87142372598046,
+      "densityDelta95": [
+        1.255360307248037,
+        1.3890896743880445
+      ]
+    },
+    "v19>v20": {
+      "races": 8146,
+      "changed": 6067,
+      "equalCount": 2079,
+      "liftDelta": -6964.777787500946,
+      "rankDelta": 239.1875787919476,
+      "popularDelta": -452.70148789291113,
+      "pointDelta": 92517,
+      "liftUp": 1753,
+      "liftDown": 4314,
+      "removed": 5060,
+      "added": 97577,
+      "addedRankSum": 31139.35948769164,
+      "removedRankSum": 1746.4783287814653,
+      "comparableChanges": 169,
+      "removedVsAddedRank": 4.685795666643846,
+      "densityDelta95": [
+        -0.9025913296780105,
+        -0.8100588938114924
+      ]
+    },
+    "v23>v24": {
+      "races": 8234,
+      "changed": 8234,
+      "equalCount": 0,
+      "liftDelta": 6977.744370488536,
+      "rankDelta": -360.2705072296836,
+      "popularDelta": 651.0158134336855,
+      "pointDelta": -154810,
+      "liftUp": 5672,
+      "liftDown": 2562,
+      "removed": 156549,
+      "added": 1739,
+      "addedRankSum": 857.2683621415617,
+      "removedRankSum": 53183.64324297273,
+      "comparableChanges": 972,
+      "removedVsAddedRank": -120.05015402977425,
+      "densityDelta95": [
+        0.7844024876711579,
+        0.9119294301364618
+      ]
+    },
+    "v26>primaryOnly": {
+      "races": 8174,
+      "changed": 7604,
+      "equalCount": 688,
+      "liftDelta": 6766.95201816202,
+      "rankDelta": -321.16768090404383,
+      "popularDelta": 544.4015221268677,
+      "pointDelta": -66604,
+      "liftUp": 4327,
+      "liftDown": 3277,
+      "removed": 80053,
+      "added": 13449,
+      "addedRankSum": 3081.0005290859463,
+      "removedRankSum": 22275.64287479561,
+      "comparableChanges": 2498,
+      "removedVsAddedRank": 88.22652785021002,
+      "densityDelta95": [
+        0.7255589070774531,
+        0.9282785647147013
+      ]
+    },
+    "primaryOnly>v30": {
+      "races": 8174,
+      "changed": 6730,
+      "equalCount": 1926,
+      "liftDelta": -3715.538279007562,
+      "rankDelta": 124.01073872794808,
+      "popularDelta": -209.4743591990406,
+      "pointDelta": 18875,
+      "liftUp": 3187,
+      "liftDown": 3543,
+      "removed": 10026,
+      "added": 28901,
+      "addedRankSum": 7503.193638782188,
+      "removedRankSum": 2631.000086485717,
+      "comparableChanges": 3010,
+      "removedVsAddedRank": -61.59515231887678,
+      "densityDelta95": [
+        -0.5408314566687507,
+        -0.3678797513463337
+      ]
+    },
+    "v31>v33": {
+      "races": 8240,
+      "changed": 5904,
+      "equalCount": 2902,
+      "liftDelta": 4889.065808932528,
+      "rankDelta": -229.85308944878727,
+      "popularDelta": 443.6336299778488,
+      "pointDelta": 110,
+      "liftUp": 3668,
+      "liftDown": 2236,
+      "removed": 23946,
+      "added": 24056,
+      "addedRankSum": 4364.672971539518,
+      "removedRankSum": 6737.19525654605,
+      "comparableChanges": 3397,
+      "removedVsAddedRank": 375.1786990374748,
+      "densityDelta95": [
+        0.5450501243936742,
+        0.644777795370018
+      ]
+    },
+    "v35>v36": {
+      "races": 8240,
+      "changed": 0,
+      "equalCount": 8240,
+      "liftDelta": 0,
+      "rankDelta": 0,
+      "popularDelta": 0,
+      "pointDelta": 0,
+      "liftUp": 0,
+      "liftDown": 0,
+      "removed": 0,
+      "added": 0,
+      "addedRankSum": 0,
+      "removedRankSum": 0,
+      "comparableChanges": 0,
+      "removedVsAddedRank": 0,
+      "densityDelta95": [
+        0.0,
+        0.0
+      ]
+    },
+    "v36>repaired": {
+      "races": 8240,
+      "changed": 7977,
+      "equalCount": 663,
+      "liftDelta": -6717.36619326093,
+      "rankDelta": 402.74039594049697,
+      "popularDelta": -696.6583326361775,
+      "pointDelta": 10274,
+      "liftUp": 2970,
+      "liftDown": 5007,
+      "removed": 48182,
+      "added": 58456,
+      "addedRankSum": 18822.008565190732,
+      "removedRankSum": 9521.847078692035,
+      "comparableChanges": 5699,
+      "removedVsAddedRank": -633.3861090387768,
+      "densityDelta95": [
+        -0.8848986811483874,
+        -0.742996996410945
+      ]
+    }
+  },
+  "repairGroups": {
+    "all": {
+      "races": 8240,
+      "oldPopular": 0.503115150046672,
+      "newPopular": 0.4185692358917935,
+      "oldLift": 4.9903453157708055,
+      "newLift": 4.175130971928427,
+      "oldPoints": 14.114320388349515,
+      "newPoints": 15.36116504854369,
+      "oldHits": 2477,
+      "newHits": 2164
+    },
+    "2026-01": {
+      "races": 2104,
+      "oldPopular": 0.48309379508502703,
+      "newPopular": 0.40159978896272264,
+      "oldLift": 4.783401027812235,
+      "newLift": 3.953251877696464,
+      "oldPoints": 14.452471482889734,
+      "newPoints": 15.37167300380228,
+      "oldHits": 642,
+      "newHits": 537
+    },
+    "A12": {
+      "races": 2782,
+      "oldPopular": 0.5048109900828424,
+      "newPopular": 0.42837709029432025,
+      "oldLift": 4.880093814614629,
+      "newLift": 4.191573448833914,
+      "oldPoints": 14.203091301222143,
+      "newPoints": 14.718547807332854,
+      "oldHits": 857,
+      "newHits": 745
+    },
+    "equal_points": {
+      "races": 663,
+      "oldPopular": 0.5418604902936,
+      "newPopular": 0.4935270493843377,
+      "oldLift": 5.605592710706482,
+      "newLift": 5.1045997255267945,
+      "oldPoints": 11.947209653092006,
+      "newPoints": 11.947209653092006,
+      "oldHits": 208,
+      "newHits": 194
+    },
+    "S": {
+      "races": 3800,
+      "oldPopular": 0.49478802531091104,
+      "newPopular": 0.3856786045880837,
+      "oldLift": 4.830777128102477,
+      "newLift": 3.7944983153588696,
+      "oldPoints": 14.507894736842106,
+      "newPoints": 16.375526315789475,
+      "oldHits": 1035,
+      "newHits": 879
+    },
+    "A3": {
+      "races": 1658,
+      "oldPopular": 0.5193547441451342,
+      "newPopular": 0.47749501876650563,
+      "oldLift": 5.54105628643185,
+      "newLift": 5.019920552274241,
+      "oldPoints": 13.063329312424608,
+      "newPoints": 14.1145958986731,
+      "oldHits": 585,
+      "newHits": 540
+    },
+    "2026-02": {
+      "races": 1419,
+      "oldPopular": 0.49160054621418364,
+      "newPopular": 0.4109419204942432,
+      "oldLift": 4.865997577719722,
+      "newLift": 4.0754165864378615,
+      "oldPoints": 14.396758280479212,
+      "newPoints": 15.69415081042988,
+      "oldHits": 422,
+      "newHits": 381
+    },
+    "2026-03": {
+      "races": 1593,
+      "oldPopular": 0.50905724571767,
+      "newPopular": 0.42703291487512784,
+      "oldLift": 5.161170832804571,
+      "newLift": 4.345574992267964,
+      "oldPoints": 14.133709981167609,
+      "newPoints": 15.024482109227872,
+      "oldHits": 518,
+      "newHits": 444
+    },
+    "2026-04": {
+      "races": 1548,
+      "oldPopular": 0.527995555492181,
+      "newPopular": 0.43397645670552876,
+      "oldLift": 5.159539217238534,
+      "newLift": 4.322728558024292,
+      "oldPoints": 13.973514211886306,
+      "newPoints": 14.95671834625323,
+      "oldHits": 448,
+      "newHits": 378
+    },
+    "2026-05": {
+      "races": 623,
+      "oldPopular": 0.48989951006225346,
+      "newPopular": 0.3825613679433646,
+      "oldLift": 4.6748629652038485,
+      "newLift": 3.5965914201766904,
+      "oldPoints": 12.860353130016051,
+      "newPoints": 15.714285714285714,
+      "oldHits": 153,
+      "newHits": 145
+    },
+    "2026-06": {
+      "races": 953,
+      "oldPopular": 0.522755099001896,
+      "newPopular": 0.4517557628379066,
+      "oldLift": 5.278245125272956,
+      "newLift": 4.667009335348506,
+      "oldPoints": 13.96327387198321,
+      "newPoints": 15.83105981112277,
+      "oldHits": 294,
+      "newHits": 279
+    }
+  },
+  "marks": {
+    "track|top2": {
+      "races": 5750,
+      "both": 575,
+      "overlap": 4318,
+      "meanMarginal": 1964.5525752908306
+    },
+    "track|top3": {
+      "races": 6408,
+      "both": 576,
+      "overlap": 4555,
+      "meanMarginal": 2117.3993113533916
+    },
+    "type|top2": {
+      "races": 8091,
+      "both": 2389,
+      "overlap": 9629,
+      "meanMarginal": 3796.1818598607947
+    },
+    "type|top3": {
+      "races": 8139,
+      "both": 2295,
+      "overlap": 9432,
+      "meanMarginal": 3754.667470082445
+    },
+    "length|top2": {
+      "races": 8140,
+      "both": 1243,
+      "overlap": 7675,
+      "meanMarginal": 3284.7792516564014
+    },
+    "length|top3": {
+      "races": 8184,
+      "both": 1232,
+      "overlap": 7514,
+      "meanMarginal": 3242.6669557309956
+    },
+    "role|top2": {
+      "races": 7956,
+      "both": 1792,
+      "overlap": 8455,
+      "meanMarginal": 3471.139520446119
+    },
+    "role|top3": {
+      "races": 7960,
+      "both": 1659,
+      "overlap": 8249,
+      "meanMarginal": 3411.1694585833106
+    }
+  },
+  "oddsSource": {
+    "repository": "yuhevita-wq/keirin-market-analysis-",
+    "path": "data/odds_only/odds_2026.jsonl.gz",
+    "gitBlob": "47cfd976c6ed4cbb299d1789b7ac1d1943b2faed"
+  },
+  "versions": [
+    {
+      "n": 36,
+      "sha": "d043e54b19b9d9720d48219a609fb8ed17cec09f"
+    },
+    {
+      "n": 35,
+      "sha": "ff8d8d59962f6396fcfb69f2c43911a911f70c50"
+    },
+    {
+      "n": 34,
+      "sha": "7417a4c19a8b0ab2df570147c3a4c06dd34107ef"
+    },
+    {
+      "n": 33,
+      "sha": "da588964b18b426fda421007a3c495959311d7c8"
+    },
+    {
+      "n": 32,
+      "sha": "21645cbc2bc5376e0842264b0f40685e55851878"
+    },
+    {
+      "n": 31,
+      "sha": "1dab295569a2479527cddf12111f63857086935f"
+    },
+    {
+      "n": 30,
+      "sha": "e414d90bd82189abcabf183dca80e7b899860342"
+    },
+    {
+      "n": 29,
+      "sha": "ac43b2160bc8e4fe5ac89364a782957ce30d3d58"
+    },
+    {
+      "n": 28,
+      "sha": "e96750a82db9a91c620f9a3ba430aed72ec3190a"
+    },
+    {
+      "n": 27,
+      "sha": "6e91a7b21dbe213e65259c20697423e9292caba9"
+    },
+    {
+      "n": 26,
+      "sha": "c3ecb3a7ace1cae6b1d9423215ecbd7fd7a0c68f"
+    },
+    {
+      "n": 25,
+      "sha": "76d3a46a0dc5e89e7616f941dad69317a0319268"
+    },
+    {
+      "n": 24,
+      "sha": "25e349b08734bd32cd95922ed5a725bdfcc22422"
+    },
+    {
+      "n": 23,
+      "sha": "9ad46c26ebc908d19b45dd9bb82ae34bb250335b"
+    },
+    {
+      "n": 22,
+      "sha": "35cb296ff7cfc69172172e152ffafb91a4f9e171"
+    },
+    {
+      "n": 21,
+      "sha": "4e4d41c17311862bdca7b82e66fc22f71feb9150"
+    },
+    {
+      "n": 20,
+      "sha": "b1859c3bed56fa9c30acc71f0836c9d422581aad"
+    },
+    {
+      "n": 19,
+      "sha": "0ae7678e58e3ade57015be36a323544a214280fe"
+    },
+    {
+      "n": 18,
+      "sha": "f799dfaab5660a1bcad241c03a8c2686326c481b"
+    },
+    {
+      "n": 17,
+      "sha": "d29189ef48023001c8954539a9d263d2b40ac15d"
+    },
+    {
+      "n": 16,
+      "sha": "48be4bf4b964f17ba9ab1cbe3a98258e0ac09e70"
+    },
+    {
+      "n": 15,
+      "sha": "e34dc196a7e6c3f32d6ee26562c046234e86b7f2"
+    },
+    {
+      "n": 14,
+      "sha": "72112415997711173bb039ef29f7f37e4d95e9e8"
+    },
+    {
+      "n": 13,
+      "sha": "3e148f0457f744f4ae452215bbd8c81d03e3162f"
+    },
+    {
+      "n": 12,
+      "sha": "c825ebd127497e485d550f5038c83341d0a8e899"
+    },
+    {
+      "n": 11,
+      "sha": "56f069f3389b0a87f49f308201073ee66071b04f"
+    },
+    {
+      "n": 10,
+      "sha": "63a4d7487e2c02d5c94341bb032a64544075b598"
+    },
+    {
+      "n": 9,
+      "sha": "dc6375666dabea4a83f844481be26379dad7904e"
+    },
+    {
+      "n": 8,
+      "sha": "db6be1b1e4ca496e8976fbcf35a1e2c54e048796"
+    },
+    {
+      "n": 7,
+      "sha": "abc81674adbdbc3995d8e86a3689e544d1de3dbb"
+    },
+    {
+      "n": 6,
+      "sha": "5cf39367f50c224d66aaeda54f47f82713310efd"
+    },
+    {
+      "n": 5,
+      "sha": "f570b6ccbbc786644be11fe63291f198995f72f3"
+    },
+    {
+      "n": 4,
+      "sha": "f07b965338e30d7ef2819b20e40fa372e1a267f5"
+    },
+    {
+      "n": 3,
+      "sha": "db911272ad615a7af1a0969526572ea87bbbfa40"
+    },
+    {
+      "n": 2,
+      "sha": "881a55071d100d12c79c370c0d9704c2c3627821"
+    },
+    {
+      "n": 1,
+      "sha": "e3e47ebfd6522fcdde0065c24118f37f80c15bd3"
+    }
+  ]
+}

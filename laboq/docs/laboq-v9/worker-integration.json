@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "localOnly": true,
+  "serverRegeneration": true,
+  "resultCallsBeforeInsert": 0,
+  "generatedSnapshots": 1,
+  "outcomes": 1,
+  "paperCandidatesFrozenBeforeResults": true,
+  "paperInvestmentNotMixedWithDecision": true,
+  "repeatedRaceSnapshotsNotDoubleCounted": true,
+  "paginationSeedSnapshots": 101,
+  "paginationRowsVerified": 102,
+  "idempotentFreeze": true,
+  "ownerIsolation": true,
+  "immutablePredictionHash": "db9ba3665fb7971f5272eef304751b767b104f1630a1605f88b2b6c5806b1e60"
+}

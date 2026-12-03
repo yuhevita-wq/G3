@@ -1,0 +1,1544 @@
+{
+  "coverage": {
+    "raw": 7701,
+    "field_grade": 7221
+  },
+  "populations": {
+    "2025前半": 2336,
+    "2025後半": 2455,
+    "2026前半": 2349
+  },
+  "tested": 75,
+  "method": "上位2ラインの先頭",
+  "filter": "上位2人が同ライン",
+  "legs": 1,
+  "winner": {
+    "2025前半": {
+      "races": 176,
+      "hits": 42,
+      "sessions": 176,
+      "completed": 42,
+      "invested": 176000,
+      "payout": 235000,
+      "net": 59000,
+      "sessionReturn": 1.3352272727272727,
+      "sessionWithoutBest": 1.2417142857142858,
+      "largestCashout": 17700
+    },
+    "2025後半": {
+      "races": 178,
+      "hits": 34,
+      "sessions": 178,
+      "completed": 34,
+      "invested": 178000,
+      "payout": 146500,
+      "net": -31500,
+      "sessionReturn": 0.8230337078651685,
+      "sessionWithoutBest": 0.7502824858757062,
+      "largestCashout": 13700
+    },
+    "2026前半": {
+      "races": 175,
+      "hits": 33,
+      "sessions": 175,
+      "completed": 33,
+      "invested": 175000,
+      "payout": 140600,
+      "net": -34400,
+      "sessionReturn": 0.8034285714285714,
+      "sessionWithoutBest": 0.7425287356321839,
+      "largestCashout": 11400
+    }
+  },
+  "strategies": {
+    "全条件の最上位": {
+      "method": "上位2ラインの先頭",
+      "filter": "上位2人が同ライン",
+      "legs": 1,
+      "periods": {
+        "2025前半": {
+          "races": 176,
+          "hits": 42,
+          "sessions": 176,
+          "completed": 42,
+          "invested": 176000,
+          "payout": 235000,
+          "net": 59000,
+          "sessionReturn": 1.3352272727272727,
+          "sessionWithoutBest": 1.2417142857142858,
+          "largestCashout": 17700
+        },
+        "2025後半": {
+          "races": 178,
+          "hits": 34,
+          "sessions": 178,
+          "completed": 34,
+          "invested": 178000,
+          "payout": 146500,
+          "net": -31500,
+          "sessionReturn": 0.8230337078651685,
+          "sessionWithoutBest": 0.7502824858757062,
+          "largestCashout": 13700
+        },
+        "2026前半": {
+          "races": 175,
+          "hits": 33,
+          "sessions": 175,
+          "completed": 33,
+          "invested": 175000,
+          "payout": 140600,
+          "net": -34400,
+          "sessionReturn": 0.8034285714285714,
+          "sessionWithoutBest": 0.7425287356321839,
+          "largestCashout": 11400
+        }
+      }
+    },
+    "2段以上の最上位": {
+      "method": "上位2ラインの先頭",
+      "filter": "上位2人が同ライン",
+      "legs": 2,
+      "periods": {
+        "2025前半": {
+          "races": 176,
+          "hits": 42,
+          "sessions": 142,
+          "completed": 8,
+          "invested": 335600,
+          "payout": 368410,
+          "net": 32810,
+          "sessionReturn": 1.231056338028169,
+          "sessionWithoutBest": 0.9578014184397163,
+          "largestCashout": 39760
+        },
+        "2025後半": {
+          "races": 178,
+          "hits": 34,
+          "sessions": 153,
+          "completed": 9,
+          "invested": 266600,
+          "payout": 258200,
+          "net": -8400,
+          "sessionReturn": 0.9450980392156862,
+          "sessionWithoutBest": 0.5660526315789474,
+          "largestCashout": 58560
+        },
+        "2026前半": {
+          "races": 175,
+          "hits": 33,
+          "sessions": 150,
+          "completed": 7,
+          "invested": 261600,
+          "payout": 255440,
+          "net": -6160,
+          "sessionReturn": 0.9589333333333333,
+          "sessionWithoutBest": 0.7567785234899329,
+          "largestCashout": 31080
+        }
+      }
+    },
+    "比較基準": {
+      "method": "合計得点首位ライン前2人",
+      "filter": "なし",
+      "legs": 3,
+      "periods": {
+        "2025前半": {
+          "races": 179,
+          "hits": 70,
+          "sessions": 121,
+          "completed": 8,
+          "invested": 246000,
+          "payout": 159750,
+          "net": -86250,
+          "sessionReturn": 0.2871900826446281,
+          "sessionWithoutBest": 0.247,
+          "largestCashout": 5110
+        },
+        "2025後半": {
+          "races": 182,
+          "hits": 77,
+          "sessions": 117,
+          "completed": 7,
+          "invested": 286700,
+          "payout": 208990,
+          "net": -77710,
+          "sessionReturn": 0.3358119658119658,
+          "sessionWithoutBest": 0.2727586206896552,
+          "largestCashout": 7650
+        },
+        "2026前半": {
+          "races": 177,
+          "hits": 77,
+          "sessions": 115,
+          "completed": 6,
+          "invested": 238600,
+          "payout": 165890,
+          "net": -72710,
+          "sessionReturn": 0.3677391304347826,
+          "sessionWithoutBest": 0.312719298245614,
+          "largestCashout": 6640
+        }
+      }
+    }
+  },
+  "structure": {
+    "2025前半": {
+      "なし": [
+        2336,
+        1058,
+        178260
+      ],
+      "上位2人が別ライン": [
+        1468,
+        555,
+        111360
+      ],
+      "首位ライン前2人が次位に2点差以上": [
+        1826,
+        899,
+        136970
+      ],
+      "上位2人が同ライン": [
+        868,
+        503,
+        66900
+      ],
+      "首位ライン前2人が次位に2点差未満": [
+        492,
+        153,
+        40200
+      ]
+    },
+    "2025後半": {
+      "なし": [
+        2455,
+        1133,
+        185050
+      ],
+      "上位2人が別ライン": [
+        1526,
+        587,
+        112460
+      ],
+      "首位ライン前2人が次位に2点差未満": [
+        483,
+        163,
+        41280
+      ],
+      "上位2人が同ライン": [
+        929,
+        546,
+        72590
+      ],
+      "首位ライン前2人が次位に2点差以上": [
+        1946,
+        952,
+        140270
+      ]
+    },
+    "2026前半": {
+      "なし": [
+        2349,
+        1006,
+        170360
+      ],
+      "上位2人が別ライン": [
+        1438,
+        516,
+        104730
+      ],
+      "首位ライン前2人が次位に2点差以上": [
+        1809,
+        843,
+        128420
+      ],
+      "上位2人が同ライン": [
+        911,
+        490,
+        65630
+      ],
+      "首位ライン前2人が次位に2点差未満": [
+        521,
+        153,
+        40000
+      ]
+    }
+  },
+  "configurations": [
+    {
+      "method": "上位得点2人",
+      "filter": "なし",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 72,
+        "sessions": 179,
+        "completed": 68,
+        "invested": 179000,
+        "payout": 142300,
+        "net": -36700,
+        "sessionReturn": 0.7949720670391062,
+        "sessionWithoutBest": 0.7393258426966293,
+        "largestCashout": 10700
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "なし",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 72,
+        "sessions": 131,
+        "completed": 20,
+        "invested": 234900,
+        "payout": 181000,
+        "net": -53900,
+        "sessionReturn": 0.5885496183206107,
+        "sessionWithoutBest": 0.5118461538461538,
+        "largestCashout": 10560
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "なし",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 72,
+        "sessions": 115,
+        "completed": 4,
+        "invested": 274300,
+        "payout": 206160,
+        "net": -68140,
+        "sessionReturn": 0.40747826086956523,
+        "sessionWithoutBest": 0.24298245614035088,
+        "largestCashout": 19160
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "上位2人が同ライン",
+      "legs": 1,
+      "train": {
+        "races": 176,
+        "hits": 91,
+        "sessions": 176,
+        "completed": 74,
+        "invested": 176000,
+        "payout": 124800,
+        "net": -51200,
+        "sessionReturn": 0.7090909090909091,
+        "sessionWithoutBest": 0.6965714285714286,
+        "largestCashout": 2900
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "上位2人が同ライン",
+      "legs": 2,
+      "train": {
+        "races": 176,
+        "hits": 91,
+        "sessions": 123,
+        "completed": 21,
+        "invested": 199200,
+        "payout": 142060,
+        "net": -57140,
+        "sessionReturn": 0.5354471544715447,
+        "sessionWithoutBest": 0.5088524590163934,
+        "largestCashout": 3780
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "上位2人が同ライン",
+      "legs": 3,
+      "train": {
+        "races": 176,
+        "hits": 91,
+        "sessions": 110,
+        "completed": 8,
+        "invested": 216300,
+        "payout": 150650,
+        "net": -65650,
+        "sessionReturn": 0.4031818181818182,
+        "sessionWithoutBest": 0.3605504587155963,
+        "largestCashout": 5050
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "上位2人が別ライン",
+      "legs": 1,
+      "train": {
+        "races": 178,
+        "hits": 55,
+        "sessions": 178,
+        "completed": 55,
+        "invested": 178000,
+        "payout": 127700,
+        "net": -50300,
+        "sessionReturn": 0.7174157303370786,
+        "sessionWithoutBest": 0.6610169491525424,
+        "largestCashout": 10700
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "上位2人が別ライン",
+      "legs": 2,
+      "train": {
+        "races": 178,
+        "hits": 55,
+        "sessions": 136,
+        "completed": 13,
+        "invested": 233300,
+        "payout": 166010,
+        "net": -67290,
+        "sessionReturn": 0.5052205882352941,
+        "sessionWithoutBest": 0.4186666666666667,
+        "largestCashout": 12190
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "上位2人が別ライン",
+      "legs": 3,
+      "train": {
+        "races": 178,
+        "hits": 55,
+        "sessions": 125,
+        "completed": 2,
+        "invested": 287100,
+        "payout": 175980,
+        "net": -111120,
+        "sessionReturn": 0.11104,
+        "sessionWithoutBest": 0.03201612903225806,
+        "largestCashout": 9910
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 78,
+        "sessions": 179,
+        "completed": 72,
+        "invested": 179000,
+        "payout": 153500,
+        "net": -25500,
+        "sessionReturn": 0.8575418994413407,
+        "sessionWithoutBest": 0.802247191011236,
+        "largestCashout": 10700
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 78,
+        "sessions": 124,
+        "completed": 17,
+        "invested": 237200,
+        "payout": 180240,
+        "net": -56960,
+        "sessionReturn": 0.5406451612903226,
+        "sessionWithoutBest": 0.4897560975609756,
+        "largestCashout": 6800
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 78,
+        "sessions": 112,
+        "completed": 5,
+        "invested": 270400,
+        "payout": 202030,
+        "net": -68370,
+        "sessionReturn": 0.38955357142857144,
+        "sessionWithoutBest": 0.22045045045045045,
+        "largestCashout": 19160
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 1,
+      "train": {
+        "races": 162,
+        "hits": 39,
+        "sessions": 162,
+        "completed": 39,
+        "invested": 162000,
+        "payout": 87500,
+        "net": -74500,
+        "sessionReturn": 0.5401234567901234,
+        "sessionWithoutBest": 0.508695652173913,
+        "largestCashout": 5600
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 2,
+      "train": {
+        "races": 162,
+        "hits": 39,
+        "sessions": 130,
+        "completed": 6,
+        "invested": 203900,
+        "payout": 100150,
+        "net": -103750,
+        "sessionReturn": 0.20192307692307693,
+        "sessionWithoutBest": 0.16116279069767442,
+        "largestCashout": 5460
+      }
+    },
+    {
+      "method": "上位得点2人",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 3,
+      "train": {
+        "races": 162,
+        "hits": 39,
+        "sessions": 126,
+        "completed": 2,
+        "invested": 219500,
+        "payout": 110740,
+        "net": -108760,
+        "sessionReturn": 0.13682539682539682,
+        "sessionWithoutBest": 0.07296,
+        "largestCashout": 8120
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "なし",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 70,
+        "sessions": 179,
+        "completed": 66,
+        "invested": 179000,
+        "payout": 123300,
+        "net": -55700,
+        "sessionReturn": 0.6888268156424581,
+        "sessionWithoutBest": 0.6617977528089888,
+        "largestCashout": 5500
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "なし",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 70,
+        "sessions": 131,
+        "completed": 18,
+        "invested": 219200,
+        "payout": 143210,
+        "net": -75990,
+        "sessionReturn": 0.4199236641221374,
+        "sessionWithoutBest": 0.36815384615384616,
+        "largestCashout": 7150
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "なし",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 70,
+        "sessions": 121,
+        "completed": 8,
+        "invested": 246000,
+        "payout": 159750,
+        "net": -86250,
+        "sessionReturn": 0.2871900826446281,
+        "sessionWithoutBest": 0.247,
+        "largestCashout": 5110
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "上位2人が同ライン",
+      "legs": 1,
+      "train": {
+        "races": 176,
+        "hits": 94,
+        "sessions": 176,
+        "completed": 78,
+        "invested": 176000,
+        "payout": 137400,
+        "net": -38600,
+        "sessionReturn": 0.7806818181818181,
+        "sessionWithoutBest": 0.764,
+        "largestCashout": 3700
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "上位2人が同ライン",
+      "legs": 2,
+      "train": {
+        "races": 176,
+        "hits": 94,
+        "sessions": 120,
+        "completed": 22,
+        "invested": 203100,
+        "payout": 158940,
+        "net": -44160,
+        "sessionReturn": 0.632,
+        "sessionWithoutBest": 0.5902521008403361,
+        "largestCashout": 5600
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "上位2人が同ライン",
+      "legs": 3,
+      "train": {
+        "races": 176,
+        "hits": 94,
+        "sessions": 106,
+        "completed": 8,
+        "invested": 230100,
+        "payout": 173620,
+        "net": -56480,
+        "sessionReturn": 0.4671698113207547,
+        "sessionWithoutBest": 0.42142857142857143,
+        "largestCashout": 5270
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "上位2人が別ライン",
+      "legs": 1,
+      "train": {
+        "races": 178,
+        "hits": 56,
+        "sessions": 178,
+        "completed": 54,
+        "invested": 178000,
+        "payout": 109600,
+        "net": -68400,
+        "sessionReturn": 0.6157303370786517,
+        "sessionWithoutBest": 0.588135593220339,
+        "largestCashout": 5500
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "上位2人が別ライン",
+      "legs": 2,
+      "train": {
+        "races": 178,
+        "hits": 56,
+        "sessions": 139,
+        "completed": 14,
+        "invested": 215600,
+        "payout": 127350,
+        "net": -88250,
+        "sessionReturn": 0.36510791366906475,
+        "sessionWithoutBest": 0.3159420289855073,
+        "largestCashout": 7150
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "上位2人が別ライン",
+      "legs": 3,
+      "train": {
+        "races": 178,
+        "hits": 56,
+        "sessions": 129,
+        "completed": 4,
+        "invested": 244600,
+        "payout": 135190,
+        "net": -109410,
+        "sessionReturn": 0.15186046511627907,
+        "sessionWithoutBest": 0.1096875,
+        "largestCashout": 5550
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 78,
+        "sessions": 179,
+        "completed": 71,
+        "invested": 179000,
+        "payout": 128800,
+        "net": -50200,
+        "sessionReturn": 0.7195530726256983,
+        "sessionWithoutBest": 0.6926966292134832,
+        "largestCashout": 5500
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 78,
+        "sessions": 128,
+        "completed": 20,
+        "invested": 212400,
+        "payout": 154670,
+        "net": -57730,
+        "sessionReturn": 0.548984375,
+        "sessionWithoutBest": 0.48448818897637796,
+        "largestCashout": 8740
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 78,
+        "sessions": 117,
+        "completed": 9,
+        "invested": 243500,
+        "payout": 189750,
+        "net": -53750,
+        "sessionReturn": 0.5405982905982906,
+        "sessionWithoutBest": 0.2974137931034483,
+        "largestCashout": 28750
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 1,
+      "train": {
+        "races": 162,
+        "hits": 51,
+        "sessions": 162,
+        "completed": 51,
+        "invested": 162000,
+        "payout": 123900,
+        "net": -38100,
+        "sessionReturn": 0.7648148148148148,
+        "sessionWithoutBest": 0.7217391304347827,
+        "largestCashout": 7700
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 2,
+      "train": {
+        "races": 162,
+        "hits": 51,
+        "sessions": 125,
+        "completed": 13,
+        "invested": 216900,
+        "payout": 169480,
+        "net": -47420,
+        "sessionReturn": 0.62064,
+        "sessionWithoutBest": 0.4890322580645161,
+        "largestCashout": 16940
+      }
+    },
+    {
+      "method": "合計得点首位ライン前2人",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 3,
+      "train": {
+        "races": 162,
+        "hits": 51,
+        "sessions": 115,
+        "completed": 3,
+        "invested": 273500,
+        "payout": 214290,
+        "net": -59210,
+        "sessionReturn": 0.4851304347826087,
+        "sessionWithoutBest": 0.2953508771929825,
+        "largestCashout": 22120
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "なし",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 31,
+        "sessions": 179,
+        "completed": 31,
+        "invested": 179000,
+        "payout": 138300,
+        "net": -40700,
+        "sessionReturn": 0.7726256983240224,
+        "sessionWithoutBest": 0.6921348314606741,
+        "largestCashout": 15100
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "なし",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 31,
+        "sessions": 155,
+        "completed": 7,
+        "invested": 253800,
+        "payout": 353310,
+        "net": 99510,
+        "sessionReturn": 1.642,
+        "sessionWithoutBest": 0.6231168831168831,
+        "largestCashout": 158550
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "なし",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 31,
+        "sessions": 149,
+        "completed": 1,
+        "invested": 498500,
+        "payout": 405810,
+        "net": -92690,
+        "sessionReturn": 0.37791946308724833,
+        "sessionWithoutBest": 0.0020945945945945945,
+        "largestCashout": 56000
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "上位2人が同ライン",
+      "legs": 1,
+      "train": {
+        "races": 176,
+        "hits": 42,
+        "sessions": 176,
+        "completed": 42,
+        "invested": 176000,
+        "payout": 235000,
+        "net": 59000,
+        "sessionReturn": 1.3352272727272727,
+        "sessionWithoutBest": 1.2417142857142858,
+        "largestCashout": 17700
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "上位2人が同ライン",
+      "legs": 2,
+      "train": {
+        "races": 176,
+        "hits": 42,
+        "sessions": 142,
+        "completed": 8,
+        "invested": 335600,
+        "payout": 368410,
+        "net": 32810,
+        "sessionReturn": 1.231056338028169,
+        "sessionWithoutBest": 0.9578014184397163,
+        "largestCashout": 39760
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "上位2人が同ライン",
+      "legs": 3,
+      "train": {
+        "races": 176,
+        "hits": 42,
+        "sessions": 135,
+        "completed": 1,
+        "invested": 500000,
+        "payout": 484510,
+        "net": -15490,
+        "sessionReturn": 0.8852592592592593,
+        "sessionWithoutBest": 0.0026119402985074628,
+        "largestCashout": 119160
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "上位2人が別ライン",
+      "legs": 1,
+      "train": {
+        "races": 178,
+        "hits": 30,
+        "sessions": 178,
+        "completed": 30,
+        "invested": 178000,
+        "payout": 125800,
+        "net": -52200,
+        "sessionReturn": 0.7067415730337079,
+        "sessionWithoutBest": 0.6254237288135593,
+        "largestCashout": 15100
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "上位2人が別ライン",
+      "legs": 2,
+      "train": {
+        "races": 178,
+        "hits": 30,
+        "sessions": 153,
+        "completed": 5,
+        "invested": 247900,
+        "payout": 310660,
+        "net": 62760,
+        "sessionReturn": 1.4101960784313725,
+        "sessionWithoutBest": 0.3763815789473684,
+        "largestCashout": 158550
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "上位2人が別ライン",
+      "legs": 3,
+      "train": {
+        "races": 178,
+        "hits": 30,
+        "sessions": 148,
+        "completed": 0,
+        "invested": 458400,
+        "payout": 310660,
+        "net": -147740,
+        "sessionReturn": 0.0017567567567567568,
+        "sessionWithoutBest": 0.0011564625850340137,
+        "largestCashout": 90
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 32,
+        "sessions": 179,
+        "completed": 32,
+        "invested": 179000,
+        "payout": 154600,
+        "net": -24400,
+        "sessionReturn": 0.8636871508379889,
+        "sessionWithoutBest": 0.7837078651685393,
+        "largestCashout": 15100
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 32,
+        "sessions": 154,
+        "completed": 7,
+        "invested": 272500,
+        "payout": 276380,
+        "net": 3880,
+        "sessionReturn": 1.0251948051948052,
+        "sessionWithoutBest": 0.6667320261437909,
+        "largestCashout": 55870
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 32,
+        "sessions": 148,
+        "completed": 1,
+        "invested": 356800,
+        "payout": 604730,
+        "net": 247930,
+        "sessionReturn": 2.6752027027027028,
+        "sessionWithoutBest": 0.0017687074829931973,
+        "largestCashout": 395670
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 1,
+      "train": {
+        "races": 162,
+        "hits": 28,
+        "sessions": 162,
+        "completed": 28,
+        "invested": 162000,
+        "payout": 123900,
+        "net": -38100,
+        "sessionReturn": 0.7648148148148148,
+        "sessionWithoutBest": 0.7006211180124223,
+        "largestCashout": 11100
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 2,
+      "train": {
+        "races": 162,
+        "hits": 28,
+        "sessions": 137,
+        "completed": 2,
+        "invested": 250200,
+        "payout": 190280,
+        "net": -59920,
+        "sessionReturn": 0.5626277372262773,
+        "sessionWithoutBest": 0.09338235294117647,
+        "largestCashout": 64380
+      }
+    },
+    {
+      "method": "上位2ラインの先頭",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 3,
+      "train": {
+        "races": 162,
+        "hits": 28,
+        "sessions": 135,
+        "completed": 0,
+        "invested": 323300,
+        "payout": 190280,
+        "net": -133020,
+        "sessionReturn": 0.014666666666666666,
+        "sessionWithoutBest": 0.0005970149253731343,
+        "largestCashout": 1900
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "なし",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 124,
+        "sessions": 179,
+        "completed": 45,
+        "invested": 179000,
+        "payout": 138080,
+        "net": -40920,
+        "sessionReturn": 0.7713966480446928,
+        "sessionWithoutBest": 0.7465730337078652,
+        "largestCashout": 5190
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "なし",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 124,
+        "sessions": 141,
+        "completed": 6,
+        "invested": 214600,
+        "payout": 165920,
+        "net": -48680,
+        "sessionReturn": 0.6547517730496454,
+        "sessionWithoutBest": 0.5670714285714286,
+        "largestCashout": 12930
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "なし",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 124,
+        "sessions": 136,
+        "completed": 1,
+        "invested": 236400,
+        "payout": 174240,
+        "net": -62160,
+        "sessionReturn": 0.5429411764705883,
+        "sessionWithoutBest": 0.5061481481481481,
+        "largestCashout": 5510
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "上位2人が同ライン",
+      "legs": 1,
+      "train": {
+        "races": 176,
+        "hits": 126,
+        "sessions": 176,
+        "completed": 45,
+        "invested": 176000,
+        "payout": 127190,
+        "net": -48810,
+        "sessionReturn": 0.7226704545454545,
+        "sessionWithoutBest": 0.6971428571428572,
+        "largestCashout": 5190
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "上位2人が同ライン",
+      "legs": 2,
+      "train": {
+        "races": 176,
+        "hits": 126,
+        "sessions": 145,
+        "completed": 13,
+        "invested": 202400,
+        "payout": 153390,
+        "net": -49010,
+        "sessionReturn": 0.662,
+        "sessionWithoutBest": 0.6138194444444445,
+        "largestCashout": 7600
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "上位2人が同ライン",
+      "legs": 3,
+      "train": {
+        "races": 176,
+        "hits": 126,
+        "sessions": 135,
+        "completed": 3,
+        "invested": 231500,
+        "payout": 168220,
+        "net": -63280,
+        "sessionReturn": 0.5312592592592592,
+        "sessionWithoutBest": 0.49783582089552236,
+        "largestCashout": 5010
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "上位2人が別ライン",
+      "legs": 1,
+      "train": {
+        "races": 178,
+        "hits": 111,
+        "sessions": 178,
+        "completed": 41,
+        "invested": 178000,
+        "payout": 127370,
+        "net": -50630,
+        "sessionReturn": 0.715561797752809,
+        "sessionWithoutBest": 0.6701694915254237,
+        "largestCashout": 8750
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "上位2人が別ライン",
+      "legs": 2,
+      "train": {
+        "races": 178,
+        "hits": 111,
+        "sessions": 142,
+        "completed": 5,
+        "invested": 206300,
+        "payout": 147080,
+        "net": -59220,
+        "sessionReturn": 0.5829577464788732,
+        "sessionWithoutBest": 0.5011347517730497,
+        "largestCashout": 12120
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "上位2人が別ライン",
+      "legs": 3,
+      "train": {
+        "races": 178,
+        "hits": 111,
+        "sessions": 138,
+        "completed": 1,
+        "invested": 232700,
+        "payout": 162800,
+        "net": -69900,
+        "sessionReturn": 0.4934782608695652,
+        "sessionWithoutBest": 0.4310948905109489,
+        "largestCashout": 9040
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 126,
+        "sessions": 179,
+        "completed": 50,
+        "invested": 179000,
+        "payout": 145420,
+        "net": -33580,
+        "sessionReturn": 0.8124022346368716,
+        "sessionWithoutBest": 0.7878089887640449,
+        "largestCashout": 5190
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 126,
+        "sessions": 140,
+        "completed": 9,
+        "invested": 218700,
+        "payout": 179900,
+        "net": -38800,
+        "sessionReturn": 0.7228571428571429,
+        "sessionWithoutBest": 0.6350359712230216,
+        "largestCashout": 12930
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 126,
+        "sessions": 131,
+        "completed": 0,
+        "invested": 248700,
+        "payout": 183830,
+        "net": -64870,
+        "sessionReturn": 0.5048091603053435,
+        "sessionWithoutBest": 0.4805384615384615,
+        "largestCashout": 3660
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 1,
+      "train": {
+        "races": 162,
+        "hits": 96,
+        "sessions": 162,
+        "completed": 32,
+        "invested": 162000,
+        "payout": 98280,
+        "net": -63720,
+        "sessionReturn": 0.6066666666666667,
+        "sessionWithoutBest": 0.5887577639751553,
+        "largestCashout": 3490
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 2,
+      "train": {
+        "races": 162,
+        "hits": 96,
+        "sessions": 136,
+        "completed": 5,
+        "invested": 180500,
+        "payout": 107580,
+        "net": -72920,
+        "sessionReturn": 0.4638235294117647,
+        "sessionWithoutBest": 0.43533333333333335,
+        "largestCashout": 4310
+      }
+    },
+    {
+      "method": "上位3人のワイドBOX",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 3,
+      "train": {
+        "races": 162,
+        "hits": 96,
+        "sessions": 132,
+        "completed": 1,
+        "invested": 187400,
+        "payout": 112810,
+        "net": -74590,
+        "sessionReturn": 0.43492424242424244,
+        "sessionWithoutBest": 0.41381679389312975,
+        "largestCashout": 3200
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "なし",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 114,
+        "sessions": 179,
+        "completed": 40,
+        "invested": 179000,
+        "payout": 127750,
+        "net": -51250,
+        "sessionReturn": 0.7136871508379888,
+        "sessionWithoutBest": 0.6709550561797752,
+        "largestCashout": 8320
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "なし",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 114,
+        "sessions": 148,
+        "completed": 7,
+        "invested": 212600,
+        "payout": 160990,
+        "net": -51610,
+        "sessionReturn": 0.6512837837837838,
+        "sessionWithoutBest": 0.47401360544217686,
+        "largestCashout": 26710
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "なし",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 114,
+        "sessions": 144,
+        "completed": 3,
+        "invested": 249800,
+        "payout": 182960,
+        "net": -66840,
+        "sessionReturn": 0.5358333333333334,
+        "sessionWithoutBest": 0.4461538461538462,
+        "largestCashout": 13360
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "上位2人が同ライン",
+      "legs": 1,
+      "train": {
+        "races": 176,
+        "hits": 130,
+        "sessions": 176,
+        "completed": 47,
+        "invested": 176000,
+        "payout": 168270,
+        "net": -7730,
+        "sessionReturn": 0.9560795454545454,
+        "sessionWithoutBest": 0.9210857142857143,
+        "largestCashout": 7080
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "上位2人が同ライン",
+      "legs": 2,
+      "train": {
+        "races": 176,
+        "hits": 130,
+        "sessions": 139,
+        "completed": 10,
+        "invested": 238200,
+        "payout": 221020,
+        "net": -17180,
+        "sessionReturn": 0.8764028776978418,
+        "sessionWithoutBest": 0.7402173913043478,
+        "largestCashout": 19670
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "上位2人が同ライン",
+      "legs": 3,
+      "train": {
+        "races": 176,
+        "hits": 130,
+        "sessions": 132,
+        "completed": 3,
+        "invested": 293600,
+        "payout": 283880,
+        "net": -9720,
+        "sessionReturn": 0.9263636363636364,
+        "sessionWithoutBest": 0.6644274809160305,
+        "largestCashout": 35240
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "上位2人が別ライン",
+      "legs": 1,
+      "train": {
+        "races": 178,
+        "hits": 99,
+        "sessions": 178,
+        "completed": 43,
+        "invested": 178000,
+        "payout": 123410,
+        "net": -54590,
+        "sessionReturn": 0.6933146067415731,
+        "sessionWithoutBest": 0.6502259887005649,
+        "largestCashout": 8320
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "上位2人が別ライン",
+      "legs": 2,
+      "train": {
+        "races": 178,
+        "hits": 99,
+        "sessions": 145,
+        "completed": 9,
+        "invested": 211900,
+        "payout": 156460,
+        "net": -55440,
+        "sessionReturn": 0.6176551724137931,
+        "sessionWithoutBest": 0.43645833333333334,
+        "largestCashout": 26710
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "上位2人が別ライン",
+      "legs": 3,
+      "train": {
+        "races": 178,
+        "hits": 99,
+        "sessions": 139,
+        "completed": 3,
+        "invested": 247700,
+        "payout": 176350,
+        "net": -71350,
+        "sessionReturn": 0.4866906474820144,
+        "sessionWithoutBest": 0.3934057971014493,
+        "largestCashout": 13360
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 1,
+      "train": {
+        "races": 179,
+        "hits": 118,
+        "sessions": 179,
+        "completed": 43,
+        "invested": 179000,
+        "payout": 136870,
+        "net": -42130,
+        "sessionReturn": 0.7646368715083799,
+        "sessionWithoutBest": 0.7221910112359551,
+        "largestCashout": 8320
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 2,
+      "train": {
+        "races": 179,
+        "hits": 118,
+        "sessions": 145,
+        "completed": 8,
+        "invested": 217900,
+        "payout": 184780,
+        "net": -33120,
+        "sessionReturn": 0.7715862068965518,
+        "sessionWithoutBest": 0.5872916666666667,
+        "largestCashout": 27310
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "首位ライン前2人が次位に2点差以上",
+      "legs": 3,
+      "train": {
+        "races": 179,
+        "hits": 118,
+        "sessions": 139,
+        "completed": 2,
+        "invested": 246400,
+        "payout": 241650,
+        "net": -4750,
+        "sessionReturn": 0.9658273381294964,
+        "sessionWithoutBest": 0.4410869565217391,
+        "largestCashout": 73380
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 1,
+      "train": {
+        "races": 162,
+        "hits": 87,
+        "sessions": 162,
+        "completed": 37,
+        "invested": 162000,
+        "payout": 120290,
+        "net": -41710,
+        "sessionReturn": 0.7425308641975309,
+        "sessionWithoutBest": 0.6920496894409938,
+        "largestCashout": 8870
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 2,
+      "train": {
+        "races": 162,
+        "hits": 87,
+        "sessions": 132,
+        "completed": 9,
+        "invested": 198300,
+        "payout": 167270,
+        "net": -31030,
+        "sessionReturn": 0.7649242424242424,
+        "sessionWithoutBest": 0.5358778625954198,
+        "largestCashout": 30770
+      }
+    },
+    {
+      "method": "首位ライン前2人と次位先頭のBOX",
+      "filter": "首位ライン前2人が次位に2点差未満",
+      "legs": 3,
+      "train": {
+        "races": 162,
+        "hits": 87,
+        "sessions": 127,
+        "completed": 2,
+        "invested": 215700,
+        "payout": 175090,
+        "net": -40610,
+        "sessionReturn": 0.6802362204724409,
+        "sessionWithoutBest": 0.3511111111111111,
+        "largestCashout": 42150
+      }
+    }
+  ]
+}

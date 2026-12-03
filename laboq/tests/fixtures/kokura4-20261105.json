@@ -1,0 +1,708 @@
+{
+  "race": {
+    "id": "8120261105010004",
+    "date": "2026-11-05",
+    "track": "小倉競輪",
+    "type": "チャレンジ予選",
+    "day": 1,
+    "grade": "F2",
+    "no": 4,
+    "source": "live",
+    "url": "https://keirin.kdreams.jp/kokura/racedetail/8120261105010004/",
+    "entries": [
+      {
+        "car": 1,
+        "name": "西澤優聖",
+        "key": "西澤優聖|岐阜|129",
+        "pref": "岐阜",
+        "term": 129,
+        "class": "A3",
+        "absent": false,
+        "id": 1967
+      },
+      {
+        "car": 2,
+        "name": "藤野一良",
+        "key": "藤野一良|大阪|77",
+        "pref": "大阪",
+        "term": 77,
+        "class": "A3",
+        "absent": false,
+        "id": 1945
+      },
+      {
+        "car": 3,
+        "name": "藤井孝則",
+        "key": "藤井孝則|兵庫|82",
+        "pref": "兵庫",
+        "term": 82,
+        "class": "A3",
+        "absent": false,
+        "id": 1909
+      },
+      {
+        "car": 4,
+        "name": "真崎章徳",
+        "key": "真崎章徳|佐賀|113",
+        "pref": "佐賀",
+        "term": 113,
+        "class": "A3",
+        "absent": false,
+        "id": 1691
+      },
+      {
+        "car": 5,
+        "name": "篠田樹",
+        "key": "篠田樹|大分|113",
+        "pref": "大分",
+        "term": 113,
+        "class": "A3",
+        "absent": false,
+        "id": 1811
+      },
+      {
+        "car": 6,
+        "name": "右近陸人",
+        "key": "右近陸人|山口|127",
+        "pref": "山口",
+        "term": 127,
+        "class": "A3",
+        "absent": false,
+        "id": 447
+      },
+      {
+        "car": 7,
+        "name": "三登誉哲",
+        "key": "三登誉哲|広島|100",
+        "pref": "広島",
+        "term": 100,
+        "class": "A3",
+        "absent": false,
+        "id": 33
+      }
+    ],
+    "lines": [
+      [
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        5,
+        4
+      ]
+    ]
+  },
+  "axes": [
+    {
+      "id": "track",
+      "name": "同バンク",
+      "scope": {
+        "track": true,
+        "type": false,
+        "day": false
+      },
+      "rows": [
+        {
+          "entry": {
+            "car": 1,
+            "name": "西澤優聖",
+            "key": "西澤優聖|岐阜|129",
+            "pref": "岐阜",
+            "term": 129,
+            "class": "A3",
+            "absent": false,
+            "id": 1967
+          },
+          "mark": "—",
+          "starts": 0,
+          "first": 0,
+          "second": 0,
+          "third": 0,
+          "available": false
+        },
+        {
+          "entry": {
+            "car": 2,
+            "name": "藤野一良",
+            "key": "藤野一良|大阪|77",
+            "pref": "大阪",
+            "term": 77,
+            "class": "A3",
+            "absent": false,
+            "id": 1945
+          },
+          "mark": "—",
+          "starts": 3,
+          "first": 0,
+          "second": 0,
+          "third": 0,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 3,
+            "name": "藤井孝則",
+            "key": "藤井孝則|兵庫|82",
+            "pref": "兵庫",
+            "term": 82,
+            "class": "A3",
+            "absent": false,
+            "id": 1909
+          },
+          "mark": "—",
+          "starts": 0,
+          "first": 0,
+          "second": 0,
+          "third": 0,
+          "available": false
+        },
+        {
+          "entry": {
+            "car": 4,
+            "name": "真崎章徳",
+            "key": "真崎章徳|佐賀|113",
+            "pref": "佐賀",
+            "term": 113,
+            "class": "A3",
+            "absent": false,
+            "id": 1691
+          },
+          "mark": "△",
+          "starts": 9,
+          "first": 1,
+          "second": 0,
+          "third": 0,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 5,
+            "name": "篠田樹",
+            "key": "篠田樹|大分|113",
+            "pref": "大分",
+            "term": 113,
+            "class": "A3",
+            "absent": false,
+            "id": 1811
+          },
+          "mark": "○",
+          "starts": 6,
+          "first": 0,
+          "second": 2,
+          "third": 0,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 6,
+            "name": "右近陸人",
+            "key": "右近陸人|山口|127",
+            "pref": "山口",
+            "term": 127,
+            "class": "A3",
+            "absent": false,
+            "id": 447
+          },
+          "mark": "▲",
+          "starts": 9,
+          "first": 0,
+          "second": 1,
+          "third": 4,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 7,
+            "name": "三登誉哲",
+            "key": "三登誉哲|広島|100",
+            "pref": "広島",
+            "term": 100,
+            "class": "A3",
+            "absent": false,
+            "id": 33
+          },
+          "mark": "◎",
+          "starts": 7,
+          "first": 2,
+          "second": 1,
+          "third": 1,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "type",
+      "name": "同レース種別",
+      "scope": {
+        "track": false,
+        "type": true,
+        "day": false
+      },
+      "rows": [
+        {
+          "entry": {
+            "car": 1,
+            "name": "西澤優聖",
+            "key": "西澤優聖|岐阜|129",
+            "pref": "岐阜",
+            "term": 129,
+            "class": "A3",
+            "absent": false,
+            "id": 1967
+          },
+          "mark": "◎",
+          "starts": 9,
+          "first": 6,
+          "second": 1,
+          "third": 1,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 2,
+            "name": "藤野一良",
+            "key": "藤野一良|大阪|77",
+            "pref": "大阪",
+            "term": 77,
+            "class": "A3",
+            "absent": false,
+            "id": 1945
+          },
+          "mark": "○",
+          "starts": 10,
+          "first": 6,
+          "second": 1,
+          "third": 1,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 3,
+            "name": "藤井孝則",
+            "key": "藤井孝則|兵庫|82",
+            "pref": "兵庫",
+            "term": 82,
+            "class": "A3",
+            "absent": false,
+            "id": 1909
+          },
+          "mark": "△",
+          "starts": 26,
+          "first": 1,
+          "second": 3,
+          "third": 6,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 4,
+            "name": "真崎章徳",
+            "key": "真崎章徳|佐賀|113",
+            "pref": "佐賀",
+            "term": 113,
+            "class": "A3",
+            "absent": false,
+            "id": 1691
+          },
+          "mark": "—",
+          "starts": 34,
+          "first": 2,
+          "second": 5,
+          "third": 5,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 5,
+            "name": "篠田樹",
+            "key": "篠田樹|大分|113",
+            "pref": "大分",
+            "term": 113,
+            "class": "A3",
+            "absent": false,
+            "id": 1811
+          },
+          "mark": "—",
+          "starts": 59,
+          "first": 5,
+          "second": 10,
+          "third": 7,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 6,
+            "name": "右近陸人",
+            "key": "右近陸人|山口|127",
+            "pref": "山口",
+            "term": 127,
+            "class": "A3",
+            "absent": false,
+            "id": 447
+          },
+          "mark": "▲",
+          "starts": 38,
+          "first": 4,
+          "second": 8,
+          "third": 7,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 7,
+            "name": "三登誉哲",
+            "key": "三登誉哲|広島|100",
+            "pref": "広島",
+            "term": 100,
+            "class": "A3",
+            "absent": false,
+            "id": 33
+          },
+          "mark": "—",
+          "starts": 51,
+          "first": 4,
+          "second": 2,
+          "third": 5,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "name": "同周長",
+      "scope": {
+        "track": false,
+        "type": false,
+        "day": false,
+        "length": true
+      },
+      "rows": [
+        {
+          "entry": {
+            "car": 1,
+            "name": "西澤優聖",
+            "key": "西澤優聖|岐阜|129",
+            "pref": "岐阜",
+            "term": 129,
+            "class": "A3",
+            "absent": false,
+            "id": 1967
+          },
+          "mark": "◎",
+          "starts": 24,
+          "first": 15,
+          "second": 4,
+          "third": 2,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 2,
+            "name": "藤野一良",
+            "key": "藤野一良|大阪|77",
+            "pref": "大阪",
+            "term": 77,
+            "class": "A3",
+            "absent": false,
+            "id": 1945
+          },
+          "mark": "—",
+          "starts": 114,
+          "first": 13,
+          "second": 6,
+          "third": 17,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 3,
+            "name": "藤井孝則",
+            "key": "藤井孝則|兵庫|82",
+            "pref": "兵庫",
+            "term": 82,
+            "class": "A3",
+            "absent": false,
+            "id": 1909
+          },
+          "mark": "△",
+          "starts": 119,
+          "first": 4,
+          "second": 18,
+          "third": 20,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 4,
+            "name": "真崎章徳",
+            "key": "真崎章徳|佐賀|113",
+            "pref": "佐賀",
+            "term": 113,
+            "class": "A3",
+            "absent": false,
+            "id": 1691
+          },
+          "mark": "—",
+          "starts": 102,
+          "first": 11,
+          "second": 13,
+          "third": 11,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 5,
+            "name": "篠田樹",
+            "key": "篠田樹|大分|113",
+            "pref": "大分",
+            "term": 113,
+            "class": "A3",
+            "absent": false,
+            "id": 1811
+          },
+          "mark": "▲",
+          "starts": 146,
+          "first": 17,
+          "second": 38,
+          "third": 20,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 6,
+            "name": "右近陸人",
+            "key": "右近陸人|山口|127",
+            "pref": "山口",
+            "term": 127,
+            "class": "A3",
+            "absent": false,
+            "id": 447
+          },
+          "mark": "○",
+          "starts": 82,
+          "first": 12,
+          "second": 19,
+          "third": 9,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 7,
+            "name": "三登誉哲",
+            "key": "三登誉哲|広島|100",
+            "pref": "広島",
+            "term": 100,
+            "class": "A3",
+            "absent": false,
+            "id": 33
+          },
+          "mark": "—",
+          "starts": 105,
+          "first": 19,
+          "second": 8,
+          "third": 9,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "role",
+      "name": "同ライン役割",
+      "scope": {
+        "track": false,
+        "type": false,
+        "day": false,
+        "role": true
+      },
+      "rows": [
+        {
+          "entry": {
+            "car": 1,
+            "name": "西澤優聖",
+            "key": "西澤優聖|岐阜|129",
+            "pref": "岐阜",
+            "term": 129,
+            "class": "A3",
+            "absent": false,
+            "id": 1967
+          },
+          "mark": "◎",
+          "starts": 22,
+          "first": 14,
+          "second": 4,
+          "third": 1,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 2,
+            "name": "藤野一良",
+            "key": "藤野一良|大阪|77",
+            "pref": "大阪",
+            "term": 77,
+            "class": "A3",
+            "absent": false,
+            "id": 1945
+          },
+          "mark": "—",
+          "starts": 57,
+          "first": 11,
+          "second": 4,
+          "third": 6,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 3,
+            "name": "藤井孝則",
+            "key": "藤井孝則|兵庫|82",
+            "pref": "兵庫",
+            "term": 82,
+            "class": "A3",
+            "absent": false,
+            "id": 1909
+          },
+          "mark": "—",
+          "starts": 54,
+          "first": 1,
+          "second": 7,
+          "third": 13,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 4,
+            "name": "真崎章徳",
+            "key": "真崎章徳|佐賀|113",
+            "pref": "佐賀",
+            "term": 113,
+            "class": "A3",
+            "absent": false,
+            "id": 1691
+          },
+          "mark": "▲",
+          "starts": 6,
+          "first": 0,
+          "second": 2,
+          "third": 1,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 5,
+            "name": "篠田樹",
+            "key": "篠田樹|大分|113",
+            "pref": "大分",
+            "term": 113,
+            "class": "A3",
+            "absent": false,
+            "id": 1811
+          },
+          "mark": "△",
+          "starts": 145,
+          "first": 19,
+          "second": 33,
+          "third": 21,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 6,
+            "name": "右近陸人",
+            "key": "右近陸人|山口|127",
+            "pref": "山口",
+            "term": 127,
+            "class": "A3",
+            "absent": false,
+            "id": 447
+          },
+          "mark": "○",
+          "starts": 102,
+          "first": 14,
+          "second": 23,
+          "third": 14,
+          "available": true
+        },
+        {
+          "entry": {
+            "car": 7,
+            "name": "三登誉哲",
+            "key": "三登誉哲|広島|100",
+            "pref": "広島",
+            "term": 100,
+            "class": "A3",
+            "absent": false,
+            "id": 33
+          },
+          "mark": "—",
+          "starts": 13,
+          "first": 2,
+          "second": 1,
+          "third": 2,
+          "available": true
+        }
+      ]
+    }
+  ],
+  "result": {
+    "raceId": "8120261105010004",
+    "finishes": [
+      {
+        "car": 7,
+        "name": "三登誉哲",
+        "rank": 1,
+        "status": "1"
+      },
+      {
+        "car": 5,
+        "name": "篠田樹",
+        "rank": 2,
+        "status": "2"
+      },
+      {
+        "car": 1,
+        "name": "西澤優聖",
+        "rank": 3,
+        "status": "3"
+      },
+      {
+        "car": 2,
+        "name": "藤野一良",
+        "rank": 4,
+        "status": "4"
+      },
+      {
+        "car": 4,
+        "name": "真崎章徳",
+        "rank": 5,
+        "status": "5"
+      },
+      {
+        "car": 3,
+        "name": "藤井孝則",
+        "rank": 6,
+        "status": "6"
+      },
+      {
+        "car": 6,
+        "name": "右近陸人",
+        "rank": 7,
+        "status": "7"
+      }
+    ],
+    "trifecta": [
+      {
+        "combination": "7-5-1",
+        "yen": 243590
+      }
+    ],
+    "source": "https://keirin.kdreams.jp/kokura/racedetail/8120261105010004/",
+    "fetchedAt": "2026-11-05T13:23:48.831Z",
+    "status": "confirmed"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "market": {
+    "races": 1715,
+    "days": 61,
+    "meanLogLikelihoodGainPerRace": -0.0007847510608403217,
+    "dayBlockBootstrap95": [
+      -0.004256598015452332,
+      0.002577308783278192
+    ],
+    "replicates": 10000,
+    "seed": 1994
+  },
+  "calibratedMarket": {
+    "races": 1715,
+    "days": 61,
+    "meanLogLikelihoodGainPerRace": 0.00018303044998329112,
+    "dayBlockBootstrap95": [
+      -0.00013236878666410802,
+      0.0005133954333391707
+    ],
+    "replicates": 10000,
+    "seed": 1994
+  }
+}

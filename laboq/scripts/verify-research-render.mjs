@@ -1,0 +1,18 @@
+// Static React rendering checks; no browser/preview server or external writes.
+import fs from'node:fs';import path from'node:path';import assert from'node:assert/strict';import{createRequire}from'node:module';import React from'react';import{renderToStaticMarkup}from'react-dom/server';
+import{LABOQ_RESEARCH_VIEWS,researchViewFromEvidence,researchViewSnapshot}from'../lib/laboq-research-views.ts';
+const require=createRequire(import.meta.url),esbuild=require(require.resolve('esbuild',{paths:[path.dirname(require.resolve('vite'))]})),dir=path.resolve('outputs/render-check');fs.mkdirSync(dir,{recursive:true});
+for(const file of ['app/page.tsx','components/research-reference-panel.tsx','components/race-number-selector.tsx'])await esbuild.build({entryPoints:[file],outfile:path.join(dir,path.basename(file,'.tsx')+'.mjs'),bundle:true,platform:'node',format:'esm',packages:'external',tsconfig:'tsconfig.json',logLevel:'silent'});
+const{default:Home}=await import(path.join(dir,'page.mjs')),{default:Panel}=await import(path.join(dir,'research-reference-panel.mjs')),{default:Selector}=await import(path.join(dir,'race-number-selector.mjs'));
+const home=renderToStaticMarkup(React.createElement(Home));for(const c of LABOQ_RESEARCH_VIEWS)assert(home.includes(c.label));assert.equal((home.match(/role="radio"/g)??[]).length,4);assert(!home.includes('全12項目'));fs.writeFileSync(path.join(dir,'home.html'),home);
+const{cases}=JSON.parse(fs.readFileSync('tests/fixtures/laboq-research.json')),expanded=JSON.parse(fs.readFileSync('tests/fixtures/laboq-expansion.json')).cases;const wanted=(r,id)=>expanded.find(x=>x.id===r.id).expanded[id];let panels=0;
+for(const c of LABOQ_RESEARCH_VIEWS){
+ const r=cases.find(r=>wanted(r,c.id).includes(r.win)),out=researchViewFromEvidence(r.axes,r.entries,r.lines,c.id),race={id:r.id,date:r.date,track:'検証場',no:1,type:'A級予選',grade:'F2',day:1,entries:r.entries,lines:r.lines},finish=r.win.split('-').map(Number),order=[...finish,...r.entries.map(e=>e.car).filter(c=>!finish.includes(c))],raceResult={raceId:r.id,status:'confirmed',finishes:order.map((car,i)=>({car,name:r.entries.find(e=>e.car===car).name,rank:i+1,status:String(i+1)})),trifecta:[{combination:r.win,yen:r.payout}],source:'study',fetchedAt:'2026-07-01T00:00:00Z'},market={raceId:r.id,entries:r.entries,odds:Object.fromEntries(out.tickets.map(t=>[t.join('-'),130])),status:'partial',confirmed:false,fetchedAt:'2026-07-01T00:00:00Z'};
+ const markup=renderToStaticMarkup(React.createElement(Panel,{result:out,race,entries:r.entries,raceResult,market,lineLoading:false,unit:'100',onUnitChange:()=>{},onPurchaseStatus:()=>{}}));assert(markup.includes(c.label));assert(markup.includes(c.modeLabel));assert(markup.includes('的中'));for(const k of wanted(r,c.id))assert(markup.includes(k));assert(!markup.includes('全12項目'));assert(!markup.includes('追加展開を確認・合算'));assert(!markup.includes('購入候補'));
+ fs.writeFileSync(path.join(dir,c.id+'.html'),markup);panels++;
+ const snapshot=researchViewSnapshot({raceId:r.id,start:'2025-01-01',entries:r.entries,tickets:out.tickets,market,raceResult,sClass:{race,model:out.version,standard:false}},c.id,'100');
+ for(const other of LABOQ_RESEARCH_VIEWS.filter(x=>x.id!==c.id)){
+  const switched=renderToStaticMarkup(React.createElement(Selector,{races:[race],selected:r.id,refresh:0,catalog:null,histories:new Map(),current:snapshot,configId:other.id,unit:'100',onSelect:()=>{}}));assert(!switched.includes('has-hit'));assert(!switched.includes('差引収支 '+snapshot.settlement.net));assert(switched.includes(other.label));
+ }
+}
+console.log(JSON.stringify({homeConfigs:4,panels,staleCrossConfigSnapshotsRejected:12,status:'passed',browserInteraction:'not run: native desktop tool unavailable'},null,2));

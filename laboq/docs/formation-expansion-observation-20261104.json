@@ -1,0 +1,542 @@
+{
+  "baselineCommit": "84283e78818d7b1130bf7a60a0cbc22118ddac74",
+  "period": "2026-01-01..2026-10-31",
+  "inputSha256": "eec75e0a8483ba890e3b47387c53a7efb9509801bc1b99f2150dc9d83f166cf2",
+  "evaluated": 20645,
+  "allCandidateUnchanged": 20645,
+  "settings": {
+    "condition": "none",
+    "source": "all"
+  },
+  "sevenRiders": {
+    "races": 17463,
+    "beforeMean": 14.471511195098207,
+    "afterMean": 9.417912157132223,
+    "beforeAtLeast25": 2087,
+    "afterAtLeast25": 106,
+    "afterMaximum": 33
+  },
+  "originalUpTo7": {
+    "races": 18669,
+    "nonempty": 18667,
+    "points": 268357,
+    "max": 56,
+    "ge25": 2172,
+    "ge25Points": 66020,
+    "stages": {
+      "center": {
+        "points": 35962,
+        "races": 2172
+      },
+      "split": {
+        "points": 2534,
+        "races": 1539
+      },
+      "line": {
+        "points": 25514,
+        "races": 2164
+      },
+      "placement": {
+        "points": 1012,
+        "races": 819
+      },
+      "crossFallback": {
+        "points": 998,
+        "races": 154
+      }
+    },
+    "headCounts": {
+      "0": 2,
+      "1": 42,
+      "2": 6723,
+      "3": 8535,
+      "4": 3003,
+      "5": 360,
+      "6": 4
+    },
+    "broadThird": 45954
+  },
+  "currentUpTo7": {
+    "races": 18669,
+    "nonempty": 18667,
+    "points": 175284,
+    "max": 33,
+    "ge25": 108,
+    "ge25Points": 2922,
+    "headCounts": {
+      "0": 2,
+      "1": 42,
+      "2": 6723,
+      "3": 8535,
+      "4": 3003,
+      "5": 360,
+      "6": 4
+    }
+  },
+  "oldConfidence": {
+    "races": 20643,
+    "scores": {
+      "44": 1,
+      "45": 17451,
+      "51": 16,
+      "52": 61,
+      "53": 659,
+      "54": 315,
+      "55": 112,
+      "56": 92,
+      "57": 54,
+      "58": 195,
+      "59": 106,
+      "60": 1419,
+      "61": 16,
+      "62": 15,
+      "63": 12,
+      "64": 4,
+      "65": 2,
+      "66": 7,
+      "67": 7,
+      "68": 5,
+      "69": 3,
+      "70": 36,
+      "71": 5,
+      "72": 5,
+      "74": 1,
+      "75": 35,
+      "77": 1,
+      "83": 1,
+      "86": 2,
+      "88": 4,
+      "89": 1
+    },
+    "minimumPattern": 20643,
+    "distinctScores": 6333
+  },
+  "oldConfidenceLimits": {
+    "根拠に使った最少出走数が5走未満：上限45点": 73388,
+    "根拠に使った最少出走数が10走未満：上限60点": 16600,
+    "根拠に使った最少出走数が20走未満：上限75点": 2341,
+    "並び未確認：上限70点": 6814
+  },
+  "examples": [
+    {
+      "raceId": "2420260101010004",
+      "date": "2026-01-01",
+      "track": "宇都宮競輪",
+      "no": 4,
+      "field": 7,
+      "before": 37,
+      "after": 24,
+      "removed": [
+        "4-7-2",
+        "4-7-3",
+        "4-7-5",
+        "4-7-6",
+        "6-3-1",
+        "6-3-2",
+        "6-3-4",
+        "6-3-5",
+        "6-3-7",
+        "7-4-2",
+        "7-4-3",
+        "7-4-5",
+        "7-4-6"
+      ],
+      "added": [],
+      "outcome": [
+        {
+          "car": 1,
+          "place": 1
+        },
+        {
+          "car": 7,
+          "place": 2
+        },
+        {
+          "car": 2,
+          "place": 3
+        }
+      ],
+      "lines": [
+        [
+          1,
+          7,
+          4
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    {
+      "raceId": "2420260101010005",
+      "date": "2026-01-01",
+      "track": "宇都宮競輪",
+      "no": 5,
+      "field": 7,
+      "before": 26,
+      "after": 16,
+      "removed": [
+        "1-4-3",
+        "3-6-1",
+        "3-6-2",
+        "3-6-4",
+        "3-6-7",
+        "4-1-3",
+        "7-2-1",
+        "7-2-3",
+        "7-2-4",
+        "7-2-6"
+      ],
+      "added": [],
+      "outcome": [
+        {
+          "car": 7,
+          "place": 1
+        },
+        {
+          "car": 3,
+          "place": 2
+        },
+        {
+          "car": 1,
+          "place": 3
+        }
+      ],
+      "lines": [
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "raceId": "2720251230030001",
+      "date": "2026-01-01",
+      "track": "京王閣競輪",
+      "no": 1,
+      "field": 7,
+      "before": 26,
+      "after": 22,
+      "removed": [
+        "1-2-3",
+        "1-2-5",
+        "1-2-6",
+        "1-2-7"
+      ],
+      "added": [],
+      "outcome": [
+        {
+          "car": 2,
+          "place": 1
+        },
+        {
+          "car": 4,
+          "place": 2
+        },
+        {
+          "car": 1,
+          "place": 3
+        }
+      ],
+      "lines": [
+        [
+          1,
+          2,
+          6
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          7,
+          5
+        ]
+      ]
+    },
+    {
+      "raceId": "3820260101010006",
+      "date": "2026-01-01",
+      "track": "静岡競輪",
+      "no": 6,
+      "field": 7,
+      "before": 27,
+      "after": 14,
+      "removed": [
+        "4-1-5",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5",
+        "4-2-6",
+        "5-1-2",
+        "5-1-3",
+        "5-1-4",
+        "5-1-6",
+        "6-3-1",
+        "6-3-2",
+        "6-3-4",
+        "6-3-5"
+      ],
+      "added": [],
+      "outcome": [
+        {
+          "car": 5,
+          "place": 1
+        },
+        {
+          "car": 1,
+          "place": 2
+        },
+        {
+          "car": 4,
+          "place": 3
+        }
+      ],
+      "lines": [
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          3,
+          7
+        ]
+      ]
+    },
+    {
+      "raceId": "4720251231020002",
+      "date": "2026-01-01",
+      "track": "松阪競輪",
+      "no": 2,
+      "field": 7,
+      "before": 25,
+      "after": 16,
+      "removed": [
+        "1-4-2",
+        "2-1-5",
+        "2-5-3",
+        "3-6-1",
+        "3-6-2",
+        "3-6-4",
+        "3-6-5",
+        "3-6-7",
+        "5-2-3"
+      ],
+      "added": [],
+      "outcome": [
+        {
+          "car": 2,
+          "place": 1
+        },
+        {
+          "car": 5,
+          "place": 2
+        },
+        {
+          "car": 6,
+          "place": 3
+        }
+      ],
+      "lines": [
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    }
+  ],
+  "decisionOnlyInOptionalExample": {
+    "raceId": "2420260101010007",
+    "date": "2026-01-01",
+    "track": "宇都宮競輪",
+    "no": 7,
+    "field": 7,
+    "before": 17,
+    "after": 12,
+    "removed": [
+      "2-5-3",
+      "2-5-4",
+      "2-5-7",
+      "4-7-2",
+      "7-4-2"
+    ],
+    "added": [],
+    "outcome": [
+      {
+        "car": 4,
+        "place": 1
+      },
+      {
+        "car": 7,
+        "place": 2
+      },
+      {
+        "car": 2,
+        "place": 3
+      }
+    ],
+    "lines": [
+      [
+        2,
+        5
+      ],
+      [
+        4,
+        7,
+        1
+      ],
+      [
+        6,
+        3
+      ]
+    ]
+  },
+  "remainingLargeHeadCounts": {
+    "3": 23,
+    "4": 58,
+    "5": 25
+  },
+  "remainingLargest": [
+    {
+      "raceId": "1220260610020004",
+      "date": "2026-06-11",
+      "track": "青森競輪",
+      "no": 4,
+      "field": 7,
+      "points": 33,
+      "heads": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "stages": {
+        "center": 22,
+        "split": 2,
+        "crossFallback": 9,
+        "line": 5,
+        "placement": 1
+      },
+      "broadThird": 21,
+      "confidence": 45
+    },
+    {
+      "raceId": "2720260719020008",
+      "date": "2026-07-20",
+      "track": "京王閣競輪",
+      "no": 8,
+      "field": 7,
+      "points": 32,
+      "heads": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "stages": {
+        "center": 31,
+        "split": 1,
+        "line": 20
+      },
+      "broadThird": 16,
+      "confidence": 45
+    },
+    {
+      "raceId": "8620260324020011",
+      "date": "2026-03-25",
+      "track": "別府競輪",
+      "no": 11,
+      "field": 7,
+      "points": 31,
+      "heads": [
+        1,
+        3,
+        6,
+        7
+      ],
+      "stages": {
+        "center": 21,
+        "split": 1,
+        "crossFallback": 9,
+        "line": 19
+      },
+      "broadThird": 19,
+      "confidence": 45
+    },
+    {
+      "raceId": "8120251230030012",
+      "date": "2026-01-01",
+      "track": "小倉競輪",
+      "no": 12,
+      "field": 7,
+      "points": 30,
+      "heads": [
+        1,
+        4,
+        5,
+        7
+      ],
+      "stages": {
+        "center": 29,
+        "split": 1,
+        "line": 17
+      },
+      "broadThird": 14,
+      "confidence": 45
+    },
+    {
+      "raceId": "6220260219030006",
+      "date": "2026-02-21",
+      "track": "広島競輪",
+      "no": 6,
+      "field": 7,
+      "points": 30,
+      "heads": [
+        1,
+        4,
+        5
+      ],
+      "stages": {
+        "center": 27,
+        "split": 3
+      },
+      "broadThird": 16,
+      "confidence": 45
+    }
+  ],
+  "policy": "All original cross-axis candidates retained. Center formations default; other formations explicitly opt-in. No fixed ticket budget. No outcome/market-based score or selection."
+}

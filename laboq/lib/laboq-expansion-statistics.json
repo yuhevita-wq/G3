@@ -1,0 +1,538 @@
+{
+  "period": "2026-01〜2026-06",
+  "targetRaces": 8192,
+  "unit": 100,
+  "policy": "Only singleton outputs: keep original first and third riders as anchors; include all same-config original A/AB tickets containing both; no point cap. all=union of expanded 1/2/3.",
+  "results": {
+    "original": {
+      "length-interval": {
+        "targets": 8192,
+        "races": 7386,
+        "hits": 93,
+        "points": 10417,
+        "stake": 1041700,
+        "paid": 1606830,
+        "profit": 565130,
+        "singleRaces": 5261,
+        "changedRaces": 0,
+        "addedPoints": 0,
+        "maxPoints": 10,
+        "roi": 154.25074397619275,
+        "averagePoints": 1.4103709721093962
+      },
+      "length-field-day": {
+        "targets": 8192,
+        "races": 7387,
+        "hits": 150,
+        "points": 15688,
+        "stake": 1568800,
+        "paid": 2404290,
+        "profit": 835490,
+        "singleRaces": 4805,
+        "changedRaces": 0,
+        "addedPoints": 0,
+        "maxPoints": 18,
+        "roi": 153.25662927078022,
+        "averagePoints": 2.123730878570462
+      },
+      "divisions": {
+        "targets": 8192,
+        "races": 7257,
+        "hits": 81,
+        "points": 7604,
+        "stake": 760400,
+        "paid": 1026650,
+        "profit": 266250,
+        "singleRaces": 7206,
+        "changedRaces": 0,
+        "addedPoints": 0,
+        "maxPoints": 22,
+        "roi": 135.01446607048922,
+        "averagePoints": 1.0478159018878324
+      },
+      "all": {
+        "targets": 8192,
+        "races": 7521,
+        "hits": 269,
+        "points": 28954,
+        "stake": 2895400,
+        "paid": 4133860,
+        "profit": 1238460,
+        "singleRaces": 182,
+        "changedRaces": 0,
+        "addedPoints": 0,
+        "maxPoints": 22,
+        "roi": 142.7733646473717,
+        "averagePoints": 3.849754022071533
+      }
+    },
+    "expanded": {
+      "length-interval": {
+        "targets": 8192,
+        "races": 7386,
+        "hits": 244,
+        "points": 23901,
+        "stake": 2390100,
+        "paid": 2405830,
+        "profit": 15730,
+        "singleRaces": 103,
+        "changedRaces": 5158,
+        "addedPoints": 13484,
+        "maxPoints": 10,
+        "roi": 100.65813145893478,
+        "averagePoints": 3.235987002437043
+      },
+      "length-field-day": {
+        "targets": 8192,
+        "races": 7387,
+        "hits": 342,
+        "points": 31885,
+        "stake": 3188500,
+        "paid": 3517290,
+        "profit": 328790,
+        "singleRaces": 40,
+        "changedRaces": 4765,
+        "addedPoints": 16197,
+        "maxPoints": 18,
+        "roi": 110.31174533479692,
+        "averagePoints": 4.316366589955327
+      },
+      "divisions": {
+        "targets": 8192,
+        "races": 7257,
+        "hits": 495,
+        "points": 57934,
+        "stake": 5793400,
+        "paid": 5233000,
+        "profit": -560400,
+        "singleRaces": 0,
+        "changedRaces": 7206,
+        "addedPoints": 50330,
+        "maxPoints": 22,
+        "roi": 90.32692374080851,
+        "averagePoints": 7.983188645445776
+      },
+      "all": {
+        "targets": 8192,
+        "races": 7521,
+        "hits": 751,
+        "points": 86429,
+        "stake": 8642900,
+        "paid": 7685150,
+        "profit": -957750,
+        "singleRaces": 0,
+        "changedRaces": 7392,
+        "addedPoints": 57475,
+        "maxPoints": 30,
+        "roi": 88.91864999016533,
+        "averagePoints": 11.49168993484909
+      }
+    }
+  },
+  "monthly": {
+    "original": {
+      "length-interval": {
+        "2026-01": {
+          "races": 1885,
+          "hits": 26,
+          "points": 2687,
+          "stake": 268700,
+          "paid": 242580,
+          "profit": -26120
+        },
+        "2026-02": {
+          "races": 1256,
+          "hits": 20,
+          "points": 1743,
+          "stake": 174300,
+          "paid": 387170,
+          "profit": 212870
+        },
+        "2026-03": {
+          "races": 1361,
+          "hits": 10,
+          "points": 1860,
+          "stake": 186000,
+          "paid": 170570,
+          "profit": -15430
+        },
+        "2026-04": {
+          "races": 1383,
+          "hits": 20,
+          "points": 1974,
+          "stake": 197400,
+          "paid": 537350,
+          "profit": 339950
+        },
+        "2026-05": {
+          "races": 691,
+          "hits": 5,
+          "points": 999,
+          "stake": 99900,
+          "paid": 137040,
+          "profit": 37140
+        },
+        "2026-06": {
+          "races": 810,
+          "hits": 12,
+          "points": 1154,
+          "stake": 115400,
+          "paid": 132120,
+          "profit": 16720
+        }
+      },
+      "length-field-day": {
+        "2026-01": {
+          "races": 1891,
+          "hits": 33,
+          "points": 3791,
+          "stake": 379100,
+          "paid": 177870,
+          "profit": -201230
+        },
+        "2026-02": {
+          "races": 1262,
+          "hits": 33,
+          "points": 2737,
+          "stake": 273700,
+          "paid": 536380,
+          "profit": 262680
+        },
+        "2026-03": {
+          "races": 1360,
+          "hits": 26,
+          "points": 2736,
+          "stake": 273600,
+          "paid": 311690,
+          "profit": 38090
+        },
+        "2026-04": {
+          "races": 1384,
+          "hits": 21,
+          "points": 3037,
+          "stake": 303700,
+          "paid": 574520,
+          "profit": 270820
+        },
+        "2026-05": {
+          "races": 689,
+          "hits": 13,
+          "points": 1643,
+          "stake": 164300,
+          "paid": 266940,
+          "profit": 102640
+        },
+        "2026-06": {
+          "races": 801,
+          "hits": 24,
+          "points": 1744,
+          "stake": 174400,
+          "paid": 536890,
+          "profit": 362490
+        }
+      },
+      "divisions": {
+        "2026-01": {
+          "races": 1846,
+          "hits": 15,
+          "points": 1944,
+          "stake": 194400,
+          "paid": 74160,
+          "profit": -120240
+        },
+        "2026-02": {
+          "races": 1239,
+          "hits": 12,
+          "points": 1281,
+          "stake": 128100,
+          "paid": 293620,
+          "profit": 165520
+        },
+        "2026-03": {
+          "races": 1355,
+          "hits": 14,
+          "points": 1412,
+          "stake": 141200,
+          "paid": 118030,
+          "profit": -23170
+        },
+        "2026-04": {
+          "races": 1351,
+          "hits": 13,
+          "points": 1385,
+          "stake": 138500,
+          "paid": 354130,
+          "profit": 215630
+        },
+        "2026-05": {
+          "races": 677,
+          "hits": 4,
+          "points": 730,
+          "stake": 73000,
+          "paid": 35950,
+          "profit": -37050
+        },
+        "2026-06": {
+          "races": 789,
+          "hits": 23,
+          "points": 852,
+          "stake": 85200,
+          "paid": 150760,
+          "profit": 65560
+        }
+      },
+      "all": {
+        "2026-01": {
+          "races": 1914,
+          "hits": 61,
+          "points": 7227,
+          "stake": 722700,
+          "paid": 417800,
+          "profit": -304900
+        },
+        "2026-02": {
+          "races": 1276,
+          "hits": 55,
+          "points": 4961,
+          "stake": 496100,
+          "paid": 908940,
+          "profit": 412840
+        },
+        "2026-03": {
+          "races": 1385,
+          "hits": 42,
+          "points": 5129,
+          "stake": 512900,
+          "paid": 444460,
+          "profit": -68440
+        },
+        "2026-04": {
+          "races": 1411,
+          "hits": 46,
+          "points": 5512,
+          "stake": 551200,
+          "paid": 1399680,
+          "profit": 848480
+        },
+        "2026-05": {
+          "races": 704,
+          "hits": 20,
+          "points": 2924,
+          "stake": 292400,
+          "paid": 307760,
+          "profit": 15360
+        },
+        "2026-06": {
+          "races": 831,
+          "hits": 45,
+          "points": 3201,
+          "stake": 320100,
+          "paid": 655220,
+          "profit": 335120
+        }
+      }
+    },
+    "expanded": {
+      "length-interval": {
+        "2026-01": {
+          "races": 1885,
+          "hits": 65,
+          "points": 6099,
+          "stake": 609900,
+          "paid": 370830,
+          "profit": -239070
+        },
+        "2026-02": {
+          "races": 1256,
+          "hits": 53,
+          "points": 4076,
+          "stake": 407600,
+          "paid": 532380,
+          "profit": 124780
+        },
+        "2026-03": {
+          "races": 1361,
+          "hits": 33,
+          "points": 4325,
+          "stake": 432500,
+          "paid": 266490,
+          "profit": -166010
+        },
+        "2026-04": {
+          "races": 1383,
+          "hits": 45,
+          "points": 4562,
+          "stake": 456200,
+          "paid": 776180,
+          "profit": 319980
+        },
+        "2026-05": {
+          "races": 691,
+          "hits": 17,
+          "points": 2194,
+          "stake": 219400,
+          "paid": 177580,
+          "profit": -41820
+        },
+        "2026-06": {
+          "races": 810,
+          "hits": 31,
+          "points": 2645,
+          "stake": 264500,
+          "paid": 282370,
+          "profit": 17870
+        }
+      },
+      "length-field-day": {
+        "2026-01": {
+          "races": 1891,
+          "hits": 86,
+          "points": 8040,
+          "stake": 804000,
+          "paid": 378610,
+          "profit": -425390
+        },
+        "2026-02": {
+          "races": 1262,
+          "hits": 63,
+          "points": 5464,
+          "stake": 546400,
+          "paid": 682450,
+          "profit": 136050
+        },
+        "2026-03": {
+          "races": 1360,
+          "hits": 65,
+          "points": 5800,
+          "stake": 580000,
+          "paid": 499000,
+          "profit": -81000
+        },
+        "2026-04": {
+          "races": 1384,
+          "hits": 53,
+          "points": 6030,
+          "stake": 603000,
+          "paid": 916590,
+          "profit": 313590
+        },
+        "2026-05": {
+          "races": 689,
+          "hits": 27,
+          "points": 3087,
+          "stake": 308700,
+          "paid": 323270,
+          "profit": 14570
+        },
+        "2026-06": {
+          "races": 801,
+          "hits": 48,
+          "points": 3464,
+          "stake": 346400,
+          "paid": 717370,
+          "profit": 370970
+        }
+      },
+      "divisions": {
+        "2026-01": {
+          "races": 1846,
+          "hits": 114,
+          "points": 14760,
+          "stake": 1476000,
+          "paid": 866180,
+          "profit": -609820
+        },
+        "2026-02": {
+          "races": 1239,
+          "hits": 89,
+          "points": 9890,
+          "stake": 989000,
+          "paid": 1299010,
+          "profit": 310010
+        },
+        "2026-03": {
+          "races": 1355,
+          "hits": 93,
+          "points": 10792,
+          "stake": 1079200,
+          "paid": 714620,
+          "profit": -364580
+        },
+        "2026-04": {
+          "races": 1351,
+          "hits": 86,
+          "points": 10768,
+          "stake": 1076800,
+          "paid": 1112550,
+          "profit": 35750
+        },
+        "2026-05": {
+          "races": 677,
+          "hits": 47,
+          "points": 5418,
+          "stake": 541800,
+          "paid": 355120,
+          "profit": -186680
+        },
+        "2026-06": {
+          "races": 789,
+          "hits": 66,
+          "points": 6306,
+          "stake": 630600,
+          "paid": 885520,
+          "profit": 254920
+        }
+      },
+      "all": {
+        "2026-01": {
+          "races": 1914,
+          "hits": 183,
+          "points": 21911,
+          "stake": 2191100,
+          "paid": 1163010,
+          "profit": -1028090
+        },
+        "2026-02": {
+          "races": 1276,
+          "hits": 144,
+          "points": 14745,
+          "stake": 1474500,
+          "paid": 1760470,
+          "profit": 285970
+        },
+        "2026-03": {
+          "races": 1385,
+          "hits": 139,
+          "points": 15807,
+          "stake": 1580700,
+          "paid": 1111390,
+          "profit": -469310
+        },
+        "2026-04": {
+          "races": 1411,
+          "hits": 126,
+          "points": 16266,
+          "stake": 1626600,
+          "paid": 1954800,
+          "profit": 328200
+        },
+        "2026-05": {
+          "races": 704,
+          "hits": 66,
+          "points": 8247,
+          "stake": 824700,
+          "paid": 633490,
+          "profit": -191210
+        },
+        "2026-06": {
+          "races": 831,
+          "hits": 93,
+          "points": 9453,
+          "stake": 945300,
+          "paid": 1061990,
+          "profit": 116690
+        }
+      }
+    }
+  }
+}

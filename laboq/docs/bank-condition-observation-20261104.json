@@ -1,0 +1,902 @@
+{
+  "createdOn": "2026-11-04",
+  "period": [
+    "2025-01-01",
+    "2026-10-31"
+  ],
+  "startsObserved": 323391,
+  "zeroPriorSameBank": 62354,
+  "zeroPriorSameBankWithOtherBankHistory": 60041,
+  "priorSameBankAndOtherBank": 256938,
+  "priorSameBankOnly": 4099,
+  "exactGeometryTriplePairs": 0,
+  "byTrack": {
+    "玉野競輪": {
+      "starts": 13832,
+      "zeroSameBank": 1955,
+      "zeroSameBankWithOther": 1863
+    },
+    "豊橋競輪": {
+      "starts": 8092,
+      "zeroSameBank": 1601,
+      "zeroSameBankWithOther": 1486
+    },
+    "前橋競輪": {
+      "starts": 9856,
+      "zeroSameBank": 1701,
+      "zeroSameBankWithOther": 1614
+    },
+    "伊東競輪": {
+      "starts": 9380,
+      "zeroSameBank": 1744,
+      "zeroSameBankWithOther": 1672
+    },
+    "取手競輪": {
+      "starts": 7723,
+      "zeroSameBank": 1571,
+      "zeroSameBankWithOther": 1489
+    },
+    "武雄競輪": {
+      "starts": 8217,
+      "zeroSameBank": 1582,
+      "zeroSameBankWithOther": 1504
+    },
+    "名古屋競輪": {
+      "starts": 7612,
+      "zeroSameBank": 1560,
+      "zeroSameBankWithOther": 1443
+    },
+    "岸和田競輪": {
+      "starts": 11341,
+      "zeroSameBank": 1812,
+      "zeroSameBankWithOther": 1713
+    },
+    "松山競輪": {
+      "starts": 3940,
+      "zeroSameBank": 1043,
+      "zeroSameBankWithOther": 958
+    },
+    "別府競輪": {
+      "starts": 9479,
+      "zeroSameBank": 1655,
+      "zeroSameBankWithOther": 1561
+    },
+    "高知競輪": {
+      "starts": 9137,
+      "zeroSameBank": 1612,
+      "zeroSameBankWithOther": 1480
+    },
+    "久留米競輪": {
+      "starts": 7616,
+      "zeroSameBank": 1490,
+      "zeroSameBankWithOther": 1423
+    },
+    "大垣競輪": {
+      "starts": 9965,
+      "zeroSameBank": 1725,
+      "zeroSameBankWithOther": 1650
+    },
+    "松阪競輪": {
+      "starts": 9245,
+      "zeroSameBank": 1646,
+      "zeroSameBankWithOther": 1538
+    },
+    "小松島競輪": {
+      "starts": 8797,
+      "zeroSameBank": 1599,
+      "zeroSameBankWithOther": 1533
+    },
+    "いわき平競輪": {
+      "starts": 7801,
+      "zeroSameBank": 1518,
+      "zeroSameBankWithOther": 1442
+    },
+    "立川競輪": {
+      "starts": 5806,
+      "zeroSameBank": 1344,
+      "zeroSameBankWithOther": 1232
+    },
+    "松戸競輪": {
+      "starts": 7122,
+      "zeroSameBank": 1496,
+      "zeroSameBankWithOther": 1427
+    },
+    "熊本競輪": {
+      "starts": 7565,
+      "zeroSameBank": 1567,
+      "zeroSameBankWithOther": 1520
+    },
+    "川崎競輪": {
+      "starts": 7539,
+      "zeroSameBank": 1553,
+      "zeroSameBankWithOther": 1502
+    },
+    "奈良競輪": {
+      "starts": 12313,
+      "zeroSameBank": 1868,
+      "zeroSameBankWithOther": 1810
+    },
+    "小倉競輪": {
+      "starts": 11395,
+      "zeroSameBank": 1819,
+      "zeroSameBankWithOther": 1741
+    },
+    "高松競輪": {
+      "starts": 3064,
+      "zeroSameBank": 858,
+      "zeroSameBankWithOther": 812
+    },
+    "西武園競輪": {
+      "starts": 7329,
+      "zeroSameBank": 1510,
+      "zeroSameBankWithOther": 1488
+    },
+    "静岡競輪": {
+      "starts": 8060,
+      "zeroSameBank": 1592,
+      "zeroSameBankWithOther": 1519
+    },
+    "宇都宮競輪": {
+      "starts": 7509,
+      "zeroSameBank": 1525,
+      "zeroSameBankWithOther": 1488
+    },
+    "和歌山競輪": {
+      "starts": 4630,
+      "zeroSameBank": 1118,
+      "zeroSameBankWithOther": 1060
+    },
+    "四日市競輪": {
+      "starts": 6929,
+      "zeroSameBank": 1407,
+      "zeroSameBankWithOther": 1381
+    },
+    "佐世保競輪": {
+      "starts": 6391,
+      "zeroSameBank": 1340,
+      "zeroSameBankWithOther": 1315
+    },
+    "防府競輪": {
+      "starts": 7560,
+      "zeroSameBank": 1493,
+      "zeroSameBankWithOther": 1473
+    },
+    "京王閣競輪": {
+      "starts": 9733,
+      "zeroSameBank": 1719,
+      "zeroSameBankWithOther": 1681
+    },
+    "岐阜競輪": {
+      "starts": 9758,
+      "zeroSameBank": 1736,
+      "zeroSameBankWithOther": 1716
+    },
+    "大宮競輪": {
+      "starts": 6804,
+      "zeroSameBank": 1446,
+      "zeroSameBankWithOther": 1410
+    },
+    "平塚競輪": {
+      "starts": 7352,
+      "zeroSameBank": 1542,
+      "zeroSameBankWithOther": 1528
+    },
+    "福井競輪": {
+      "starts": 3331,
+      "zeroSameBank": 926,
+      "zeroSameBankWithOther": 920
+    },
+    "青森競輪": {
+      "starts": 8173,
+      "zeroSameBank": 1597,
+      "zeroSameBankWithOther": 1593
+    },
+    "函館競輪": {
+      "starts": 7473,
+      "zeroSameBank": 1563,
+      "zeroSameBankWithOther": 1557
+    },
+    "弥彦競輪": {
+      "starts": 7830,
+      "zeroSameBank": 1586,
+      "zeroSameBankWithOther": 1573
+    },
+    "富山競輪": {
+      "starts": 6472,
+      "zeroSameBank": 1387,
+      "zeroSameBankWithOther": 1384
+    },
+    "小田原競輪": {
+      "starts": 6398,
+      "zeroSameBank": 1372,
+      "zeroSameBankWithOther": 1370
+    },
+    "広島競輪": {
+      "starts": 4822,
+      "zeroSameBank": 1176,
+      "zeroSameBankWithOther": 1172
+    }
+  },
+  "examples": [
+    {
+      "raceId": "6220251130010001",
+      "date": "2025-11-30",
+      "track": "広島競輪",
+      "comparison": "熊本競輪",
+      "publicGeometryDifference": {
+        "straightM": 2.4,
+        "centerArcseconds": 6229,
+        "straightArcseconds": -2056
+      },
+      "rows": [
+        {
+          "car": 2,
+          "name": "上田隼",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 9,
+            "starts": 9,
+            "first": 1,
+            "second": 1,
+            "third": 3,
+            "absent": 0,
+            "unknown": 0,
+            "win": 11.11111111111111,
+            "top2": 22.22222222222222,
+            "top3": 55.55555555555556
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 9,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 5,
+          "name": "隅貴史",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 9,
+            "starts": 9,
+            "first": 0,
+            "second": 0,
+            "third": 6,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 0,
+            "top3": 66.66666666666667
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 9,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 4,
+          "name": "水谷将司",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 6,
+            "starts": 6,
+            "first": 0,
+            "second": 1,
+            "third": 1,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 16.666666666666668,
+            "top3": 33.333333333333336
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 6,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 1,
+          "name": "藤井將",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 3,
+            "starts": 3,
+            "first": 1,
+            "second": 0,
+            "third": 1,
+            "absent": 0,
+            "unknown": 0,
+            "win": 33.333333333333336,
+            "top2": 33.333333333333336,
+            "top3": 66.66666666666667
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 3,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 3,
+          "name": "伊早坂駿一",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 3,
+            "starts": 3,
+            "first": 0,
+            "second": 1,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 33.333333333333336,
+            "top3": 33.333333333333336
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 3,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 6,
+          "name": "女屋文伸",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 7,
+          "name": "行成大祐",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        }
+      ]
+    },
+    {
+      "raceId": "4220261030020001",
+      "date": "2026-10-31",
+      "track": "名古屋競輪",
+      "comparison": "岐阜競輪",
+      "publicGeometryDifference": {
+        "straightM": 0.5,
+        "centerArcseconds": -6400,
+        "straightArcseconds": 0
+      },
+      "rows": [
+        {
+          "car": 6,
+          "name": "服部竜二",
+          "current": {
+            "entries": 13,
+            "starts": 13,
+            "first": 1,
+            "second": 0,
+            "third": 3,
+            "absent": 0,
+            "unknown": 0,
+            "win": 7.6923076923076925,
+            "top2": 7.6923076923076925,
+            "top3": 30.76923076923077
+          },
+          "comparison": {
+            "entries": 9,
+            "starts": 9,
+            "first": 0,
+            "second": 1,
+            "third": 2,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 11.11111111111111,
+            "top3": 33.333333333333336
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 13,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 9
+        },
+        {
+          "car": 1,
+          "name": "山中貴雄",
+          "current": {
+            "entries": 6,
+            "starts": 6,
+            "first": 1,
+            "second": 0,
+            "third": 2,
+            "absent": 0,
+            "unknown": 0,
+            "win": 16.666666666666668,
+            "top2": 16.666666666666668,
+            "top3": 50
+          },
+          "comparison": {
+            "entries": 6,
+            "starts": 6,
+            "first": 0,
+            "second": 2,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 33.333333333333336,
+            "top3": 33.333333333333336
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 6,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 6
+        },
+        {
+          "car": 5,
+          "name": "田崎良太郎",
+          "current": {
+            "entries": 4,
+            "starts": 4,
+            "first": 0,
+            "second": 1,
+            "third": 1,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 25,
+            "top3": 50
+          },
+          "comparison": {
+            "entries": 3,
+            "starts": 3,
+            "first": 0,
+            "second": 1,
+            "third": 2,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 33.333333333333336,
+            "top3": 100
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 4,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 3
+        },
+        {
+          "car": 2,
+          "name": "三澤勝成",
+          "current": {
+            "entries": 4,
+            "starts": 4,
+            "first": 0,
+            "second": 2,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 50,
+            "top3": 50
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 4,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 4,
+          "name": "菅原洋輔",
+          "current": {
+            "entries": 4,
+            "starts": 4,
+            "first": 0,
+            "second": 0,
+            "third": 1,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 0,
+            "top3": 25
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 4,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 3,
+          "name": "松木一将",
+          "current": {
+            "entries": 1,
+            "starts": 1,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 0,
+            "top3": 0
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 1,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        }
+      ]
+    },
+    {
+      "raceId": "8720261031010001",
+      "date": "2026-10-31",
+      "track": "熊本競輪",
+      "comparison": "広島競輪",
+      "publicGeometryDifference": {
+        "straightM": -2.4,
+        "centerArcseconds": -6229,
+        "straightArcseconds": 2056
+      },
+      "rows": [
+        {
+          "car": 3,
+          "name": "隅田幸助",
+          "current": {
+            "entries": 7,
+            "starts": 7,
+            "first": 0,
+            "second": 0,
+            "third": 2,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 0,
+            "top3": 28.571428571428573
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 7,
+          "currentUnverified": 0,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 2,
+          "name": "肥後公允",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 3,
+            "starts": 3,
+            "first": 0,
+            "second": 0,
+            "third": 1,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 0,
+            "top3": 33.333333333333336
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 3,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 5,
+          "name": "佐川拓也",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 1,
+            "starts": 1,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": 0,
+            "top2": 0,
+            "top3": 0
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 1,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 1,
+          "name": "邊見斎",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 4,
+          "name": "住村実",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 6,
+          "name": "中野彰人",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        },
+        {
+          "car": 7,
+          "name": "阿部蒼大",
+          "current": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "comparison": {
+            "entries": 0,
+            "starts": 0,
+            "first": 0,
+            "second": 0,
+            "third": 0,
+            "absent": 0,
+            "unknown": 0,
+            "win": null,
+            "top2": null,
+            "top3": null
+          },
+          "currentDocumented": 0,
+          "currentUnverified": 0,
+          "comparisonDocumented": 0,
+          "comparisonUnverified": 0
+        }
+      ]
+    }
+  ],
+  "method": "All saved actual starts; accumulate histories only after all races of each day. No grade/class filters in this coverage observation. All banks considered as separate references; no similarity threshold or merged bank score."
+}

@@ -1,0 +1,36 @@
+{
+  "races": 8192,
+  "html": 8192,
+  "htmlErrors": 0,
+  "completeFive": 8192,
+  "completeSeven": 8192,
+  "payoutConflict": 0,
+  "boards": {
+    "trifecta": 8192,
+    "trio": 8192,
+    "exacta": 8192,
+    "quinella": 8192,
+    "wide": 8192,
+    "frameExacta": 1040,
+    "frameQuinella": 1040
+  },
+  "payouts": {
+    "trifecta": 8192,
+    "trio": 8192,
+    "exacta": 8192,
+    "quinella": 8192,
+    "wide": 8192,
+    "frameExacta": 1040,
+    "frameQuinella": 1040
+  },
+  "months": {
+    "2026-01": 2071,
+    "2026-02": 1356,
+    "2026-03": 1526,
+    "2026-04": 1517,
+    "2026-05": 771,
+    "2026-06": 951
+  },
+  "preOffBooks": 0,
+  "inputSha256": "8c208e1c5eece55580e1282c6ae6441f76b8fa792bcce4a91939943a7275a31e"
+}

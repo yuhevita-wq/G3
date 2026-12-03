@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "localOnly": true,
+  "actualSavedModelUsed": true,
+  "sourceId": "haruq-current75",
+  "serverSeedAndChoiceExactlyMatch": true,
+  "candidateTickets": 1,
+  "objectivesIsolated": true,
+  "chosenKinds": [
+    "quinella"
+  ],
+  "resultCallsBeforeInsert": 0,
+  "immutableSnapshot": true,
+  "appendOnlySettlement": true,
+  "oldVersionNotMixed": true,
+  "repeatedSnapshotsNotDoubleCounted": true,
+  "paginationRowsVerified": 22,
+  "idempotentFreeze": true,
+  "ownerIsolation": true,
+  "crossOriginRejected": true
+}

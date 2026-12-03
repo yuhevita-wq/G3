@@ -1,0 +1,56 @@
+{
+  "races": 8192,
+  "complete": true,
+  "perRaceTicketMismatches": 0,
+  "freshMarkMismatches": 0,
+  "totals": {
+    "length-interval": {
+      "targets": 8192,
+      "races": 7386,
+      "hits": 93,
+      "points": 10417,
+      "stake": 1041700,
+      "paid": 1606830,
+      "profit": 565130,
+      "axesChecked": 16384,
+      "roi": 154.25074397619275
+    },
+    "length-field-day": {
+      "targets": 8192,
+      "races": 7387,
+      "hits": 150,
+      "points": 15688,
+      "stake": 1568800,
+      "paid": 2404290,
+      "profit": 835490,
+      "axesChecked": 24576,
+      "roi": 153.25662927078022
+    },
+    "divisions": {
+      "targets": 8192,
+      "races": 7257,
+      "hits": 81,
+      "points": 7604,
+      "stake": 760400,
+      "paid": 1026650,
+      "profit": 266250,
+      "axesChecked": 8192,
+      "roi": 135.01446607048922
+    }
+  },
+  "hashes": {
+    "length-interval": {
+      "actual": "7c57f1fc369ee78d3ade011cb8e00330f8760df13cb020cb87908a6f0dd34bef",
+      "expected": "7c57f1fc369ee78d3ade011cb8e00330f8760df13cb020cb87908a6f0dd34bef"
+    },
+    "length-field-day": {
+      "actual": "08ad3fd272451d1144f121b2b601f1945c2297589e772eb27935b9e119f6dc23",
+      "expected": "08ad3fd272451d1144f121b2b601f1945c2297589e772eb27935b9e119f6dc23"
+    },
+    "divisions": {
+      "actual": "74b617d29e480d1366bf2afabcc908620f3b811c5953fdb8e69cf7410d0f690a",
+      "expected": "74b617d29e480d1366bf2afabcc908620f3b811c5953fdb8e69cf7410d0f690a"
+    }
+  },
+  "seconds": 80.15
+}

@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "assumption": "price taking, no pool-impact proof",
+  "cases": [
+    {
+      "id": "2420260401010001",
+      "assets": 329,
+      "active": 4,
+      "globalKKTResidual": 8.233533759474838e-07,
+      "scipyObjectiveGap": 0.0,
+      "converged": true
+    },
+    {
+      "id": "2420260401010002",
+      "assets": 329,
+      "active": 0,
+      "globalKKTResidual": 0.0,
+      "scipyObjectiveGap": 0.0,
+      "converged": true
+    },
+    {
+      "id": "3720260402010001",
+      "assets": 783,
+      "active": 1,
+      "globalKKTResidual": 9.482011137107189e-07,
+      "scipyObjectiveGap": 0.0,
+      "converged": true
+    },
+    {
+      "id": "3720260402010002",
+      "assets": 783,
+      "active": 4,
+      "globalKKTResidual": 6.915777610375096e-07,
+      "scipyObjectiveGap": 2.333029602841208e-14,
+      "converged": true
+    }
+  ]
+}

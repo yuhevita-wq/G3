@@ -1,0 +1,78 @@
+{
+  "races": 8192,
+  "complete": true,
+  "viewRaceCases": 32768,
+  "originalCasesVerified": 49152,
+  "perRaceMismatches": 0,
+  "originalMismatches": 0,
+  "financialMismatches": 0,
+  "totals": {
+    "length-interval": {
+      "targets": 8192,
+      "races": 7386,
+      "hits": 244,
+      "points": 23901,
+      "stake": 2390100,
+      "paid": 2405830,
+      "profit": 15730,
+      "singleRaces": 103,
+      "maxPoints": 10,
+      "roi": 100.65813145893478
+    },
+    "length-field-day": {
+      "targets": 8192,
+      "races": 7387,
+      "hits": 342,
+      "points": 31885,
+      "stake": 3188500,
+      "paid": 3517290,
+      "profit": 328790,
+      "singleRaces": 40,
+      "maxPoints": 18,
+      "roi": 110.31174533479692
+    },
+    "divisions": {
+      "targets": 8192,
+      "races": 7257,
+      "hits": 495,
+      "points": 57934,
+      "stake": 5793400,
+      "paid": 5233000,
+      "profit": -560400,
+      "singleRaces": 0,
+      "maxPoints": 22,
+      "roi": 90.32692374080851
+    },
+    "all": {
+      "targets": 8192,
+      "races": 7521,
+      "hits": 751,
+      "points": 86429,
+      "stake": 8642900,
+      "paid": 7685150,
+      "profit": -957750,
+      "singleRaces": 0,
+      "maxPoints": 30,
+      "roi": 88.91864999016533
+    }
+  },
+  "hashes": {
+    "length-interval": {
+      "actual": "a1f9724873f4a1ced4ab3af1edb6a1c00189ebd9fed90e8ae5ba1abdb6b7dc2a",
+      "expected": "a1f9724873f4a1ced4ab3af1edb6a1c00189ebd9fed90e8ae5ba1abdb6b7dc2a"
+    },
+    "length-field-day": {
+      "actual": "b7077a040fe5167ef3c02e7f4eae62594f945b196dfaf49a8cefdfe9d90aef05",
+      "expected": "b7077a040fe5167ef3c02e7f4eae62594f945b196dfaf49a8cefdfe9d90aef05"
+    },
+    "divisions": {
+      "actual": "51ea228a0bb4ed09514bf0dee51dfcf813a73b047b80c3b83d9cc004219b0e2d",
+      "expected": "51ea228a0bb4ed09514bf0dee51dfcf813a73b047b80c3b83d9cc004219b0e2d"
+    },
+    "all": {
+      "actual": "801745bd68a2f0fe32d04f7bd08acb47a3d209a709b3487b26d51e190d2f0477",
+      "expected": "801745bd68a2f0fe32d04f7bd08acb47a3d209a709b3487b26d51e190d2f0477"
+    }
+  },
+  "seconds": 120.737
+}

@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "independentImplementation": "Python/NumPy; no production-code imports",
+  "races": 8192,
+  "models": 5,
+  "strategies": 10,
+  "productionProbabilityVectors": 0,
+  "perRaceCashAndTicketChecks": 32390,
+  "marketModelMomentMax": 9.955631741220827e-08,
+  "featureScalingFromJanFebOnly": true,
+  "mismatches": 0
+}

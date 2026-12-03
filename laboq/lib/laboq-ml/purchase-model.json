@@ -1,0 +1,105 @@
+{
+  "githubRun": 45989271843,
+  "decision_time": "cutoff minus 5 minutes, up to 120 seconds stale",
+  "fit": "2026-07",
+  "threshold_selection": "2026-08",
+  "test": "2026-09 through 2026-10",
+  "markets": {
+    "quinella": {
+      "fit_races": 1870,
+      "validation_races": 1832,
+      "test_races": 2224,
+      "status": "evaluated",
+      "calibration_coefficients": [
+        -0.2603028538590569,
+        0.17645395888116278,
+        0.4159952464314104,
+        -0.13503760872926393
+      ],
+      "threshold": 1,
+      "max_tickets": 2,
+      "validation": {
+        "eligible_races": 1832,
+        "purchased_races": 533,
+        "hit_races": 54,
+        "stake_yen": 56100,
+        "payout_yen": 30120,
+        "return_rate": 0.5368983957219251,
+        "probability_only_return_rate_same_races_and_points": 0.6739750445632798
+      },
+      "test": {
+        "eligible_races": 2224,
+        "purchased_races": 472,
+        "hit_races": 61,
+        "stake_yen": 52300,
+        "payout_yen": 39810,
+        "return_rate": 0.7611854684512428,
+        "probability_only_return_rate_same_races_and_points": 0.8898661567877629
+      }
+    },
+    "exacta": {
+      "fit_races": 1871,
+      "validation_races": 1832,
+      "test_races": 2221,
+      "status": "evaluated",
+      "calibration_coefficients": [
+        -0.27488505036796,
+        0.1375977837767184,
+        0.5853517625729603,
+        -0.07889256415972416
+      ],
+      "threshold": 1,
+      "max_tickets": 2,
+      "validation": {
+        "eligible_races": 1832,
+        "purchased_races": 234,
+        "hit_races": 19,
+        "stake_yen": 24600,
+        "payout_yen": 18000,
+        "return_rate": 0.7317073170731707,
+        "probability_only_return_rate_same_races_and_points": 0.8349593495934959
+      },
+      "test": {
+        "eligible_races": 2221,
+        "purchased_races": 146,
+        "hit_races": 9,
+        "stake_yen": 15400,
+        "payout_yen": 6900,
+        "return_rate": 0.44805194805194803,
+        "probability_only_return_rate_same_races_and_points": 0.43116883116883115
+      }
+    },
+    "trio": {
+      "fit_races": 1871,
+      "validation_races": 1832,
+      "test_races": 2221,
+      "status": "evaluated",
+      "calibration_coefficients": [
+        -0.21728397234447755,
+        0.14432132746911144,
+        0.630704104190589,
+        -0.07256404748135357
+      ],
+      "threshold": 1,
+      "max_tickets": 4,
+      "validation": {
+        "eligible_races": 1832,
+        "purchased_races": 175,
+        "hit_races": 18,
+        "stake_yen": 18000,
+        "payout_yen": 19510,
+        "return_rate": 1.083888888888889,
+        "probability_only_return_rate_same_races_and_points": 0.9255555555555556
+      },
+      "test": {
+        "eligible_races": 2221,
+        "purchased_races": 114,
+        "hit_races": 7,
+        "stake_yen": 11700,
+        "payout_yen": 7860,
+        "return_rate": 0.6717948717948717,
+        "probability_only_return_rate_same_races_and_points": 0.5658119658119658
+      }
+    }
+  }
+}

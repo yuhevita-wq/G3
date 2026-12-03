@@ -1,0 +1,704 @@
+{
+  "all": {
+    "races": 20645,
+    "baseHits": 6002,
+    "newHits": 6152,
+    "baseTickets": 261479,
+    "newTickets": 274824,
+    "changed": 3458,
+    "added": 13345,
+    "extraHits": 150,
+    "first": 5521,
+    "second": 4528,
+    "third": 3296,
+    "positionHits": {
+      "first": 58,
+      "second": 55,
+      "third": 37
+    },
+    "candidateRaces": 13412,
+    "acceptedRaces": 3540,
+    "equalControl": {
+      "races": 3452,
+      "tickets": 13256,
+      "primaryExtraHits": 149,
+      "controlExtraHits": 91
+    }
+  },
+  "early": {
+    "races": 4083,
+    "baseHits": 1267,
+    "newHits": 1293,
+    "baseTickets": 58869,
+    "newTickets": 61878,
+    "changed": 777,
+    "added": 3009,
+    "extraHits": 26,
+    "first": 1209,
+    "second": 1024,
+    "third": 776,
+    "positionHits": {
+      "first": 6,
+      "second": 8,
+      "third": 12
+    },
+    "candidateRaces": 2787,
+    "acceptedRaces": 796,
+    "equalControl": {
+      "races": 777,
+      "tickets": 3009,
+      "primaryExtraHits": 26,
+      "controlExtraHits": 17
+    }
+  },
+  "2026-01": {
+    "races": 2125,
+    "baseHits": 648,
+    "newHits": 661,
+    "baseTickets": 30620,
+    "newTickets": 32113,
+    "changed": 395,
+    "added": 1493,
+    "extraHits": 13,
+    "first": 616,
+    "second": 513,
+    "third": 364,
+    "positionHits": {
+      "first": 4,
+      "second": 1,
+      "third": 8
+    },
+    "candidateRaces": 1435,
+    "acceptedRaces": 405,
+    "equalControl": {
+      "races": 395,
+      "tickets": 1493,
+      "primaryExtraHits": 13,
+      "controlExtraHits": 8
+    }
+  },
+  "early|A12": {
+    "races": 1913,
+    "baseHits": 616,
+    "newHits": 629,
+    "baseTickets": 27865,
+    "newTickets": 29157,
+    "changed": 351,
+    "added": 1292,
+    "extraHits": 13,
+    "first": 533,
+    "second": 454,
+    "third": 305,
+    "positionHits": {
+      "first": 2,
+      "second": 3,
+      "third": 8
+    },
+    "candidateRaces": 1282,
+    "acceptedRaces": 362,
+    "equalControl": {
+      "races": 351,
+      "tickets": 1292,
+      "primaryExtraHits": 13,
+      "controlExtraHits": 6
+    }
+  },
+  "early|F1": {
+    "races": 1537,
+    "baseHits": 493,
+    "newHits": 503,
+    "baseTickets": 22899,
+    "newTickets": 24154,
+    "changed": 328,
+    "added": 1255,
+    "extraHits": 10,
+    "first": 498,
+    "second": 430,
+    "third": 327,
+    "positionHits": {
+      "first": 3,
+      "second": 2,
+      "third": 5
+    },
+    "candidateRaces": 1070,
+    "acceptedRaces": 336,
+    "equalControl": {
+      "races": 328,
+      "tickets": 1255,
+      "primaryExtraHits": 10,
+      "controlExtraHits": 8
+    }
+  },
+  "early|S": {
+    "races": 1259,
+    "baseHits": 355,
+    "newHits": 364,
+    "baseTickets": 19039,
+    "newTickets": 20167,
+    "changed": 274,
+    "added": 1128,
+    "extraHits": 9,
+    "first": 432,
+    "second": 381,
+    "third": 315,
+    "positionHits": {
+      "first": 3,
+      "second": 3,
+      "third": 3
+    },
+    "candidateRaces": 945,
+    "acceptedRaces": 279,
+    "equalControl": {
+      "races": 274,
+      "tickets": 1128,
+      "primaryExtraHits": 9,
+      "controlExtraHits": 6
+    }
+  },
+  "early|A3": {
+    "races": 911,
+    "baseHits": 296,
+    "newHits": 300,
+    "baseTickets": 11965,
+    "newTickets": 12554,
+    "changed": 152,
+    "added": 589,
+    "extraHits": 4,
+    "first": 244,
+    "second": 189,
+    "third": 156,
+    "positionHits": {
+      "first": 1,
+      "second": 2,
+      "third": 1
+    },
+    "candidateRaces": 560,
+    "acceptedRaces": 155,
+    "equalControl": {
+      "races": 152,
+      "tickets": 589,
+      "primaryExtraHits": 4,
+      "controlExtraHits": 5
+    }
+  },
+  "early|F2": {
+    "races": 2150,
+    "baseHits": 694,
+    "newHits": 708,
+    "baseTickets": 29839,
+    "newTickets": 31267,
+    "changed": 375,
+    "added": 1428,
+    "extraHits": 14,
+    "first": 593,
+    "second": 484,
+    "third": 351,
+    "positionHits": {
+      "first": 2,
+      "second": 5,
+      "third": 7
+    },
+    "candidateRaces": 1381,
+    "acceptedRaces": 386,
+    "equalControl": {
+      "races": 375,
+      "tickets": 1428,
+      "primaryExtraHits": 14,
+      "controlExtraHits": 9
+    }
+  },
+  "early|G3": {
+    "races": 348,
+    "baseHits": 76,
+    "newHits": 78,
+    "baseTickets": 5398,
+    "newTickets": 5670,
+    "changed": 63,
+    "added": 272,
+    "extraHits": 2,
+    "first": 97,
+    "second": 91,
+    "third": 84,
+    "positionHits": {
+      "first": 1,
+      "second": 1,
+      "third": 0
+    },
+    "candidateRaces": 290,
+    "acceptedRaces": 63,
+    "equalControl": {
+      "races": 63,
+      "tickets": 272,
+      "primaryExtraHits": 2,
+      "controlExtraHits": 0
+    }
+  },
+  "2026-02": {
+    "races": 1958,
+    "baseHits": 619,
+    "newHits": 632,
+    "baseTickets": 28249,
+    "newTickets": 29765,
+    "changed": 382,
+    "added": 1516,
+    "extraHits": 13,
+    "first": 593,
+    "second": 511,
+    "third": 412,
+    "positionHits": {
+      "first": 2,
+      "second": 7,
+      "third": 4
+    },
+    "candidateRaces": 1352,
+    "acceptedRaces": 391,
+    "equalControl": {
+      "races": 382,
+      "tickets": 1516,
+      "primaryExtraHits": 13,
+      "controlExtraHits": 9
+    }
+  },
+  "early|G1": {
+    "races": 48,
+    "baseHits": 4,
+    "newHits": 4,
+    "baseTickets": 733,
+    "newTickets": 787,
+    "changed": 11,
+    "added": 54,
+    "extraHits": 0,
+    "first": 21,
+    "second": 19,
+    "third": 14,
+    "positionHits": {
+      "first": 0,
+      "second": 0,
+      "third": 0
+    },
+    "candidateRaces": 46,
+    "acceptedRaces": 11,
+    "equalControl": {
+      "races": 11,
+      "tickets": 54,
+      "primaryExtraHits": 0,
+      "controlExtraHits": 0
+    }
+  },
+  "late": {
+    "races": 16562,
+    "baseHits": 4735,
+    "newHits": 4859,
+    "baseTickets": 202610,
+    "newTickets": 212946,
+    "changed": 2681,
+    "added": 10336,
+    "extraHits": 124,
+    "first": 4312,
+    "second": 3504,
+    "third": 2520,
+    "positionHits": {
+      "first": 52,
+      "second": 47,
+      "third": 25
+    },
+    "candidateRaces": 10625,
+    "acceptedRaces": 2744,
+    "equalControl": {
+      "races": 2675,
+      "tickets": 10247,
+      "primaryExtraHits": 123,
+      "controlExtraHits": 74
+    }
+  },
+  "2026-03": {
+    "races": 2063,
+    "baseHits": 692,
+    "newHits": 712,
+    "baseTickets": 29089,
+    "newTickets": 30495,
+    "changed": 359,
+    "added": 1406,
+    "extraHits": 20,
+    "first": 576,
+    "second": 488,
+    "third": 342,
+    "positionHits": {
+      "first": 9,
+      "second": 8,
+      "third": 3
+    },
+    "candidateRaces": 1429,
+    "acceptedRaces": 371,
+    "equalControl": {
+      "races": 358,
+      "tickets": 1390,
+      "primaryExtraHits": 19,
+      "controlExtraHits": 13
+    }
+  },
+  "late|A3": {
+    "races": 3674,
+    "baseHits": 1236,
+    "newHits": 1269,
+    "baseTickets": 44201,
+    "newTickets": 46414,
+    "changed": 593,
+    "added": 2213,
+    "extraHits": 33,
+    "first": 945,
+    "second": 726,
+    "third": 542,
+    "positionHits": {
+      "first": 11,
+      "second": 11,
+      "third": 11
+    },
+    "candidateRaces": 2239,
+    "acceptedRaces": 606,
+    "equalControl": {
+      "races": 590,
+      "tickets": 2172,
+      "primaryExtraHits": 33,
+      "controlExtraHits": 11
+    }
+  },
+  "late|F2": {
+    "races": 7591,
+    "baseHits": 2674,
+    "newHits": 2742,
+    "baseTickets": 105012,
+    "newTickets": 110676,
+    "changed": 1503,
+    "added": 5664,
+    "extraHits": 68,
+    "first": 2381,
+    "second": 1914,
+    "third": 1369,
+    "positionHits": {
+      "first": 27,
+      "second": 25,
+      "third": 16
+    },
+    "candidateRaces": 5108,
+    "acceptedRaces": 1541,
+    "equalControl": {
+      "races": 1500,
+      "tickets": 5623,
+      "primaryExtraHits": 68,
+      "controlExtraHits": 48
+    }
+  },
+  "late|A12": {
+    "races": 7691,
+    "baseHits": 2421,
+    "newHits": 2476,
+    "baseTickets": 101972,
+    "newTickets": 107173,
+    "changed": 1376,
+    "added": 5201,
+    "extraHits": 55,
+    "first": 2199,
+    "second": 1791,
+    "third": 1211,
+    "positionHits": {
+      "first": 25,
+      "second": 19,
+      "third": 11
+    },
+    "candidateRaces": 5115,
+    "acceptedRaces": 1412,
+    "equalControl": {
+      "races": 1375,
+      "tickets": 5185,
+      "primaryExtraHits": 55,
+      "controlExtraHits": 47
+    }
+  },
+  "late|S": {
+    "races": 5197,
+    "baseHits": 1078,
+    "newHits": 1114,
+    "baseTickets": 56437,
+    "newTickets": 59359,
+    "changed": 712,
+    "added": 2922,
+    "extraHits": 36,
+    "first": 1168,
+    "second": 987,
+    "third": 767,
+    "positionHits": {
+      "first": 16,
+      "second": 17,
+      "third": 3
+    },
+    "candidateRaces": 3271,
+    "acceptedRaces": 726,
+    "equalControl": {
+      "races": 710,
+      "tickets": 2890,
+      "primaryExtraHits": 35,
+      "controlExtraHits": 16
+    }
+  },
+  "late|G3": {
+    "races": 734,
+    "baseHits": 159,
+    "newHits": 166,
+    "baseTickets": 11369,
+    "newTickets": 12065,
+    "changed": 165,
+    "added": 696,
+    "extraHits": 7,
+    "first": 267,
+    "second": 227,
+    "third": 202,
+    "positionHits": {
+      "first": 1,
+      "second": 4,
+      "third": 2
+    },
+    "candidateRaces": 598,
+    "acceptedRaces": 168,
+    "equalControl": {
+      "races": 165,
+      "tickets": 696,
+      "primaryExtraHits": 7,
+      "controlExtraHits": 4
+    }
+  },
+  "late|F1": {
+    "races": 4983,
+    "baseHits": 1594,
+    "newHits": 1643,
+    "baseTickets": 72761,
+    "newTickets": 76722,
+    "changed": 1010,
+    "added": 3961,
+    "extraHits": 49,
+    "first": 1658,
+    "second": 1358,
+    "third": 945,
+    "positionHits": {
+      "first": 24,
+      "second": 18,
+      "third": 7
+    },
+    "candidateRaces": 3522,
+    "acceptedRaces": 1032,
+    "equalControl": {
+      "races": 1007,
+      "tickets": 3913,
+      "primaryExtraHits": 48,
+      "controlExtraHits": 22
+    }
+  },
+  "late|unknown": {
+    "races": 3254,
+    "baseHits": 308,
+    "newHits": 308,
+    "baseTickets": 13468,
+    "newTickets": 13483,
+    "changed": 3,
+    "added": 15,
+    "extraHits": 0,
+    "first": 6,
+    "second": 5,
+    "third": 4,
+    "positionHits": {
+      "first": 0,
+      "second": 0,
+      "third": 0
+    },
+    "candidateRaces": 1397,
+    "acceptedRaces": 3,
+    "equalControl": {
+      "races": 3,
+      "tickets": 15,
+      "primaryExtraHits": 0,
+      "controlExtraHits": 0
+    }
+  },
+  "2026-04": {
+    "races": 2158,
+    "baseHits": 673,
+    "newHits": 694,
+    "baseTickets": 29685,
+    "newTickets": 31442,
+    "changed": 448,
+    "added": 1757,
+    "extraHits": 21,
+    "first": 726,
+    "second": 591,
+    "third": 440,
+    "positionHits": {
+      "first": 7,
+      "second": 9,
+      "third": 5
+    },
+    "candidateRaces": 1453,
+    "acceptedRaces": 460,
+    "equalControl": {
+      "races": 447,
+      "tickets": 1746,
+      "primaryExtraHits": 21,
+      "controlExtraHits": 17
+    }
+  },
+  "2026-05": {
+    "races": 2039,
+    "baseHits": 652,
+    "newHits": 680,
+    "baseTickets": 27133,
+    "newTickets": 28638,
+    "changed": 373,
+    "added": 1505,
+    "extraHits": 28,
+    "first": 615,
+    "second": 503,
+    "third": 387,
+    "positionHits": {
+      "first": 10,
+      "second": 11,
+      "third": 7
+    },
+    "candidateRaces": 1392,
+    "acceptedRaces": 383,
+    "equalControl": {
+      "races": 373,
+      "tickets": 1505,
+      "primaryExtraHits": 28,
+      "controlExtraHits": 7
+    }
+  },
+  "2026-06": {
+    "races": 2044,
+    "baseHits": 643,
+    "newHits": 652,
+    "baseTickets": 27618,
+    "newTickets": 29099,
+    "changed": 411,
+    "added": 1481,
+    "extraHits": 9,
+    "first": 615,
+    "second": 495,
+    "third": 371,
+    "positionHits": {
+      "first": 5,
+      "second": 2,
+      "third": 2
+    },
+    "candidateRaces": 1425,
+    "acceptedRaces": 421,
+    "equalControl": {
+      "races": 411,
+      "tickets": 1481,
+      "primaryExtraHits": 9,
+      "controlExtraHits": 8
+    }
+  },
+  "2026-07": {
+    "races": 2195,
+    "baseHits": 621,
+    "newHits": 634,
+    "baseTickets": 29256,
+    "newTickets": 30903,
+    "changed": 397,
+    "added": 1647,
+    "extraHits": 13,
+    "first": 669,
+    "second": 555,
+    "third": 423,
+    "positionHits": {
+      "first": 5,
+      "second": 5,
+      "third": 3
+    },
+    "candidateRaces": 1438,
+    "acceptedRaces": 405,
+    "equalControl": {
+      "races": 394,
+      "tickets": 1601,
+      "primaryExtraHits": 13,
+      "controlExtraHits": 10
+    }
+  },
+  "2026-08": {
+    "races": 2045,
+    "baseHits": 613,
+    "newHits": 630,
+    "baseTickets": 27240,
+    "newTickets": 28601,
+    "changed": 372,
+    "added": 1361,
+    "extraHits": 17,
+    "first": 592,
+    "second": 464,
+    "third": 305,
+    "positionHits": {
+      "first": 9,
+      "second": 6,
+      "third": 2
+    },
+    "candidateRaces": 1340,
+    "acceptedRaces": 378,
+    "equalControl": {
+      "races": 372,
+      "tickets": 1361,
+      "primaryExtraHits": 17,
+      "controlExtraHits": 13
+    }
+  },
+  "2026-09": {
+    "races": 2068,
+    "baseHits": 590,
+    "newHits": 603,
+    "baseTickets": 22898,
+    "newTickets": 23971,
+    "changed": 291,
+    "added": 1073,
+    "extraHits": 13,
+    "first": 475,
+    "second": 374,
+    "third": 224,
+    "positionHits": {
+      "first": 7,
+      "second": 4,
+      "third": 2
+    },
+    "candidateRaces": 1293,
+    "acceptedRaces": 295,
+    "equalControl": {
+      "races": 290,
+      "tickets": 1057,
+      "primaryExtraHits": 13,
+      "controlExtraHits": 6
+    }
+  },
+  "2026-10": {
+    "races": 1950,
+    "baseHits": 251,
+    "newHits": 254,
+    "baseTickets": 9691,
+    "newTickets": 9797,
+    "changed": 30,
+    "added": 106,
+    "extraHits": 3,
+    "first": 44,
+    "second": 34,
+    "third": 28,
+    "positionHits": {
+      "first": 0,
+      "second": 2,
+      "third": 1
+    },
+    "candidateRaces": 855,
+    "acceptedRaces": 31,
+    "equalControl": {
+      "races": 30,
+      "tickets": 106,
+      "primaryExtraHits": 3,
+      "controlExtraHits": 0
+    }
+  }
+}

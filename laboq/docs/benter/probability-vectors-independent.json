@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "independentImplementation": "Python/NumPy",
+  "probabilityVectorRaces": 64,
+  "models": 5,
+  "maximumTolerance": 1e-11,
+  "mismatches": 0
+}

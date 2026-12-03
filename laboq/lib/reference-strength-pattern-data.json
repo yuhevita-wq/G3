@@ -1,0 +1,262 @@
+[
+  {
+    "fields": [
+      "typeRolePair"
+    ],
+    "values": [
+      "◎○の組一致"
+    ],
+    "evidence": {
+      "id": "pattern-typeRolePair",
+      "label": "同種別・同役割の◎○が一致",
+      "mark": "◆ 的中得意",
+      "confirmation": {
+        "period": "2026年5〜6月",
+        "races": 992,
+        "hits": 210,
+        "hitRate": 21.169354838709676,
+        "meanPoints": 7.939516129032258,
+        "roi": 68.18443015460392,
+        "cost": 730900,
+        "returned": 498360,
+        "priced": 932
+      },
+      "baseline": {
+        "races": 4083,
+        "hits": 646,
+        "hitRate": 15.821699730590252,
+        "meanPoints": 9.654420769042371
+      },
+      "cutoff": "2026-06-30",
+      "description": "的中しやすさの過去傾向。利益が出やすい条件・購入推奨ではありません。"
+    }
+  },
+  {
+    "fields": [
+      "headsRelation"
+    ],
+    "values": [
+      "同ライン2人"
+    ],
+    "evidence": {
+      "id": "pattern-headsRelation",
+      "label": "1・2着候補2人が同ライン",
+      "mark": "◆ 的中得意",
+      "confirmation": {
+        "period": "2026年5〜6月",
+        "races": 406,
+        "hits": 133,
+        "hitRate": 32.758620689655174,
+        "meanPoints": 5.369458128078818,
+        "roi": 84.21232876712328,
+        "cost": 204400,
+        "returned": 172130,
+        "priced": 382
+      },
+      "baseline": {
+        "races": 4083,
+        "hits": 646,
+        "hitRate": 15.821699730590252,
+        "meanPoints": 9.654420769042371
+      },
+      "cutoff": "2026-06-30",
+      "description": "的中しやすさの過去傾向。利益が出やすい条件・購入推奨ではありません。"
+    }
+  },
+  {
+    "fields": [
+      "typePairLine"
+    ],
+    "values": [
+      "同ライン"
+    ],
+    "evidence": {
+      "id": "pattern-typePairLine",
+      "label": "同種別の◎○が同ライン",
+      "mark": "◆ 的中得意",
+      "confirmation": {
+        "period": "2026年5〜6月",
+        "races": 1180,
+        "hits": 303,
+        "hitRate": 25.677966101694917,
+        "meanPoints": 9.874576271186442,
+        "roi": 73.87984278495227,
+        "cost": 1068600,
+        "returned": 789480,
+        "priced": 1087
+      },
+      "baseline": {
+        "races": 4083,
+        "hits": 646,
+        "hitRate": 15.821699730590252,
+        "meanPoints": 9.654420769042371
+      },
+      "cutoff": "2026-06-30",
+      "description": "的中しやすさの過去傾向。利益が出やすい条件・購入推奨ではありません。"
+    }
+  },
+  {
+    "fields": [
+      "lengthPairLine"
+    ],
+    "values": [
+      "同ライン"
+    ],
+    "evidence": {
+      "id": "pattern-lengthPairLine",
+      "label": "同周長の◎○が同ライン",
+      "mark": "◆ 的中得意",
+      "confirmation": {
+        "period": "2026年5〜6月",
+        "races": 831,
+        "hits": 232,
+        "hitRate": 27.918170878459687,
+        "meanPoints": 9.452466907340554,
+        "roi": 70.33645890788748,
+        "cost": 725200,
+        "returned": 510080,
+        "priced": 778
+      },
+      "baseline": {
+        "races": 4083,
+        "hits": 646,
+        "hitRate": 15.821699730590252,
+        "meanPoints": 9.654420769042371
+      },
+      "cutoff": "2026-06-30",
+      "description": "的中しやすさの過去傾向。利益が出やすい条件・購入推奨ではありません。"
+    }
+  },
+  {
+    "fields": [
+      "roleGap"
+    ],
+    "values": [
+      "15pt以上"
+    ],
+    "evidence": {
+      "id": "pattern-roleGap",
+      "label": "同役割の上位2連対率差が15pt以上",
+      "mark": "◆ 的中得意",
+      "confirmation": {
+        "period": "2026年5〜6月",
+        "races": 1200,
+        "hits": 218,
+        "hitRate": 18.166666666666668,
+        "meanPoints": 8.949166666666667,
+        "roi": 54.80102040816327,
+        "cost": 980000,
+        "returned": 537050,
+        "priced": 1110
+      },
+      "baseline": {
+        "races": 4083,
+        "hits": 646,
+        "hitRate": 15.821699730590252,
+        "meanPoints": 9.654420769042371
+      },
+      "cutoff": "2026-06-30",
+      "description": "的中しやすさの過去傾向。利益が出やすい条件・購入推奨ではありません。"
+    }
+  },
+  {
+    "fields": [
+      "rolePairLine"
+    ],
+    "values": [
+      "同ライン"
+    ],
+    "evidence": {
+      "id": "pattern-rolePairLine",
+      "label": "同役割の◎○が同ライン",
+      "mark": "◆ 的中得意",
+      "confirmation": {
+        "period": "2026年5〜6月",
+        "races": 1061,
+        "hits": 285,
+        "hitRate": 26.861451460885956,
+        "meanPoints": 9.658812441093309,
+        "roi": 67.39207879295893,
+        "cost": 954400,
+        "returned": 643190,
+        "priced": 997
+      },
+      "baseline": {
+        "races": 4083,
+        "hits": 646,
+        "hitRate": 15.821699730590252,
+        "meanPoints": 9.654420769042371
+      },
+      "cutoff": "2026-06-30",
+      "description": "的中しやすさの過去傾向。利益が出やすい条件・購入推奨ではありません。"
+    }
+  },
+  {
+    "fields": [
+      "grade",
+      "typeRolePair"
+    ],
+    "values": [
+      "F2",
+      "◎○の組一致"
+    ],
+    "evidence": {
+      "id": "pattern-grade-typeRolePair",
+      "label": "F2・同種別と同役割の◎○が一致",
+      "mark": "◆ 的中得意",
+      "confirmation": {
+        "period": "2026年5〜6月",
+        "races": 600,
+        "hits": 153,
+        "hitRate": 25.5,
+        "meanPoints": 7.595,
+        "roi": 83.39916611806012,
+        "cost": 455700,
+        "returned": 380050,
+        "priced": 600
+      },
+      "baseline": {
+        "races": 4083,
+        "hits": 646,
+        "hitRate": 15.821699730590252,
+        "meanPoints": 9.654420769042371
+      },
+      "cutoff": "2026-06-30",
+      "description": "的中しやすさの過去傾向。利益が出やすい条件・購入推奨ではありません。"
+    }
+  },
+  {
+    "fields": [
+      "day",
+      "primaryHeadAgreement"
+    ],
+    "values": [
+      "1日目",
+      3
+    ],
+    "evidence": {
+      "id": "pattern-day-primaryHeadAgreement",
+      "label": "初日・同バンク以外の3項目で◎一致",
+      "mark": "◆ 的中得意",
+      "confirmation": {
+        "period": "2026年5〜6月",
+        "races": 547,
+        "hits": 111,
+        "hitRate": 20.29250457038391,
+        "meanPoints": 8.159049360146252,
+        "roi": 58.69117302739405,
+        "cost": 427100,
+        "returned": 250670,
+        "priced": 522
+      },
+      "baseline": {
+        "races": 4083,
+        "hits": 646,
+        "hitRate": 15.821699730590252,
+        "meanPoints": 9.654420769042371
+      },
+      "cutoff": "2026-06-30",
+      "description": "的中しやすさの過去傾向。利益が出やすい条件・購入推奨ではありません。"
+    }
+  }
+]
