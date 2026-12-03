@@ -1,0 +1,31 @@
+name: LaboQ v56 complete five-market structure census
+on:
+  push:
+    branches: [laboq-current-source]
+    paths: ['.github/workflows/laboq-v56-census.yml','research/laboq_v56_census/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            data/ready
+            research/laboq_v56_census
+      - uses: actions/download-artifact@v4
+        with:
+          name: laboq-v56-replay
+          run-id: 47006461953
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: replay-artifact
+      - name: All-combination census and normalized line audit
+        run: python -u research/laboq_v56_census/census.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laboq-v56-structure-census
+          path: v56-census-output/
