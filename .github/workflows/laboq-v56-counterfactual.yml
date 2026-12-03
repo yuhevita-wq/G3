@@ -1,0 +1,31 @@
+name: LaboQ v56 structural counterfactuals
+on:
+  push:
+    branches: [laboq-current-source]
+    paths: ['.github/workflows/laboq-v56-counterfactual.yml','research/laboq_v56_counterfactual/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            data/ready
+            research/laboq_v56_counterfactual
+      - uses: actions/download-artifact@v4
+        with:
+          name: laboq-v56-replay
+          run-id: 47006461953
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: replay-artifact
+      - name: Counterfactual structural audit
+        run: python -u research/laboq_v56_counterfactual/analyze.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laboq-v56-structural-counterfactual
+          path: v56-structure-output/
