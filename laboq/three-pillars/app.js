@@ -112,8 +112,12 @@ function renderPurchases() {
   const expired = [];
   const final = [];
   let nextDeadline = Infinity;
+  function trioOnly(list) {
+    const groups = list?.groups.filter((group) => group.market === '3renpuku') ?? [];
+    return groups.length ? { ...list, groups } : null;
+  }
   for (const race of races) {
-    const fixed = race.purchases?.preclose;
+    const fixed = trioOnly(race.purchases?.preclose);
     const closing = Date.parse(fixed?.deadline);
     if (fixed) {
       if (closing > now) {
@@ -123,7 +127,8 @@ function renderPurchases() {
         expired.push([race, fixed]);
       }
     }
-    if (race.purchases?.final) final.push([race, race.purchases.final]);
+    const replay = trioOnly(race.purchases?.final);
+    if (replay) final.push([race, replay]);
   }
   const counts = (rows) => n(rows.length) + 'R・' +
     n(rows.reduce((sum, [,list]) => sum + list.groups.reduce((total, model) => total + model.tickets.length, 0), 0)) + '点';
@@ -138,7 +143,7 @@ function renderPurchases() {
           squash(models[group.id].title) + '</strong>' + ticketChips(group.tickets) + '</div>').join('') + '</article>';
     }).join('');
   }
-  const empty = purchaseProcessing ? '買い目を集計中…' : '該当する買い目はありません。';
+  const empty = purchaseProcessing ? '3連複の買い目を集計中…' : '該当する3連複の買い目はありません。';
   function group(title, items, key, defaultOpen) {
     return '<details class="purchase-group" data-purchase-group="' + key + '"' +
       ((expanded.get(key) ?? defaultOpen) ? ' open' : '') + '><summary>' + title + ' <span>' + counts(items) +

@@ -496,7 +496,7 @@ async function dayCatalog(day, phase, archiveRows = [], fixed = [], replays = []
 async function dayDashboard(day, phase) {
   const [snapshots, replays, failures, archived] = await Promise.all([
     liveRows(day, day), replayRows(day), processingRows(day, phase),
-    phase === 'final' ? archivedDay(day).catch(() => []) : [],
+    archivedDay(day).catch(() => []),
   ]);
   const fixed = snapshots.map((row) => row.value);
   const { races, warning } = await dayCatalog(day, phase, archived, fixed, replays);
@@ -612,7 +612,7 @@ createServer(async (request, response) => {
       }
       const ids = await requestIds(request);
       if (!ids) return send(response, { error: '対象レースは1〜5件で指定してください' }, 400);
-      const archived = phase === 'final' ? await archivedDay(day).catch(() => []) : [];
+      const archived = await archivedDay(day).catch(() => []);
       const { races } = await dayCatalog(day, phase, archived);
       const allowed = new Set(races.map((race) => race.id));
       if (ids.some((raceId) => !allowed.has(raceId))) return send(response, { error: '指定日の開催対象外です' }, 400);
@@ -644,20 +644,20 @@ createServer(async (request, response) => {
         totals: dashboard.totals, replayTotals: dashboard.replayTotals, diagnostics: dashboard.diagnostics,
       });
     }
-    if (phase === 'final') {
-      const rows = await archivedDay(day).catch(() => []);
-      if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) return send(response, { error: 'レースIDと日付が一致しません' }, 400);
-      const row = rows.find(({ card }) => card.id === id);
-      if (row?.score) {
-        const raceBalance = pillarIds.map((model) => ({ id: model, ...settleHistorical(row, model) }));
-        return send(response, { ...row, archived: true, raceBalance });
-      }
-      const detail = await evaluatedRace(id, phase, null, row);
-      return detail ? send(response, detail) : send(response, { error: 'レース情報を取得できません' }, 404);
+    if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) {
+      return send(response, { error: 'レースIDと日付が一致しません' }, 400);
     }
-    if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) return send(response, { error: 'レースIDと日付が一致しません' }, 400);
-    const saved = await readSnapshot(id);
-    const detail = await evaluatedRace(id, phase, saved, null, query.get('record') === 'preclose');
+    const [rows, saved] = await Promise.all([
+      archivedDay(day).catch(() => []),
+      phase === 'preclose' ? readSnapshot(id) : null,
+    ]);
+    const fixedOnly = phase === 'preclose' && query.get('record') === 'preclose';
+    const archived = rows.find(({ card }) => card.id === id);
+    if (archived?.score && !(fixedOnly && saved)) {
+      const raceBalance = pillarIds.map((model) => ({ id: model, ...settleHistorical(archived, model) }));
+      return send(response, { ...archived, archived: true, raceBalance });
+    }
+    const detail = await evaluatedRace(id, phase, saved, archived, fixedOnly);
     return detail ? send(response, detail) : send(response, { error: 'レース情報を取得できません' }, 404);
   } catch (error) {
     return send(response, { error: error instanceof Error ? error.message : '取得できませんでした' }, 503);
