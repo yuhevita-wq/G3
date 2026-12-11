@@ -125,3 +125,20 @@ td:first-child, th:first-child { text-align: left; }
 }
 
 #processing{margin:0 0 1rem}#processing-details{margin-top:.65rem}#day-balances{margin:1.2rem 0}#day-balances h3{margin-top:.8rem}
+
+#purchase-list{margin:0 0 1.2rem}
+#purchase-list h3{display:flex;align-items:baseline;gap:.6rem;margin:.6rem 0}
+.purchase-group{margin-top:.7rem}
+.purchase-group summary{cursor:pointer;padding:.55rem .7rem;background:var(--panel-soft);border:1px solid var(--rule);border-radius:.45rem}
+.purchase-group summary span{color:var(--quiet);font-size:.85rem;margin-left:.35rem}
+.purchase-race{border:1px solid var(--rule);border-radius:.65rem;padding:.7rem .85rem;margin:.5rem 0;background:var(--panel)}
+.purchase-race header{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding-bottom:.35rem}
+.purchase-race-link{font:inherit;font-weight:800;color:var(--text);padding:.15rem 0;border:0;background:none;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:.22em}
+.purchase-model{border-top:1px solid var(--rule);padding:.5rem 0 .3rem}
+.purchase-model strong{font-size:.9rem;color:var(--accent,var(--text))}
+.purchase-tickets{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.35rem 0 0}
+.purchase-tickets li{display:flex;align-items:baseline;gap:.35rem;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:.4rem;background:var(--panel-soft)}
+.purchase-combination{font-size:1.15rem;font-variant-numeric:tabular-nums;letter-spacing:.035em}
+.purchase-tickets small{color:var(--quiet);font-size:.72rem;white-space:nowrap}
+
+#purchase-list .section-top{flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-bottom:.45rem}

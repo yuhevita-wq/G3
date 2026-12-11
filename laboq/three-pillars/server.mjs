@@ -211,8 +211,8 @@ function calculateRace(id, mode, cardSource) {
   return entry.promise;
 }
 
-async function evaluatedRace(id, phase, saved, archived) {
-  const replay = await readReplay(dateFromId(id), id);
+async function evaluatedRace(id, phase, saved, archived, fixedOnly = false) {
+  const replay = fixedOnly && saved ? null : await readReplay(dateFromId(id), id);
   const [source, result] = await Promise.all([
     raceCardSource(id).catch((error) => ({ error: error.message })),
     replay ? resultFor(replay) : liveResult(id),
@@ -386,6 +386,18 @@ function reconciliation(result) {
     ? 'confirmed' : 'failed';
 }
 
+function purchaseList(score, deadline) {
+  if (!score) return null;
+  const groups = score.pillars.filter((pillar) => pillar.tickets.length).map(({ id, market, tickets }) => ({
+    id, market, tickets: tickets.map(({ selection, odds_min, odds_max }) => ({ selection, odds_min, odds_max })),
+  }));
+  return groups.length ? { deadline, groups } : null;
+}
+
+function storedPurchaseList(record) {
+  return record ? purchaseList(record.score, record.input.features.race.deadline) : null;
+}
+
 function balanceRow(record, result) {
   return { id: record.input.race_id, score: record.score, result, pricePhase: record.input.price_phase };
 }
@@ -411,7 +423,7 @@ function processRace(day, phase, id, archived) {
         const result = await resultFor(reusable);
         const display = balanceRow(reusable, result);
         return { ...existingReport(reusable, display.pricePhase), reused: true, executed: false,
-          resultStatus: reconciliation(result), models: modelStatuses(display) };
+          resultStatus: reconciliation(result), models: modelStatuses(display), purchases: storedPurchaseList(reusable) };
       }
 
       step = '出走表取得';
@@ -443,7 +455,8 @@ function processRace(day, phase, id, archived) {
       if (hosted && ['confirmed', 'cancelled'].includes(reconciliation(settled))) {
         await remoteStore.hostedRecords.saveSettlement(day, id, settled).catch(() => {});
       }
-      return { ...report, resultStatus: reconciliation(settled), models: modelStatuses(balanceRow(stored, settled)) };
+      return { ...report, resultStatus: reconciliation(settled), models: modelStatuses(balanceRow(stored, settled)),
+        purchases: storedPurchaseList(stored) };
     } catch (error) {
       const failure = { ...report, step, error: error.message };
       await rememberFailure(day, phase, failure).catch((storageError) => {
@@ -515,7 +528,12 @@ async function dayDashboard(day, phase) {
     const verified = saved ? existingReport(saved, chosen.pricePhase)
       : historical?.score ? { id, acquired: true, inferred: true, saved: true, reused: true, pricePhase: 'final' } : failure;
     if (verified) diagnostics.push({ ...verified, resultStatus: reconciliation(chosen?.result) ?? (historical?.score ? 'confirmed' : undefined) });
-    return { ...race, models: modelStatuses(chosen), pricePhase: chosen?.score ? chosen.pricePhase : undefined };
+    return { ...race, models: modelStatuses(chosen), pricePhase: chosen?.score ? chosen.pricePhase : undefined,
+      purchases: {
+        preclose: phase === 'preclose' ? storedPurchaseList(fixedSaved.get(id)) : null,
+        final: historical?.score ? purchaseList(historical.score) : storedPurchaseList(replaySaved.get(id)),
+      },
+    };
   });
   const overviewTotals = summarize(chosenRows, (row, id) => row.payouts ? settleHistorical(row, id) : liveSettle(row, id));
   return { races: annotated, totals: phase === 'final' ? finalTotals : precloseTotals, replayTotals: finalTotals,
@@ -633,7 +651,7 @@ createServer(async (request, response) => {
     }
     if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) return send(response, { error: 'レースIDと日付が一致しません' }, 400);
     const saved = await readSnapshot(id);
-    const detail = await evaluatedRace(id, phase, saved);
+    const detail = await evaluatedRace(id, phase, saved, null, query.get('record') === 'preclose');
     return detail ? send(response, detail) : send(response, { error: 'レース情報を取得できません' }, 404);
   } catch (error) {
     return send(response, { error: error instanceof Error ? error.message : '取得できませんでした' }, 503);

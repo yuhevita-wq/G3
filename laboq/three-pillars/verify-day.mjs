@@ -39,6 +39,11 @@ for (const model of final.replayTotals) {
   const expected = saved.reduce((sum, row) => sum +
     (row.models?.find((item) => item.id === model.id)?.status.candidates ?? 0), 0);
   assert.equal(model.tickets, expected, model.id);
+  const listed = final.races.flatMap(({ purchases }) => purchases?.final?.groups ?? [])
+    .filter((group) => group.id === model.id).flatMap((group) => group.tickets);
+  assert.equal(listed.length, expected, model.id + ' purchase list');
+  assert(listed.every((ticket) => /^\d+(?:-\d+)+$/.test(ticket.selection) && ticket.odds_min > 0));
+
   assert.equal(model.paid - model.settledStake, model.profit, model.id);
 }
 const repeat = await request('day-process', saved.slice(0, 5).map((row) => row.id));

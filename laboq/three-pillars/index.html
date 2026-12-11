@@ -37,6 +37,13 @@
         </div>
       </div>
       <p id="day-status" class="notice" role="status"></p>
+      <section id="purchase-list" aria-labelledby="purchase-heading">
+        <div class="section-top compact">
+          <h2 id="purchase-heading">買う判定の買い目一覧</h2>
+          <label class="select-label" for="track">競輪場 <select id="track"><option value="">全競輪場</option></select></label>
+        </div>
+        <div id="purchase-groups"></div>
+      </section>
       <section id="processing" class="support" hidden aria-labelledby="processing-heading">
         <h2 id="processing-heading">一日分の処理状況</h2>
         <div id="processing-counts"></div>
@@ -48,7 +55,6 @@
       <section class="schedule" aria-labelledby="schedule-heading">
         <div class="section-top compact">
           <div><h2 id="schedule-heading">開催・レース</h2><p id="race-count" class="quiet"></p></div>
-          <label class="select-label" for="track">競輪場 <select id="track"><option value="">全競輪場</option></select></label>
         </div>
         <div id="race-list"></div>
       </section>
