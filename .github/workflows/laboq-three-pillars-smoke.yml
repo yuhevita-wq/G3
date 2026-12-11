@@ -14,6 +14,7 @@ jobs:
         with:
           sparse-checkout: |
             laboq/lib
+            laboq/package.json
             laboq/app/globals.css
             laboq/public/favicon.svg
             laboq/three-pillars
@@ -38,3 +39,24 @@ jobs:
           trap 'cat "$RUNNER_TEMP/laboq-server.log"; kill "$!" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ | rg 'ラボキュー 三本柱'
           curl --fail --silent --show-error 'http://127.0.0.1:8080/api/day?phase=final&day=2026-11-01' | rg -F '{"races":[]}'
+          node --input-type=module <<'JS'
+          const today = new Date();
+          for (const offset of [-1, 0, 1]) {
+            const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo', dateStyle: 'short' })
+              .format(new Date(today.getTime() + 86400000 * offset));
+            try {
+              const dayResponse = await fetch('http://127.0.0.1:8080/api/day?phase=preclose&day=' + day);
+              const value = await dayResponse.json();
+              console.log('Live calendar', day, dayResponse.status, value.races?.length ?? value.error);
+              if (!value.races?.length) continue;
+              const cardResponse = await fetch('http://127.0.0.1:8080/api/race?phase=preclose&day=' + day + '&id=' + value.races[0].id);
+              const card = await cardResponse.json();
+              console.log('Live card', day, cardResponse.status, {
+                entries: card.card?.entries?.length, lines: card.card?.lines?.length,
+                result: card.resultStatus, error: card.error,
+              });
+            } catch (error) {
+              console.log('Live provider verification failed', day, error.message);
+            }
+          }
+          JS
