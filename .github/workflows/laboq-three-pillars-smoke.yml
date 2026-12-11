@@ -39,7 +39,9 @@ jobs:
           trap 'cat "$RUNNER_TEMP/laboq-server.log"; kill "$!" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ | grep 'ラボキュー 三本柱'
           curl --fail --silent --show-error 'http://127.0.0.1:8080/api/day?phase=final&day=2026-11-01' | grep -F '{"races":[]}'
-          node --input-type=module <<'JS'
+          node --import tsx --input-type=module <<'JS'
+          import { allRaceMarkets, raceCardSource } from '../lib/live.ts';
+          import { cardFeatures } from './live-input.mjs';
           const today = new Date();
           for (const offset of [-1, 0, 1]) {
             const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo', dateStyle: 'short' })
@@ -55,6 +57,41 @@ jobs:
                 entries: card.card?.entries?.length, lines: card.card?.lines?.length,
                 result: card.resultStatus, error: card.error,
               });
+              if (offset === -1) {
+                const id = value.races[0].id;
+                const source = await raceCardSource(id);
+                try {
+                  const features = cardFeatures(source.text, source.card);
+                  console.log('Published race feature contract', features.entries.length, features.line.length);
+                } catch (error) {
+                  console.log('Published race feature contract unavailable', error.message);
+                }
+                const markets = await allRaceMarkets(id);
+                console.log('Published market board', Object.fromEntries(Object.entries(markets.markets)
+                  .map(([kind, item]) => [kind, [item.status, item.phase, Object.keys(item.quotes).length]])));
+                const check = await fetch('http://127.0.0.1:8080/api/preclose?id=' + id, {method: 'POST'});
+                if (check.ok) throw new Error('An already closed race was recorded');
+                console.log('After-deadline save rejected', check.status);
+              }
+              if (offset === 1) {
+                const tracks = [...new Set(value.races.map((r) => r.track))].slice(0, 3);
+                for (const track of tracks) {
+                  const id = value.races.find((r) => r.track === track).id;
+                  const capture = await fetch('http://127.0.0.1:8080/api/preclose?id=' + id, {method: 'POST'});
+                  const record = await capture.json();
+                  if (!capture.ok) {
+                    console.log('Next-day preclose data unavailable', record.error);
+                    continue;
+                  }
+                  const repeat = await fetch('http://127.0.0.1:8080/api/preclose?id=' + id, {method: 'POST'});
+                  const same = await repeat.json();
+                  if (!repeat.ok || same.recordedAt !== record.recordedAt || record.score.pillars.length !== 3) {
+                    throw new Error('Preclose snapshot verification failed');
+                  }
+                  console.log('Preclose save verified', record.score.pillars.length);
+                  break;
+                }
+              }
             } catch (error) {
               console.log('Live provider verification failed', day, error.message);
             }
