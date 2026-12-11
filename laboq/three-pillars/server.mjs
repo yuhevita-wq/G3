@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { allRaceResults, daily, raceCard } from '../lib/live.ts';
 import { dateFromId, validDate } from '../lib/bank.ts';
 import { precloseInput, markets } from './live-input.mjs';
-import { pillarIds, settleHistorical, settleLive, summarize } from './ledger.mjs';
+import { aggregateDays, pillarIds, raceStatus, settleHistorical, settleLive, summarize } from './ledger.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const python = resolve(here, 'python');
@@ -32,6 +32,11 @@ db.exec('CREATE TABLE IF NOT EXISTS preclose (id TEXT PRIMARY KEY, day TEXT NOT 
 db.exec('CREATE INDEX IF NOT EXISTS preclose_day ON preclose(day)');
 const getSnapshot = db.prepare('SELECT record FROM preclose WHERE id = ?');
 const getDay = db.prepare('SELECT record FROM preclose WHERE day = ? ORDER BY id');
+db.exec('CREATE TABLE IF NOT EXISTS capture_attempt (id TEXT PRIMARY KEY, day TEXT NOT NULL, attempted_at TEXT NOT NULL, error TEXT NOT NULL)');
+const insertAttempt = db.prepare('INSERT INTO capture_attempt VALUES(?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET attempted_at = excluded.attempted_at, error = excluded.error');
+const getAttempts = db.prepare('SELECT id, error FROM capture_attempt WHERE day BETWEEN ? AND ?');
+const getAttempt = db.prepare('SELECT error FROM capture_attempt WHERE id = ?');
+const getRange = db.prepare('SELECT day, record FROM preclose WHERE day BETWEEN ? AND ? ORDER BY day, id');
 const insertSnapshot = db.prepare('INSERT INTO preclose(id, day, record) VALUES(?, ?, ?) ON CONFLICT(id) DO NOTHING');
 
 function readSnapshot(id) {
@@ -39,15 +44,15 @@ function readSnapshot(id) {
   return row ? JSON.parse(row.record) : null;
 }
 
-function runPython(action, day, payload) {
+function runPython(action, dates, payload) {
   const env = { ...process.env, OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1' };
   if (action === 'preclose') delete env.KEIRIN_SEVEN_BET_PRIVATE_KEY_PEM;
   return new Promise((resolve, reject) => {
-    const args = [python + '/bridge.py', action, ...(day ? [day] : [])];
+    const args = [python + '/bridge.py', action, ...(dates ?? [])];
     const child = execFile(process.env.LABOQ_PYTHON || 'python3.12', args, {
-      cwd: python, env, timeout: 100_000, maxBuffer: 16 * 1024 * 1024,
+      cwd: python, env, timeout: action === 'historical_range' ? 900_000 : 100_000, maxBuffer: 16 * 1024 * 1024,
     }, (error, stdout) => {
-      if (error) return reject(new Error(action === 'historical'
+      if (error) return reject(new Error(action !== 'preclose'
         ? '競輪統合データの読み込みに失敗しました'
         : 'Python推論を実行できませんでした'));
       try { resolve(JSON.parse(stdout)); }
@@ -63,7 +68,7 @@ function historical(day) {
   if (day < '2021-01-01' || day > '2026-10-31') return Promise.resolve([]);
   const cached = history.get(day);
   if (cached) return cached;
-  const pending = runPython('historical', day).then((rows) => {
+  const pending = runPython('historical', [day]).then((rows) => {
     if (!Array.isArray(rows)) throw new Error(rows.error || '過去データの形式が不正です');
     return rows;
   }).catch((error) => {
@@ -75,13 +80,21 @@ function historical(day) {
   return pending;
 }
 
-async function liveResult(id) {
-  try {
-    const value = await allRaceResults(id);
-    return { status: value.status, value };
-  } catch {
-    return { status: 'failed' };
-  }
+const resultCache = new Map();
+function liveResult(id) {
+  const now = Date.now();
+  const cached = resultCache.get(id);
+  if (cached && cached.until > now) return cached.pending;
+  const pending = allRaceResults(id)
+    .then((value) => ({ status: value.status, value }))
+    .catch(() => ({ status: 'failed' }));
+  const entry = { pending, until: now + 30_000 };
+  resultCache.set(id, entry);
+  if (resultCache.size > 512) resultCache.delete(resultCache.keys().next().value);
+  pending.then((result) => {
+    entry.until = Date.now() + (result.status === 'confirmed' ? 600_000 : 12_000);
+  });
+  return pending;
 }
 
 const inProgress = new Map();
@@ -100,7 +113,11 @@ async function snapshot(id) {
     const record = { input, source, score, recordedAt, assets: versions };
     insertSnapshot.run(id, input.features.race.race_date, JSON.stringify(record));
     return readSnapshot(id);
-  })().finally(() => inProgress.delete(id));
+  })().catch((error) => {
+    const day = dateFromId(id);
+    insertAttempt.run(id, day, new Date().toISOString(), error.message);
+    throw error;
+  }).finally(() => inProgress.delete(id));
   inProgress.set(id, pending);
   return pending;
 }
@@ -123,20 +140,88 @@ function snapshotCard(record) {
   };
 }
 
-async function liveLedger(day) {
-  const records = getDay.all(day).map((row) => JSON.parse(row.record));
+async function settledRecords(records) {
   const rows = [];
   for (let offset = 0; offset < records.length; offset += 5) {
-    const batch = await Promise.all(records.slice(offset, offset + 5).map(async ({ score }) => {
-      const result = await liveResult(score.race_id);
-      return { score, result };
-    }));
+    const batch = await Promise.all(records.slice(offset, offset + 5).map(async ({ score }) => ({
+      score, result: await liveResult(score.race_id),
+    })));
     rows.push(...batch);
   }
+  return rows;
+}
+
+const liveSettle = (row, id) => settleLive(row.score, row.result.value, id);
+const reportCache = new Map();
+function report(phase, start, end) {
+  const key = [phase, start, end].join('/');
+  const cached = reportCache.get(key);
+  if (cached && (cached.status === 'pending' || cached.until > Date.now())) return cached;
+  if ([...reportCache.values()].filter((job) => job.status === 'pending').length >= 3) {
+    return { status: 'busy' };
+  }
+  const job = { status: 'pending' };
+  reportCache.set(key, job);
+  const collect = phase === 'final' ? finalDays(start, end) : liveDays(start, end);
+  collect.then((days) => {
+    job.totals = aggregateDays(days);
+    job.days = days.length;
+    job.status = 'ready';
+    job.until = Date.now() + (phase === 'final' ? 900_000 : 25_000);
+  }).catch((error) => {
+    job.status = 'failed';
+    job.error = error.message;
+    job.until = Date.now() + 5_000;
+  }).finally(() => {
+    if (reportCache.size > 16) {
+      for (const [otherKey, entry] of reportCache) {
+        if (reportCache.size <= 16) break;
+        if (entry.status !== 'pending') reportCache.delete(otherKey);
+      }
+    }
+  });
+  return job;
+}
+
+async function finalDays(start, end) {
+  const first = start < '2021-01-01' ? '2021-01-01' : start;
+  const last = end > '2026-10-31' ? '2026-10-31' : end;
+  if (first > last) return [];
+  if (first === last) return [{ day: first, totals: summarize(await historical(first), settleHistorical) }];
+  const rows = await runPython('historical_range', [first, last]);
+  if (!Array.isArray(rows)) throw new Error(rows.error || '過去データの形式が不正です');
+  return rows;
+}
+
+async function liveDays(start, end) {
+  const records = getRange.all(start, end);
+  const scored = await settledRecords(records.map((row) => JSON.parse(row.record)));
+  const byDay = new Map();
+  const append = (day, row) => {
+    if (!byDay.has(day)) byDay.set(day, []);
+    byDay.get(day).push(row);
+  };
+  const ids = new Set();
+  records.forEach(({ day }, index) => {
+    append(day, scored[index]);
+    ids.add(scored[index].score.race_id);
+  });
+  for (const { id, error } of getAttempts.all(start, end)) {
+    if (!ids.has(id)) append(dateFromId(id), { error });
+  }
+  return [...byDay].sort(([a], [b]) => a.localeCompare(b))
+    .map(([day, rows]) => ({ day, totals: summarize(rows, liveSettle) }));
+}
+
+function dayResponse(races, records, settle, warning) {
+  const lookup = new Map(records.map((record) => [record.score?.race_id || record.card?.id || record.id, record]));
   return {
-    totals: summarize(rows, (row, id) => settleLive(row.score, row.result.value, id)),
-    fetchFailures: rows.filter((row) => row.result.status === 'failed').length,
-    pending: rows.filter((row) => row.result.status === 'pending').length,
+    races: races.map((race) => ({
+      ...race,
+      models: pillarIds.map((id) => ({ id, status: raceStatus(lookup.get(race.id), id) })),
+    })),
+    totals: summarize(races.map(({ id }) => lookup.get(id) ?? {}), settle),
+    ...(warning ? { warning } : {}),
   };
 }
 
@@ -144,14 +229,11 @@ const staticFiles = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/pillars.css', ['pillars.css', 'text/css; charset=utf-8']],
-  ['/laboq.css', ['../app/globals.css', 'text/css; charset=utf-8']],
-  ['/favicon.svg', ['../public/favicon.svg', 'image/svg+xml']],
 ]);
 const assets = new Map();
 for (const [url, [file, type]] of staticFiles) {
   const raw = await readFile(resolve(here, file));
-  assets.set(url, { type, raw: url === '/laboq.css'
-    ? raw.toString('utf8').replace(/^@import "tailwindcss";\r?\n/, '') : raw });
+  assets.set(url, { type, raw });
 }
 
 function send(response, data, status = 200) {
@@ -180,36 +262,53 @@ createServer(async (request, response) => {
       if (!/^\d{16}$/.test(id)) return send(response, { error: 'レースIDが不正です' }, 400);
       return send(response, publicSnapshot(await snapshot(id)));
     }
-    if (request.method !== 'GET' || !['/api/day', '/api/race', '/api/ledger'].includes(pathname)) {
+    if (request.method !== 'GET' || !['/api/day', '/api/race', '/api/ledger', '/api/performance'].includes(pathname)) {
       return send(response, { error: 'ページが見つかりません' }, 404);
     }
-    if (!validDate(day) || !['preclose', 'final'].includes(phase)) {
-      return send(response, { error: '日付または検証区分が不正です' }, 400);
+    if (!['preclose', 'final'].includes(phase)) return send(response, { error: '検証区分が不正です' }, 400);
+    if (pathname === '/api/performance') {
+      const start = query.get('start') || '';
+      const end = query.get('end') || '';
+      if (!validDate(start) || !validDate(end) || start > end) return send(response, { error: '集計期間が不正です' }, 400);
+      const job = report(phase, start, end);
+      if (job.status === 'failed') return send(response, { error: job.error }, 503);
+      const { status, totals, days } = job;
+      return send(response, { status, totals, days, start, end, phase }, status === 'ready' ? 200 : 202);
     }
+    if (!validDate(day)) return send(response, { error: '日付が不正です' }, 400);
     if (phase === 'final') {
       const rows = await historical(day);
-      if (pathname === '/api/day') return send(response, { races: rows.map(({ card: { id, track, no } }) => ({ id, track, no })) });
-      if (pathname === '/api/ledger') return send(response, {
-        totals: summarize(rows, settleHistorical), unavailable: rows.filter((row) => !row.score).length,
-      });
+      const responseDay = () => dayResponse(rows.map(({ card: { id, track, no, type, grade } }) => ({
+        id, track, no, type, grade,
+      })), rows, settleHistorical);
+      if (pathname === '/api/day') return send(response, responseDay());
+      if (pathname === '/api/ledger') return send(response, { totals: responseDay().totals, unavailable: rows.filter((row) => !row.score).length });
       const row = rows.find(({ card }) => card.id === id);
       if (!row) return send(response, { error: '競輪統合データに対象レースがありません' }, 404);
       const raceBalance = row.score ? pillarIds.map((id) => ({ id, ...settleHistorical(row, id) })) : [];
       return send(response, { ...row, raceBalance });
     }
-    if (pathname === '/api/day') {
-      const current = await daily(day).catch((error) => {
-        if (!getDay.all(day).length) throw error;
-        return [];
-      });
-      const rows = new Map(current.map(({ id, track, no }) => [id, { id, track, no }]));
-      for (const r of getDay.all(day)) {
-        const card = snapshotCard(JSON.parse(r.record));
-        if (!rows.has(card.id)) rows.set(card.id, { id: card.id, track: card.track, no: card.no });
+    if (pathname === '/api/day' || pathname === '/api/ledger') {
+      const saved = getDay.all(day).map((r) => JSON.parse(r.record));
+      const attempts = getAttempts.all(day, day);
+      let warning;
+      const [current, scored] = await Promise.all([
+        daily(day).catch((error) => {
+          if (!saved.length) throw error;
+          warning = '公開日程を取得できません。保存済みレースを表示しています。';
+          return [];
+        }),
+        settledRecords(saved),
+      ]);
+      const rows = new Map(current.map(({ id, track, no, type, grade }) => [id, { id, track, no, type, grade }]));
+      for (const r of saved) {
+        const { id, track, no, type, grade } = snapshotCard(r);
+        if (!rows.has(id)) rows.set(id, { id, track, no, type, grade });
       }
-      return send(response, { races: [...rows.values()] });
+      const responseDay = dayResponse([...rows.values()], [...attempts, ...scored], liveSettle, warning);
+      if (pathname === '/api/day') return send(response, responseDay);
+      return send(response, { totals: responseDay.totals });
     }
-    if (pathname === '/api/ledger') return send(response, await liveLedger(day));
     if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) return send(response, { error: 'レースIDと日付が一致しません' }, 400);
     const saved = readSnapshot(id);
     const [card, result] = await Promise.all([
@@ -227,7 +326,7 @@ createServer(async (request, response) => {
       return { id, stake, paid };
     }) : [];
     return send(response, { card, snapshot: publicSnapshot(saved), payouts, resultStatus: result.status,
-      finishes: result.value?.finishes, raceBalance });
+      finishes: result.value?.finishes, raceBalance, error: saved ? undefined : getAttempt.get(id)?.error });
   } catch (error) {
     return send(response, { error: error instanceof Error ? error.message : '取得できませんでした' }, 503);
   }

@@ -81,11 +81,51 @@ def historical_day(day):
     return result
 
 
+def historical_range(start, end):
+    reader = canonical_reader()
+    from three_pillars_inference import CONFIG
+
+    days = {}
+    for row in reader(start, end):
+        day = row["features"]["race"]["race_date"]
+        if day not in days:
+            days[day] = {
+                spec["id"]: dict(
+                    id=spec["id"], scoredRaces=0, candidateRaces=0, settledRaces=0,
+                    hitRaces=0, tickets=0, hits=0, settledStake=0, paid=0,
+                    pendingStake=0, unavailable=0, unrecorded=0, pending=0, fetchFailures=0,
+                )
+                for spec in CONFIG["models"]
+            }
+        totals = days[day]
+        try:
+            output = safe_score({key: row[key] for key in INPUT_KEYS})
+        except (ValueError, KeyError, ArithmeticError, RuntimeWarning, TypeError):
+            for total in totals.values():
+                total["unavailable"] += 1
+            continue
+        payouts = row["labels"]["payout_yen"]
+        for pillar in output["pillars"]:
+            total = totals[pillar["id"]]
+            tickets = pillar["tickets"]
+            paid = [payouts[pillar["market"]].get(t["selection"], 0) for t in tickets]
+            hits = sum(v > 0 for v in paid)
+            total["scoredRaces"] += 1
+            total["candidateRaces"] += bool(tickets)
+            total["settledRaces"] += bool(tickets)
+            total["hitRaces"] += bool(hits)
+            total["tickets"] += len(tickets)
+            total["hits"] += hits
+            total["settledStake"] += 100 * len(tickets)
+            total["paid"] += sum(paid)
+    return [{"day": day, "totals": list(days[day].values())} for day in sorted(days)]
+
+
 def main():
     action = sys.argv[1]
-    if action == "historical":
+    if action in ("historical", "historical_range"):
         try:
-            value = historical_day(sys.argv[2])
+            value = historical_day(sys.argv[2]) if action == "historical" else historical_range(*sys.argv[2:4])
         except RuntimeError as exc:
             message = str(exc)
             if not message.startswith("競輪統合データ"):

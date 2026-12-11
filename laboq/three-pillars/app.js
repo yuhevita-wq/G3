@@ -1,254 +1,355 @@
-const $ = (id) => document.getElementById(id);
-const modelNames = {
-  cross_logit_trio: 'クロスロジット・3連複',
-  cross_logit_wide: 'クロスロジット・ワイド',
-  rulsif_trio: 'RuLSIF・3連複',
+const models = {
+  cross_logit_trio: { title: 'クロスロジット・3連複', short: 'クロス・3連複', style: 'cross', color: '#91f1cd' },
+  cross_logit_wide: { title: 'クロスロジット・ワイド', short: 'クロス・ワイド', style: 'wide', color: '#b8b8ff' },
+  rulsif_trio: { title: 'RuLSIF・3連複', short: 'RuLSIF・3連複', style: 'density', color: '#f7cc88' },
 };
-const marketNames = {
-  '3rentan': '3連単', '3renpuku': '3連複', '2shatan': '2車単', '2shafuku': '2車複',
-  wide: 'ワイド', '2wakutan': '2枠単', '2wakufuku': '2枠複',
-};
-const results = {
-  confirmed: '結果確定', pending: '結果未確定', cancelled: '中止・返還', failed: '結果・払戻の取得に失敗',
-  unavailable: '払戻未取得', not_offered: '発売なし',
-};
-const japanDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' });
-const japanTime = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'medium' });
-const days = { preclose: japanDay.format(new Date()), final: '2026-10-31' };
-const state = { phase: 'preclose', day: days.preclose, track: '', id: '', races: [] };
-const requests = new Map();
-const text = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const yen = (value) => Number(value).toLocaleString('ja-JP') + '円';
-const percent = (value) => value === null ? '—' : Number(value).toFixed(2) + '%';
+const markets = { '3rentan': '3連単', '3renpuku': '3連複', '2shatan': '2車単', '2shafuku': '2車複',
+  wide: 'ワイド', '2wakutan': '2枠単', '2wakufuku': '2枠複' };
+const results = { confirmed: '結果確定', pending: '結果未確定', cancelled: '中止・返還',
+  failed: '結果取得失敗', unavailable: '払戻未取得', not_offered: '発売なし' };
+const el = (id) => document.getElementById(id);
+const squash = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[c]);
+const n = (value) => Number(value ?? 0).toLocaleString('ja-JP');
+const yen = (value) => value == null ? '—' : n(value) + '円';
+const pct = (value) => value == null ? '—' : Number(value).toFixed(2) + '%';
+const dateOptions = { timeZone: 'Asia/Tokyo' };
+const calendar = new Intl.DateTimeFormat('sv-SE', { ...dateOptions, dateStyle: 'short' });
+const dateLabel = new Intl.DateTimeFormat('ja-JP', { ...dateOptions, dateStyle: 'full' });
+const clock = new Intl.DateTimeFormat('ja-JP', { ...dateOptions, dateStyle: 'short', timeStyle: 'medium' });
+const today = () => calendar.format(new Date());
+const label = (day) => dateLabel.format(new Date(day + 'T00:00:00+09:00'));
 function time(value) {
   if (!value) return '未取得';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) || /^\d{2}:\d{2}/.test(value) ? text(value) : japanTime.format(date);
+  return Number.isNaN(date.getTime()) ? squash(value) : clock.format(date);
 }
-function token(key) {
-  requests.get(key)?.abort();
-  const next = new AbortController();
-  requests.set(key, next);
-  return next;
+const phases = { preclose: '締切前オッズ', final: '確定オッズ' };
+const days = { preclose: today(), final: '2026-10-31' };
+const state = { phase: 'preclose', day: days.preclose, view: 'dashboard', list: [], track: '', id: '' };
+const active = new Map();
+function begin(key) {
+  active.get(key)?.abort();
+  const controller = new AbortController();
+  active.set(key, controller);
+  return controller.signal;
 }
-async function api(path, { signal, method = 'GET', id = state.id } = {}) {
-  const query = new URLSearchParams({ phase: state.phase, day: state.day, id });
-  const response = await fetch('/api/' + path + '?' + query, { signal, method });
+async function api(path, query = {}, options = {}) {
+  const params = new URLSearchParams({ phase: state.phase, day: state.day, id: state.id, ...query });
+  const response = await fetch('/api/' + path + '?' + params, options);
   const value = await response.json();
-  if (!response.ok) throw new Error(value.error || 'データ取得に失敗しました');
+  if (!response.ok) throw new Error(value.error || '取得できませんでした');
   return value;
 }
-function setStatus(id, message, error = false) {
-  const target = $(id);
-  target.textContent = message;
-  target.classList.toggle('pillars-error', error);
+function notice(id, message = '', error = false) {
+  el(id).textContent = message;
+  el(id).classList.toggle('error', error);
 }
-function links() {
-  const tracks = [...new Set(state.races.map((r) => r.track))];
-  $('venues').replaceChildren(...tracks.map((track) => button(track, track === state.track, 'venue', () => {
-    state.track = track;
-    state.id = state.races.find((r) => r.track === track)?.id || '';
-    links();
-    loadRace();
-  })));
-  $('races').replaceChildren(...state.races.filter((r) => r.track === state.track)
-    .sort((a, b) => a.no - b.no).map((r) => button(r.no + 'R', r.id === state.id, 'scope', () => {
-      state.id = r.id;
-      links();
-      loadRace();
-    })));
+function stats(rows) {
+  return '<dl class="stat-grid">' + rows.map(([key, value]) =>
+    '<div><dt>' + squash(key) + '</dt><dd>' + squash(value) + '</dd></div>').join('') + '</dl>';
 }
-function button(label, active, kind, click) {
-  const node = document.createElement('button');
-  node.type = 'button';
-  node.textContent = label;
-  node.className = kind + (active ? ' active' : '');
-  node.setAttribute('aria-pressed', active);
-  node.addEventListener('click', click);
-  return node;
+function table(headings, rows) {
+  return '<div class="table-wrap"><table><thead><tr>' + headings.map((head) => '<th scope="col">' + squash(head) + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(([first, ...rest]) => '<tr><th scope="row">' + squash(first) + '</th>' +
+      rest.map((cell) => '<td>' + squash(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 }
-function setPhase(phase) {
-  days[state.phase] = state.day;
-  state.phase = phase;
-  state.day = days[phase];
-  state.track = '';
-  state.id = '';
-  $('day').value = state.day;
-  $('day').min = phase === 'final' ? '2021-01-01' : '';
-  $('day').max = phase === 'final' ? '2026-10-31' : '';
-  $('phase-detail').textContent = phase === 'preclose'
-    ? '締切前に記録したレースを集計します。初回の保存時刻と結果はレース別に確認できます。'
-    : '競輪統合データの確定オッズで再計算した仮想収支です。収録期間は2021年1月1日〜2026年10月31日です。';
-  for (const control of document.querySelectorAll('[data-phase]')) {
-    const active = control.dataset.phase === phase;
-    control.classList.toggle('active', active);
-    control.setAttribute('aria-pressed', active);
+function updateDate() {
+  const historical = state.phase === 'final';
+  el('phase-note').textContent = historical ? '競輪統合データによる過去検証' : '締切前に固定した実オッズで検証';
+  el('today').hidden = historical;
+  for (const id of ['day', 'start', 'end']) {
+    el(id).min = historical ? '2021-01-01' : '';
+    el(id).max = historical ? '2026-10-31' : '';
   }
-  loadDay();
+  el('day').value = state.day;
+  el('day-label').textContent = label(state.day) + ' ・ ' + phases[state.phase];
+}
+function show(view, focus = true) {
+  state.view = view;
+  for (const id of ['dashboard', 'detail', 'performance']) {
+    el(id).hidden = id !== view;
+    if (id !== view) active.get(id)?.abort();
+  }
+  for (const button of document.querySelectorAll('[data-view]')) {
+    if (button.dataset.view === (view === 'detail' ? 'dashboard' : view)) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  if (view === 'dashboard') loadDay();
+  if (view === 'detail') loadRace();
+  if (view === 'performance') loadReport();
+  if (focus) {
+    const target = el(view).querySelector('h1') ?? el('back');
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+function statusChip(model, status) {
+  const key = typeof status === 'string' ? status : status.state;
+  const word = { unrecorded: '未記録', unavailable: 'データ不足', empty: '候補なし', candidates: n(status.candidates) + '点' }[key];
+  const sub = { pending: '結果未確定', failed: '取得失敗', settled: status.hits ? status.hits + '点的中' : '照合済' }[status.verification];
+  return '<span class="model-chip"><span class="chip-model">' + model.short + '</span><span class="chip-status ' + key + '">' + word +
+    '</span>' + (sub ? '<span class="chip-note">' + sub + '</span>' : '') + '</span>';
+}
+function renderRaces() {
+  const tracks = [...new Set(state.list.map((row) => row.track))];
+  if (!tracks.includes(state.track)) state.track = '';
+  const track = el('track');
+  track.replaceChildren(new Option('全競輪場', ''), ...tracks.map((name) => new Option(name, name)));
+  track.value = state.track;
+  track.disabled = !tracks.length;
+  const races = state.list.filter((row) => !state.track || row.track === state.track);
+  el('race-count').textContent = races.length ? new Set(races.map((r) => r.track)).size + '場 / ' + races.length + 'R' : '表示対象のレースなし';
+  el('race-list').innerHTML = '<div class="schedule-list">' + races.map((row) =>
+    '<button type="button" class="race-button" data-race="' + squash(row.id) + '"><span class="race-title"><strong>' +
+    squash(row.track) + '</strong><span class="race-no">' + row.no + 'R</span><span class="race-tag">' +
+    squash([row.grade, row.type].filter(Boolean).join(' / ')) + '</span></span>' +
+    row.models.map(({id, status}) => statusChip(models[id], status)).join('') + '</button>').join('') + '</div>';
 }
 async function loadDay() {
-  const { signal } = token('day');
-  token('race');
-  state.races = [];
-  links();
-  clearRace();
-  setStatus('calendar-status', '開催情報を取得中…');
-  loadLedger();
+  const signal = begin('dashboard');
+  el('overview').replaceChildren();
+  el('race-list').replaceChildren();
+  el('race-count').textContent = '';
+  el('track').disabled = true;
+  notice('day-status', '開催と検証状況を取得中…');
   try {
-    const { races } = await api('day', { signal });
+    const value = await api('day', {}, { signal });
     if (signal.aborted) return;
-    state.races = races;
-    state.track = races.some((r) => r.track === state.track) ? state.track : (races[0]?.track || '');
-    state.id = races.some((r) => r.id === state.id && r.track === state.track) ? state.id
-      : (races.find((r) => r.track === state.track)?.id || '');
-    links();
-    setStatus('calendar-status', races.length ? '' : (state.phase === 'final' ? '収録レースなし' : '公開された開催情報なし'));
-    if (state.id) loadRace();
+    state.list = value.races;
+    el('overview').innerHTML = value.totals.map((r) => {
+      const model = models[r.id];
+      return '<article class="model ' + model.style + '"><h2 class="model-name">' + model.title + '</h2>' +
+        '<div class="kpi">' + n(r.candidateRaces) + '<span>候補あり / ' + n(r.scoredRaces) + 'R 計算済</span></div>' +
+        stats([
+          ['候補なし', n(r.scoredRaces - r.candidateRaces) + 'R'], ['データ不足', n(r.unavailable) + 'R'],
+          ['未記録', n(r.unrecorded) + 'R'], ['結果未確定', n(r.pending) + 'R'],
+          ['結果・払戻取得失敗', n(r.fetchFailures) + 'R'], ['日別収支', r.settledStake ? yen(r.profit) : '—'],
+        ]) + '</article>';
+    }).join('');
+    renderRaces();
+    notice('day-status', value.warning || (value.races.length ? '' : 'この日付の開催・収録データはありません。'));
   } catch (error) {
-    if (!signal.aborted) setStatus('calendar-status', error.message, true);
-  }
-}
-function clearRace() {
-  for (const id of ['selected-race', 'snapshot-action', 'prediction', 'race-result']) $(id).replaceChildren();
-  setStatus('race-status', '');
-}
-function renderCard(card) {
-  const row = (e) => '<tr><td><span class="car car-' + Number(e.car) + '">' + text(e.car) +
-    '</span></td><td>' + text(e.name) + (e.absent ? '（欠場）' : '') + '</td><td>' + text(e.pref) +
-    '</td><td>' + text(e.term) + '</td><td>' + text(e.class) + '</td><td>' + text(e.score ?? '—') + '</td></tr>';
-  const lines = card.lines?.length ? '<ul class="pillars-lines">' + card.lines.map((line) =>
-    '<li>' + line.map(text).join(' – ') + '</li>').join('') + '</ul>' : '<p>公開ライン未取得</p>';
-  $('selected-race').innerHTML =
-    '<div class="race-header"><div><div class="race-kicker">' + text(card.date) + '<span>' + text(card.grade) +
-    '</span></div><h2>' + text(card.track) + ' <span class="race-number">' + text(card.no) +
-    '<small>R</small></span> <span class="race-kind">' + text(card.type) + '</span></h2>' +
-    (card.source === '競輪統合データ' ? '<p class="pillars-meta">競輪統合データ ・ 締切 ' + time(card.deadline) + '</p>' : '') +
-    '</div></div><div class="pillars-card"><h3>出走表</h3><div class="table-wrap"><table>' +
-    '<thead><tr><th>車番</th><th>選手</th><th>府県</th><th>期</th><th>級班</th><th>競走得点</th></tr></thead><tbody>' +
-    (card.entries || []).map(row).join('') + '</tbody></table></div></div><div class="pillars-card"><h3>ライン</h3>' + lines + '</div>';
-}
-function renderPredictions(record, phase) {
-  const snapshot = record.snapshot;
-  const score = snapshot?.score || record.score;
-  if (!score) {
-    $('prediction').innerHTML = '<div class="pillars-card"><h3>三本柱</h3><p>' +
-      text(record.error ? '計算不可 ・ ' + record.error : '締切前の固定記録がありません') + '</p></div>';
-    return;
-  }
-  const crossPicks = new Set(score.pillars.find((p) => p.id === 'cross_logit_trio').tickets.map((t) => t.selection));
-  const overlap = new Set(score.pillars.find((p) => p.id === 'rulsif_trio').tickets
-    .map((t) => t.selection).filter((selection) => crossPicks.has(selection)));
-  let label = '<p class="pillars-meta">モデル版 ' + text(score.model_version) + ' ・ 過去検証・確定オッズ</p>';
-  if (phase === 'preclose') {
-    label = '<p class="pillars-meta">モデル版 ' + text(score.model_version) + ' ・ 締切前オッズ（JST）<br>' +
-      '取得 ' + time(snapshot.source.oddsAt) + ' ／ 保存 ' + time(snapshot.recordedAt) + ' ／ 締切 ' + time(snapshot.deadline) + '</p>';
-  }
-  const cards = score.pillars.map((pillar) => {
-    const market = snapshot?.source.markets[pillar.market];
-    const rows = pillar.tickets.map((ticket) => '<tr><td>' + text(ticket.selection) +
-      (pillar.market === '3renpuku' && overlap.has(ticket.selection) ? '<span class="pillars-overlap">重複</span>' : '') +
-      '</td><td>' + percent(100 * ticket.model_probability) + '</td><td>' + percent(100 * ticket.market_probability) +
-      '</td><td>' + Number(ticket.odds_min).toFixed(1) + (ticket.odds_min === ticket.odds_max ? '' : '〜' + Number(ticket.odds_max).toFixed(1)) +
-      '</td><td>' + Number(ticket.expected_return_proxy).toFixed(4) + '</td></tr>');
-    return '<article class="pillars-card"><h3>' + text(modelNames[pillar.id]) + '</h3><p>' + rows.length +
-      '点 ・ 期待値 ' + Number(pillar.threshold).toFixed(2) + '以上' +
-      (market ? ' ・ 価格時点 ' + time(market.observedAt) : '') + '</p>' +
-      (rows.length ? '<div class="table-wrap"><table><thead><tr><th>組番</th><th>モデル確率</th><th>市場基準確率</th>' +
-        '<th>オッズ</th><th>推定期待値</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' :
-        '<p>該当する候補はありません。</p>') + '</article>';
-  });
-  $('prediction').innerHTML = label + cards.join('');
-}
-function renderResult(record, phase) {
-  const status = phase === 'final' ? 'confirmed' : record.resultStatus;
-  const tables = Object.entries(record.payouts || {}).map(([market, value]) => {
-    const description = phase === 'final' ? '' : ' ・ ' + (results[value.status] || '');
-    const payouts = phase === 'final' ? Object.entries(value).map(([key, yen]) => ({ key, yen })) : value.payouts;
-    const detail = payouts.map((r) => '<li>' + text(r.key) + '　' + yen(r.yen) + '</li>').join('');
-    const special = value.specialYen ? '<p>特払 ' + yen(value.specialYen) + '</p>' : '';
-    const refunds = value.refundCars?.length ? '<p>返還車番 ' + value.refundCars.map(text).join('、') + '</p>' : '';
-    return '<details><summary>' + text(marketNames[market] || market) + text(description) +
-      '</summary>' + (detail ? '<ul>' + detail + '</ul>' : '') + special + refunds + '</details>';
-  });
-  const finishes = record.finishes?.length ? '<p>' + record.finishes.map((r) =>
-    (r.rank ? r.rank + '着 ' : '') + r.car + '番 ' + (r.name || '') + (r.rank ? '' : ' ' + (r.status || ''))).map(text).join(' ／ ') + '</p>' : '';
-  const stakes = (record.raceBalance || []).map((r) => '<li>' + text(modelNames[r.id]) + '　仮想購入 ' + yen(r.stake) +
-    ' ／ 払戻 ' + (r.paid === null ? '未照合' : yen(r.paid)) + ' ／ 収支 ' + (r.paid === null ? '—' : yen(r.paid - r.stake)) + '</li>');
-  $('race-result').innerHTML = '<div class="pillars-card"><h3>結果・払戻</h3><p>' + text(results[status] || '未取得') +
-    '</p>' + finishes + tables.join('') + (stakes.length ? '<h3>レース別 仮想収支</h3><ul>' + stakes.join('') + '</ul>' : '') + '</div>';
-}
-async function loadRace() {
-  const { signal } = token('race');
-  clearRace();
-  const { id, phase } = state;
-  if (!id) return;
-  setStatus('race-status', '出走表・ライン・結果を取得中…');
-  try {
-    const record = await api('race', { signal });
-    if (signal.aborted) return;
-    renderCard(record.card);
-    renderPredictions(record, phase);
-    renderResult(record, phase);
-    setStatus('race-status', '');
-    if (phase === 'preclose' && !record.snapshot && state.day >= japanDay.format(new Date()) && record.resultStatus !== 'confirmed') {
-      const save = document.createElement('button');
-      save.type = 'button';
-      save.className = 'outline-button';
-      save.textContent = '締切前オッズを取得して固定';
-      const status = document.createElement('span');
-      status.setAttribute('role', 'status');
-      $('snapshot-action').append(save, status);
-      save.addEventListener('click', async () => {
-        save.disabled = true;
-        status.textContent = '全券種のオッズを取得中…';
-        try {
-          await api('preclose', { method: 'POST', id });
-          if (state.id === id && state.phase === phase) {
-            loadRace();
-            loadLedger();
-          }
-        } catch (error) {
-          status.textContent = '計算不可 ・ ' + error.message;
-          status.classList.add('pillars-error');
-          save.disabled = false;
-        }
-      });
-    }
-  } catch (error) {
-    if (!signal.aborted) setStatus('race-status', error.message, true);
-  }
-}
-async function loadLedger() {
-  const { signal } = token('ledger');
-  $('ledger').replaceChildren();
-  setStatus('ledger-status', '収支を集計中…');
-  try {
-    const value = await api('ledger', { signal });
-    if (signal.aborted) return;
-    const note = state.phase === 'preclose'
-      ? '締切前の固定記録を集計。結果未確定 ' + value.pending + 'R ／ 結果取得失敗 ' + value.fetchFailures + 'R'
-      : '確定オッズで再計算。計算不可 ' + value.unavailable + 'R';
-    setStatus('ledger-status', note + ' ・ 1点100円');
-    const rows = value.totals.map((r) => '<tr><th scope="row">' + text(modelNames[r.id]) + '</th><td>' +
-      r.scoredRaces + 'R / ' + r.candidateRaces + 'R</td><td>' + r.tickets + '</td><td>' + yen(r.settledStake) +
-      '</td><td>' + yen(r.paid) + '</td><td>' + yen(r.profit) + '</td><td>' + percent(r.roi) + '</td><td>' +
-      yen(r.pendingStake) + '</td></tr>');
-    $('ledger').innerHTML = '<div class="table-wrap"><table><thead><tr><th>モデル</th><th>計算 / 候補あり</th><th>候補点数</th>' +
-      '<th>照合済み購入額</th><th>払戻</th><th>収支</th><th>回収率</th><th>未照合購入額</th></tr></thead><tbody>' +
-      rows.join('') + '</tbody></table></div>';
-  } catch (error) {
-    if (!signal.aborted) setStatus('ledger-status', error.message, true);
+    if (!signal.aborted) notice('day-status', error.message, true);
   }
 }
 
-for (const control of document.querySelectorAll('[data-phase]')) {
-  control.addEventListener('click', () => { if (control.dataset.phase !== state.phase) setPhase(control.dataset.phase); });
+function ticketTable(tickets, overlap) {
+  return '<div class="table-wrap"><table><thead><tr><th>組番</th><th>市場確率</th><th>推定確率</th><th>期待値</th><th>オッズ</th>' +
+    '</tr></thead><tbody>' + tickets.map((t) =>
+      '<tr><th scope="row">' + squash(t.selection) + (overlap.has(t.selection) ? '<span class="overlap">重複</span>' : '') +
+      '</th><td>' + pct(t.market_probability * 100) + '</td><td>' + pct(t.model_probability * 100) + '</td><td>' +
+      t.expected_return_proxy.toFixed(4) + '</td><td>' + t.odds_min.toFixed(1) +
+      (t.odds_min === t.odds_max ? '' : '〜' + t.odds_max.toFixed(1)) + '</td></tr>').join('') + '</tbody></table></div>';
 }
-$('day').addEventListener('change', () => {
-  if (!$('day').value || !$('day').validity.valid) return;
-  state.day = $('day').value;
+function renderModels(record) {
+  const score = record.score ?? record.snapshot?.score;
+  const cross = new Set(score?.pillars.find((p) => p.id === 'cross_logit_trio').tickets.map((t) => t.selection));
+  const overlap = new Set(score?.pillars.find((p) => p.id === 'rulsif_trio').tickets.map((t) => t.selection).filter((t) => cross.has(t)));
+  el('model-links').innerHTML = Object.entries(models).map(([id, model]) => '<a href="#model-' + id + '">' + model.short + '</a>').join('');
+  el('race-models').innerHTML = Object.entries(models).map(([id, model]) => {
+    const p = score?.pillars.find((pillar) => pillar.id === id);
+    const source = p && record.snapshot?.source.markets[p.market];
+    const balance = record.raceBalance?.find((row) => row.id === id);
+    const range = source ? '価格時点 ' + time(source.observedAt) + ' ／ 取得 ' + time(source.fetchedAt)
+      : '競輪統合データの確定オッズ ・ 取得時刻の記録なし';
+    return '<article id="model-' + id + '" class="model detail ' + model.style + '"><div class="model-header"><h2 class="model-name">' +
+      model.title + '</h2><span class="candidate-count">' + (p ? p.tickets.length + '点' : record.error ? 'データ不足' : '未記録') +
+      '</span></div>' + (p ? '<p class="quiet model-caption">' + range + ' ／ 基準 ' + p.threshold.toFixed(2) +
+      (p.market === 'wide' ? ' ・ 下限オッズで判定' : '') + '</p>' : '') +
+      (p?.tickets.length ? ticketTable(p.tickets, p.market === '3renpuku' ? overlap : new Set()) :
+        '<p class="model-caption">' + squash(p ? '基準を満たす組番なし' : record.error || '締切前オッズの固定記録がありません。') + '</p>') +
+      (balance ? '<p class="quiet model-caption">仮想購入 ' + yen(balance.stake) + ' ／ 払戻 ' + yen(balance.paid) + ' ／ 収支 ' +
+        yen(balance.paid === null ? null : balance.paid - balance.stake) + '</p>' : '') + '</article>';
+  }).join('');
+}
+function renderSupport(record) {
+  const entries = (record.card.entries || []).map((e) =>
+    [e.car, e.name + (e.absent ? '（欠場）' : ''), e.pref, e.class, e.score ?? '—']);
+  const lines = record.card.lines?.length ? '<ul class="line-grid">' + record.card.lines.map((line) =>
+    '<li>' + line.map(squash).join(' – ') + '</li>').join('') + '</ul>' : '<p class="quiet">公開ライン未取得</p>';
+  const payoutRows = [];
+  for (const [market, value] of Object.entries(record.payouts || {})) {
+    const final = state.phase === 'final';
+    const payouts = final ? Object.entries(value).map(([key, yen]) => ({ key, yen })) : value.payouts;
+    for (const row of payouts) payoutRows.push([markets[market], row.key, yen(row.yen)]);
+    if (value.specialYen) payoutRows.push([markets[market], '特払', yen(value.specialYen)]);
+    if (value.refundCars?.length) payoutRows.push([markets[market], '返還車番 ' + value.refundCars.join('、'), '—']);
+    if (!payouts.length && !value.specialYen) payoutRows.push([markets[market], results[value.status] || '未取得', '—']);
+  }
+  const finishes = (record.finishes || []).map((r) => (r.rank ? r.rank + '着 ' : '') +
+    r.car + '番 ' + (r.name || '') + (r.rank ? '' : ' ' + (r.status || '')));
+  el('race-support').innerHTML = '<details class="support"><summary>結果・払戻 ・ ' +
+    squash(state.phase === 'final' ? '結果確定' : results[record.resultStatus]) + '</summary>' +
+    (finishes.length ? '<p>' + finishes.map(squash).join(' ／ ') + '</p>' : '') +
+    (payoutRows.length ? table(['券種', '組番・状況', '払戻'], payoutRows) : '') +
+    '</details><details class="support"><summary>出走表・ライン</summary><h3>ライン</h3>' + lines +
+    '<h3>出走表</h3>' + table(['車番', '選手', '府県', '級班', '競走得点'], entries) + '</details>';
+}
+function renderRace(record) {
+  const {card, snapshot} = record;
+  const score = record.score ?? snapshot?.score;
+  el('race-heading').innerHTML = '<div class="race-heading"><h1>' + squash(card.track) + ' ' + card.no + 'R</h1><p class="quiet">' +
+    squash(label(card.date)) + ' ・ ' + squash([card.grade, card.type].filter(Boolean).join(' / ')) + ' ・ ' + phases[state.phase] +
+    (score ? ' ・ ' + squash(score.model_version) : '') +
+    (snapshot ? '<br>固定保存 ' + time(snapshot.recordedAt) + ' ／ 締切 ' + time(snapshot.deadline) + '（JST）' : '') + '</p></div>';
+  renderModels(record);
+  renderSupport(record);
+  if (state.phase !== 'preclose' || snapshot || state.day < today() ||
+      ['confirmed', 'cancelled'].includes(record.resultStatus)) return;
+  el('capture').innerHTML = '<button type="button" class="button primary" id="save">締切前オッズを取得・固定</button><p id="save-status" role="status" class="quiet"></p>';
+  el('save').addEventListener('click', async (event) => {
+    const { id, phase } = state;
+    const stillSelected = () => state.view === 'detail' && state.phase === phase && state.id === id;
+    event.currentTarget.disabled = true;
+    el('save-status').textContent = '出走表と全発売券種を照合中…';
+    try {
+      await api('preclose', {id}, {method: 'POST'});
+    } catch (error) {
+      if (stillSelected()) {
+        await loadRace();
+        if (stillSelected()) notice('detail-status', '計算不可 ・ ' + error.message, true);
+      }
+      return;
+    }
+    if (stillSelected()) loadRace();
+  });
+}
+async function loadRace() {
+  const signal = begin('detail');
+  for (const id of ['race-heading', 'model-links', 'capture', 'race-models', 'race-support']) el(id).replaceChildren();
+  notice('detail-status', 'レースとモデルの検証記録を取得中…');
+  try {
+    const record = await api('race', {}, { signal });
+    if (signal.aborted) return;
+    renderRace(record);
+    notice('detail-status');
+  } catch (error) {
+    if (!signal.aborted) notice('detail-status', error.message, true);
+  }
+}
+
+function periodDefaults() {
+  const end = state.day;
+  const start = new Date(end + 'T00:00:00Z');
+  start.setUTCDate(start.getUTCDate() - 6);
+  const first = start.toISOString().slice(0, 10);
+  el('start').value = state.phase === 'final' && first < '2021-01-01' ? '2021-01-01' : first;
+  el('end').value = end;
+}
+function drawTrend(canvas, row, color) {
+  const width = 520;
+  const height = 112;
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const values = [0, ...row.series.map((p) => p.profit)];
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const x = (i) => 12 + i * (width - 24) / (values.length - 1);
+  const y = (value) => min === max ? height / 2 : 12 + (height - 24) * (max - value) / (max - min);
+  ctx.strokeStyle = '#5b7070';
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.moveTo(12, y(0));
+  ctx.lineTo(width - 12, y(0));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  values.forEach((value, i) => i ? ctx.lineTo(x(i), y(value)) : ctx.moveTo(x(i), y(value)));
+  ctx.stroke();
+}
+function renderReport(value) {
+  el('report-models').innerHTML = value.totals.map((row) => {
+    const model = models[row.id];
+    const direction = row.profit > 0 ? ' positive' : row.profit < 0 ? ' negative' : '';
+    return '<article class="model ' + model.style + '"><h2 class="model-name">' + model.title + '</h2>' +
+      '<div class="kpi' + direction + '">' + (row.settledStake ? yen(row.profit) : '—') + '<span>累積収支</span></div>' +
+      (row.series.length ? '<canvas class="trend" id="trend-' + row.id +
+        '" role="img" aria-label="累積収支の推移。日別の値は下の表に掲載。"></canvas><div class="trend-caption"><span>' +
+        squash(row.series[0].day) + '</span><span>' + squash(row.series.at(-1).day) + '</span></div>' : '') +
+      stats([
+        ['参加', n(row.candidateRaces) + 'R'], ['計算済', n(row.scoredRaces) + 'R'], ['照合済み参加', n(row.settledRaces) + 'R'],
+        ['実測的中', n(row.hitRaces) + 'R / ' + n(row.hits) + '点'], ['実測レース的中率', pct(row.raceHitRate)], ['回収率', pct(row.roi)],
+        ['照合済み仮想購入額', yen(row.settledStake)], ['払戻', yen(row.paid)], ['未照合仮想購入額', yen(row.pendingStake)],
+        ['データ不足', n(row.unavailable) + 'R'], ['結果未確定', n(row.pending) + 'R'], ['結果・払戻取得失敗', n(row.fetchFailures) + 'R'],
+      ]) + '</article>';
+  }).join('');
+  const seriesByDay = new Map();
+  for (const row of value.totals) {
+    const canvas = el('trend-' + row.id);
+    if (canvas) drawTrend(canvas, row, models[row.id].color);
+    for (const point of row.series) {
+      if (!seriesByDay.has(point.day)) seriesByDay.set(point.day, {});
+      seriesByDay.get(point.day)[row.id] = point;
+    }
+  }
+  el('report-days').innerHTML = seriesByDay.size ? '<h2>日別収支と累積収支</h2>' +
+    table(['開催日', ...Object.values(models).map((m) => m.short + ' 日別 / 累積')],
+      [...seriesByDay.entries()].reverse().map(([day, data]) => [day, ...Object.keys(models).map((id) =>
+        yen(data[id]?.daily) + ' / ' + yen(data[id]?.profit))])) : '';
+}
+async function loadReport() {
+  const signal = begin('performance');
+  const start = el('start').value;
+  const end = el('end').value;
+  el('report-models').replaceChildren();
+  el('report-days').replaceChildren();
+  if (!start || !end || start > end) return notice('report-status', '開始日と終了日を確認してください。', true);
+  notice('report-status', phases[state.phase] + ' ・ ' + start + ' 〜 ' + end + ' を集計中…');
+  try {
+    while (!signal.aborted) {
+      const value = await api('performance', { start, end }, { signal });
+      if (signal.aborted) return;
+      if (value.status === 'ready') {
+        renderReport(value);
+        const source = state.phase === 'final' ? '収録レース' : '固定記録・取得失敗記録';
+        notice('report-status', phases[state.phase] + ' ・ ' + start + ' 〜 ' + end + ' ・ ' + source + ' ' + n(value.days) + '日分');
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+  } catch (error) {
+    if (!signal.aborted) notice('report-status', error.message, true);
+  }
+}
+
+for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => show(button.dataset.view));
+for (const button of document.querySelectorAll('[data-phase]')) button.addEventListener('click', () => {
+  if (state.phase === button.dataset.phase) return;
+  days[state.phase] = state.day;
+  state.phase = button.dataset.phase;
+  state.day = days[state.phase];
+  state.track = '';
+  for (const tab of document.querySelectorAll('[data-phase]')) tab.setAttribute('aria-pressed', String(tab === button));
+  updateDate();
+  periodDefaults();
+  show(state.view === 'performance' ? 'performance' : 'dashboard');
+});
+el('back').addEventListener('click', () => show('dashboard'));
+el('race-list').addEventListener('click', (event) => {
+  const race = event.target.closest('[data-race]');
+  if (!race) return;
+  state.id = race.dataset.race;
+  show('detail');
+});
+el('track').addEventListener('change', () => { state.track = el('track').value; renderRaces(); });
+el('day').addEventListener('change', () => {
+  if (!el('day').value || !el('day').validity.valid) return;
+  state.day = el('day').value;
+  updateDate();
+  periodDefaults();
   loadDay();
 });
-$('refresh').addEventListener('click', loadDay);
-$('refresh-ledger').addEventListener('click', loadLedger);
-setPhase('preclose');
+el('today').addEventListener('click', () => {
+  state.day = today(); updateDate(); periodDefaults(); loadDay();
+});
+el('refresh').addEventListener('click', loadDay);
+el('period').addEventListener('submit', (event) => { event.preventDefault(); loadReport(); });
+updateDate();
+periodDefaults();
+show('dashboard', false);

@@ -3,50 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ラボキュー 三本柱</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/laboq.css">
+  <meta name="theme-color" content="#101617">
+  <title>競輪市場分析</title>
   <link rel="stylesheet" href="/pillars.css">
   <script src="/app.js" type="module"></script>
 </head>
 <body>
-<div class="shell">
-  <header class="topbar">
-    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">l<span>q</span></span><span>ラボキュー<span class="brand-sub">RIDER DATA BANK</span></span></a>
-    <span class="top-status">競輪市場研究</span>
+  <header class="top">
+    <div class="top-inner">
+      <a class="identity" href="/" aria-label="競輪市場分析 ホーム"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>競輪市場分析</span></a>
+      <nav class="main-nav" aria-label="メインメニュー">
+        <button type="button" data-view="dashboard" aria-current="page">検証ダッシュボード</button>
+        <button type="button" data-view="performance">検証記録</button>
+      </nav>
+    </div>
   </header>
-  <main>
-    <div class="intro">
-      <div><h1>ラボキュー 三本柱</h1><p>3つの固定モデルの候補と仮想収支をレースごとに確認できます。</p></div>
+  <main class="frame">
+    <div class="phase-bar">
+      <div class="switcher" aria-label="オッズの検証区分">
+        <button type="button" data-phase="preclose" aria-pressed="true">締切前オッズ</button>
+        <button type="button" data-phase="final" aria-pressed="false">確定オッズ</button>
+      </div>
+      <span id="phase-note" class="quiet"></span>
     </div>
-    <nav class="scope-buttons wide-nav" aria-label="検証区分">
-      <button type="button" class="scope active" data-phase="preclose" aria-pressed="true">締切前オッズ</button>
-      <button type="button" class="scope" data-phase="final" aria-pressed="false">過去検証・確定オッズ</button>
-    </nav>
-    <p id="phase-detail" class="phase-detail"></p>
-    <div class="workspace">
-      <aside class="selector">
-        <div class="panel-heading"><h2>レースを指定</h2><button type="button" id="refresh" class="outline-button">再取得</button></div>
-        <label class="field-label" for="day">開催日</label>
-        <input id="day" type="date">
-        <div class="field-label">競輪場</div><div class="venues" id="venues"></div>
-        <div class="field-label">レース番号</div><div class="race-buttons" id="races"></div>
-        <p id="calendar-status" role="status"></p>
-      </aside>
-      <section class="results" aria-label="選択したレース">
-        <p id="race-status" role="status"></p>
-        <div id="selected-race"></div>
-        <div id="snapshot-action"></div>
-        <div id="prediction"></div>
-        <div id="race-result"></div>
+
+    <section id="dashboard">
+      <div class="section-top">
+        <div><h1>三本柱の検証状況</h1><p id="day-label" class="quiet"></p></div>
+        <div class="controls">
+          <button id="today" class="button small" type="button">今日</button>
+          <label class="sr-only" for="day">開催日</label><input id="day" type="date">
+          <button id="refresh" class="button small" type="button">再取得</button>
+        </div>
+      </div>
+      <p id="day-status" class="notice" role="status"></p>
+      <div id="overview" class="model-grid"></div>
+
+      <section class="schedule" aria-labelledby="schedule-heading">
+        <div class="section-top compact">
+          <div><h2 id="schedule-heading">開催・レース</h2><p id="race-count" class="quiet"></p></div>
+          <label class="select-label" for="track">競輪場 <select id="track"><option value="">全競輪場</option></select></label>
+        </div>
+        <div id="race-list"></div>
       </section>
-    </div>
-    <section class="pillars-card" aria-labelledby="ledger-heading">
-      <div class="panel-heading"><h2 id="ledger-heading">開催日別 仮想収支</h2><button type="button" class="outline-button" id="refresh-ledger">収支を更新</button></div>
-      <p id="ledger-status" role="status"></p>
-      <div id="ledger"></div>
+    </section>
+
+    <section id="detail" hidden>
+      <button class="button back" id="back" type="button">← レース一覧</button>
+      <div id="race-heading"></div>
+      <p id="detail-status" class="notice" role="status"></p>
+      <div id="capture"></div>
+      <nav id="model-links" class="model-links" aria-label="モデル一覧"></nav>
+      <div id="race-models"></div>
+      <div id="race-support"></div>
+    </section>
+
+    <section id="performance" hidden>
+      <div class="section-top"><div><h1>モデル別の検証記録</h1><p class="quiet">実払戻で照合した仮想収支。各モデル1点100円。</p></div></div>
+      <form id="period" class="period" aria-label="成績の集計期間">
+        <label for="start">開始日 <input id="start" type="date" required></label>
+        <label for="end">終了日 <input id="end" type="date" required></label>
+        <button type="submit" class="button primary">集計する</button>
+      </form>
+      <p id="report-status" class="notice" role="status"></p>
+      <div id="report-models" class="model-grid"></div>
+      <div id="report-days"></div>
     </section>
   </main>
-</div>
 </body>
 </html>

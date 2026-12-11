@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardFeatures } from './live-input.mjs';
-import { settleHistorical, settleLive, summarize } from './ledger.mjs';
+import { aggregateDays, raceStatus, settleHistorical, settleLive, summarize } from './ledger.mjs';
 
 const entries = Array.from({ length: 5 }, (_, index) => ({
   car: index + 1, name: '選手' + (index + 1), key: 'key' + index, class: 'A1', pref: '東京', term: 90,
@@ -62,4 +62,21 @@ test('締切前記録の未照合額は回収率から独立し、確定ワイ�
   assert.equal(total.roi, null);
   assert.equal(total.pendingStake, 200);
   assert.equal(total.settledStake, 0);
+});
+
+test('モデル別の日別・累積収支と結果未確定・取得失敗を区別する', () => {
+  const result = { score, payouts: { '3renpuku': { '1-2-3': 900 }, wide: { '1-2': 240, '1-3': 360 } } };
+  const totals = summarize([result, { error: 'データ不足' }, {}], settleHistorical);
+  const combined = aggregateDays([
+    { day: '2026-09-05', totals },
+    { day: '2026-09-06', totals },
+  ]);
+  const cross = combined.find((r) => r.id === 'cross_logit_trio');
+  const wide = combined.find((r) => r.id === 'cross_logit_wide');
+  assert.deepEqual(cross.series.map((r) => [r.daily, r.profit]), [[800, 800], [800, 1600]]);
+  assert.deepEqual([wide.hitRaces, wide.hits, wide.profit, wide.unavailable, wide.unrecorded], [2, 4, 800, 2, 2]);
+  assert.equal(raceStatus({ score, result: { status: 'pending' } }, 'cross_logit_wide').verification, 'pending');
+  assert.equal(raceStatus({ score, result: { status: 'failed' } }, 'cross_logit_wide').verification, 'failed');
+  assert.equal(raceStatus({ error: 'オッズ未取得' }, 'cross_logit_wide'), 'unavailable');
+  assert.equal(raceStatus({}, 'cross_logit_wide'), 'unrecorded');
 });
