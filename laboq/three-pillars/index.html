@@ -37,7 +37,13 @@
         </div>
       </div>
       <p id="day-status" class="notice" role="status"></p>
+      <section id="processing" class="support" hidden aria-labelledby="processing-heading">
+        <h2 id="processing-heading">一日分の処理状況</h2>
+        <div id="processing-counts"></div>
+        <details id="processing-details"><summary>失敗理由・照合状況</summary><ul id="processing-errors"></ul></details>
+      </section>
       <div id="overview" class="model-grid"></div>
+      <div id="day-balances"></div>
 
       <section class="schedule" aria-labelledby="schedule-heading">
         <div class="section-top compact">

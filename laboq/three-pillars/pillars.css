@@ -123,3 +123,5 @@ td:first-child, th:first-child { text-align: left; }
   .period { align-items: start; flex-direction: column; }.period label { width: 100%; justify-content: space-between; }
   th, td { padding-inline: 7px; }
 }
+
+#processing{margin:0 0 1rem}#processing-details{margin-top:.65rem}#day-balances{margin:1.2rem 0}#day-balances h3{margin-top:.8rem}

@@ -59,11 +59,14 @@ export function cardFeatures(html, card) {
     const riderClass = cellText(cells[ix + 1]);
     const style = cellText(cells[ix + 2]);
     if (name !== entry.name || parts[0] !== entry.pref || Number(parts[2]?.replace(/期$/, '')) !== entry.term ||
-        riderClass !== entry.class || !/^[AS][123]$/.test(riderClass) || !/^[逃追両]$/.test(style)) {
+        riderClass !== entry.class || !/^(?:[AS][123]|SS)$/.test(riderClass) || !/^[逃追両]$/.test(style)) {
       fail('選手照合または級班・脚質の確認に失敗しました');
     }
     const age = numeric(parts[1]?.replace(/歳$/, '') ?? '', '年齢', true);
-    const gear = numeric(cellText(cells[ix + 3]), 'ギヤ倍率');
+    const gearCell = cells[ix + 3];
+    // The public card labels an amended gear ratio with an explicit "after" value.
+    const amended = [...(gearCell?.[2] ?? '').matchAll(/<span\b[^>]*class="after"[^>]*>([\s\S]*?)<\/span>/gi)];
+    const gear = numeric(amended.length === 1 ? clean(amended[0][1]) : cellText(gearCell), 'ギヤ倍率');
     if (age <= 0 || gear <= 0) fail('選手プロフィールが不正です');
     const values = Object.fromEntries(columns.map((column, i) => [
       column, numeric(cellText(cells[ix + 4 + i]).replace(/%$/, ''), column, i > 0 && i < 11),
@@ -91,9 +94,8 @@ export function cardFeatures(html, card) {
   };
 }
 
-export function joinOdds(id, cardSource, board, mode = 'auto') {
-  const { card, text, fetchedAt: cardAt } = cardSource;
-  const features = cardFeatures(text, card);
+export function joinOdds(id, cardSource, board, mode = 'auto', features = cardFeatures(cardSource.text, cardSource.card)) {
+  const { card, fetchedAt: cardAt } = cardSource;
   const end = Date.parse(features.race.deadline);
   const fetchedAt = Date.parse(board.fetchedAt);
   if (board.raceId !== id || Date.parse(board.deadline) !== end ||

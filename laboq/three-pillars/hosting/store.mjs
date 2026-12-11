@@ -47,6 +47,21 @@ export const hostedRecords = {
       return stored;
     }
   },
+  readReplay: (day, id) => read('live/replays/' + day + '/' + id + '.json'),
+  async saveReplay(day, id, value) {
+    const path = 'live/replays/' + day + '/' + id + '.json';
+    try {
+      await save(path, value);
+      return value;
+    } catch (error) {
+      const stored = await read(path);
+      if (!stored) throw error;
+      return stored;
+    }
+  },
+  readSettlement: (day, id) => read('live/settlements/' + day + '/' + id + '.json'),
+  saveSettlement: (day, id, result) => save('live/settlements/' + day + '/' + id + '.json', result, true),
+  saveProcessing: (day, mode, id, value) => save('live/processing-' + mode + '/' + day + '/' + id + '.json', value, true),
   async attempt(day, id, error) {
     await save(failurePath(day, id), { id, error, recordedAt: new Date().toISOString() }, true);
   },

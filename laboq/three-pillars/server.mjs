@@ -5,9 +5,9 @@ import { resolve, dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { allRaceResults, daily, raceCardSource } from '../lib/live.ts';
+import { allRaceMarkets, allRaceResults, daily, raceCardSource } from '../lib/live.ts';
 import { dateFromId, validDate } from '../lib/bank.ts';
-import { precloseInput, publicOddsInput, markets } from './live-input.mjs';
+import { cardFeatures, joinOdds, precloseInput, publicOddsInput, markets } from './live-input.mjs';
 import { aggregateDays, pillarIds, raceStatus, settleHistorical, settleLive, summarize } from './ledger.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -39,6 +39,52 @@ const getAttempts = db.prepare('SELECT id, error FROM capture_attempt WHERE day 
 const getAttempt = db.prepare('SELECT error FROM capture_attempt WHERE id = ?');
 const getRange = db.prepare('SELECT day, record FROM preclose WHERE day BETWEEN ? AND ? ORDER BY day, id');
 const insertSnapshot = db.prepare('INSERT INTO preclose(id, day, record) VALUES(?, ?, ?) ON CONFLICT(id) DO NOTHING');
+db.exec('CREATE TABLE IF NOT EXISTS live_replay (id TEXT PRIMARY KEY, day TEXT NOT NULL, record TEXT NOT NULL)');
+db.exec('CREATE INDEX IF NOT EXISTS replay_day ON live_replay(day)');
+db.exec('CREATE TABLE IF NOT EXISTS day_processing (mode TEXT NOT NULL, id TEXT NOT NULL, day TEXT NOT NULL, record TEXT NOT NULL, PRIMARY KEY(mode,id))');
+db.exec('CREATE INDEX IF NOT EXISTS processing_day ON day_processing(mode,day)');
+const getReplay = db.prepare('SELECT record FROM live_replay WHERE id = ?');
+const replayRange = db.prepare('SELECT day, record FROM live_replay WHERE day BETWEEN ? AND ? ORDER BY day, id');
+const insertReplay = db.prepare('INSERT INTO live_replay VALUES(?, ?, ?) ON CONFLICT(id) DO NOTHING');
+const getProcessing = db.prepare('SELECT record FROM day_processing WHERE mode = ? AND day = ?');
+const setProcessing = db.prepare('INSERT INTO day_processing VALUES(?, ?, ?, ?) ON CONFLICT(mode,id) DO UPDATE SET record = excluded.record');
+
+async function readReplay(day, id) {
+  if (hosted) return remoteStore.hostedRecords.readReplay(day, id);
+  const row = getReplay.get(id);
+  return row ? JSON.parse(row.record) : null;
+}
+
+async function persistScore(id, record) {
+  const day = record.input.features.race.race_date;
+  if (record.input.price_phase === 'final') {
+    if (hosted) return remoteStore.hostedRecords.saveReplay(day, id, record);
+    insertReplay.run(id, day, JSON.stringify(record));
+    return readReplay(day, id);
+  }
+  if (Date.now() >= Date.parse(record.input.features.race.deadline)) {
+    throw new Error('保存前に締切を過ぎました。確定オッズ公開後に事後検証できます');
+  }
+  if (hosted) return remoteStore.hostedRecords.save(day, id, record);
+  insertSnapshot.run(id, day, JSON.stringify(record));
+  return readSnapshot(id);
+}
+
+async function rememberFailure(day, mode, report) {
+  if (hosted) return remoteStore.hostedRecords.saveProcessing(day, mode, report.id, report);
+  setProcessing.run(mode, report.id, day, JSON.stringify(report));
+}
+
+async function processingRows(day, mode) {
+  if (hosted) return (await remoteStore.hostedRecords.range('processing-' + mode, day, day)).map((row) => row.value);
+  return getProcessing.all(mode, day).map((row) => JSON.parse(row.record));
+}
+
+async function replayRows(day) {
+  if (hosted) return (await remoteStore.hostedRecords.range('replays', day, day)).map((row) => row.value);
+  return replayRange.all(day, day).map((row) => JSON.parse(row.record));
+}
+
 
 async function readSnapshot(id) {
   if (hosted) return remoteStore.hostedRecords.read(dateFromId(id), id);
@@ -112,13 +158,7 @@ async function snapshot(id) {
     const score = await runPython('inference', null, input);
     if (score.error) throw new Error(score.error);
     const recordedAt = new Date().toISOString();
-    if (Date.parse(recordedAt) >= Date.parse(input.features.race.deadline)) {
-      throw new Error('保存前に締切を過ぎました');
-    }
-    const record = { input, source, score, recordedAt, assets: versions };
-    if (hosted) return remoteStore.hostedRecords.save(input.features.race.race_date, id, record);
-    insertSnapshot.run(id, input.features.race.race_date, JSON.stringify(record));
-    return readSnapshot(id);
+    return persistScore(id, { input, source, score, recordedAt, assets: versions });
   })().catch(async (error) => {
     const day = dateFromId(id);
     if (hosted) {
@@ -172,15 +212,17 @@ function calculateRace(id, mode, cardSource) {
 }
 
 async function evaluatedRace(id, phase, saved, archived) {
+  const replay = await readReplay(dateFromId(id), id);
   const [source, result] = await Promise.all([
     raceCardSource(id).catch((error) => ({ error: error.message })),
-    liveResult(id),
+    replay ? resultFor(replay) : liveResult(id),
   ]);
-  const card = source.card ?? archived?.card ?? (saved ? snapshotCard(saved) :
+  const card = source.card ?? archived?.card ?? (saved || replay ? snapshotCard(saved ?? replay) :
     (await daily(dateFromId(id)).catch(() => [])).find((race) => race.id === id));
   if (!card) return null;
-  const savedView = phase === 'preclose' ? publicSnapshot(saved) : null;
-  const analysis = savedView ? null : source.card
+  const savedView = phase === 'preclose' && !replay ? publicSnapshot(saved) : null;
+  const analysis = replay ? { score: replay.score, source: replay.source, pricePhase: 'final', recordedAt: replay.recordedAt }
+    : savedView ? null : source.card
     ? await calculateRace(id, phase === 'final' ? 'final' : 'auto', source) : { error: source.error };
   const score = savedView?.score ?? analysis?.score;
   const payouts = result.value ? Object.fromEntries(Object.entries(result.value.markets).map(([kind, market]) => [
@@ -216,8 +258,8 @@ function snapshotCard(record) {
 async function settledRecords(records) {
   const rows = [];
   for (let offset = 0; offset < records.length; offset += 5) {
-    const batch = await Promise.all(records.slice(offset, offset + 5).map(async ({ score }) => ({
-      score, result: await liveResult(score.race_id),
+    const batch = await Promise.all(records.slice(offset, offset + 5).map(async (record) => ({
+      score: record.score, result: await resultFor(record),
     })));
     rows.push(...batch);
   }
@@ -315,26 +357,184 @@ async function liveDays(start, end) {
     .map(([day, rows]) => ({ day, totals: summarize(rows, liveSettle) }));
 }
 
-async function cachedEvaluations(races, phase) {
-  return (await Promise.all(races.map(async ({ id }) => {
-    const cached = ['final', 'auto'].map((mode) => calculations.get(mode + '/' + id))
-      .find((entry) => entry?.value?.pricePhase === phase && entry.until > Date.now());
-    if (!cached) return null;
-    return { id, score: cached.value.score, result: await liveResult(id) };
-  }))).filter(Boolean);
+function stages(id) {
+  return { id, card: false, line: false, odds: false, acquired: false, executed: false, inferred: false, saved: false };
 }
 
-function dayResponse(races, records, settle, warning, annotations = []) {
-  const lookup = new Map(records.map((record) => [record.score?.race_id || record.card?.id || record.id, record]));
-  const statuses = new Map([...annotations.map((record) => [record.id, record]), ...lookup]);
+function existingReport(record, phase) {
   return {
-    races: races.map((race) => ({
-      ...race,
-      models: pillarIds.map((id) => ({ id, status: raceStatus(statuses.get(race.id), id) })),
-    })),
-    totals: summarize(races.map(({ id }) => lookup.get(id) ?? {}), settle),
-    ...(warning ? { warning } : {}),
+    ...stages(record.input.race_id), ...record.processing, reused: true,
+    acquired: true, inferred: true, saved: true, pricePhase: phase,
   };
+}
+
+async function resultFor(record) {
+  if (['confirmed', 'cancelled'].includes(record.result?.status)) return record.result;
+  const id = record.input.race_id;
+  const day = record.input.features.race.race_date;
+  if (hosted) {
+    const settled = await remoteStore.hostedRecords.readSettlement(day, id).catch(() => null);
+    if (settled) return settled;
+  }
+  return liveResult(id);
+}
+
+function reconciliation(result) {
+  if (result?.status !== 'confirmed') return result?.status;
+  const payouts = result.value?.markets;
+  return ['trio', 'wide'].every((kind) => ['confirmed', 'cancelled'].includes(payouts?.[kind]?.status))
+    ? 'confirmed' : 'failed';
+}
+
+function balanceRow(record, result) {
+  return { id: record.input.race_id, score: record.score, result, pricePhase: record.input.price_phase };
+}
+
+const processing = new Map();
+function processRace(day, phase, id, archived) {
+  const key = phase + '/' + id;
+  if (processing.has(key)) return processing.get(key);
+  const job = (async () => {
+    const report = stages(id);
+    let step = '保存記録の確認';
+    try {
+      if (archived?.score) {
+        return { ...report, acquired: true, inferred: true, saved: true, reused: true,
+          pricePhase: 'final', resultStatus: 'confirmed' };
+      }
+      const [replay, fixed] = await Promise.all([
+        readReplay(day, id),
+        phase === 'preclose' ? readSnapshot(id) : null,
+      ]);
+      const reusable = replay ?? (fixed && Date.now() < Date.parse(fixed.input.features.race.deadline) ? fixed : null);
+      if (reusable) {
+        const result = await resultFor(reusable);
+        const display = balanceRow(reusable, result);
+        return { ...existingReport(reusable, display.pricePhase), reused: true, executed: false,
+          resultStatus: reconciliation(result), models: modelStatuses(display) };
+      }
+
+      step = '出走表取得';
+      const cardSource = await raceCardSource(id);
+      report.card = true;
+      report.line = Boolean(cardSource.card.lines?.length);
+      step = '並び・出走表の照合';
+      const features = cardFeatures(cardSource.text, cardSource.card);
+      report.line = features.line.length > 0;
+      step = '全発売券種のオッズ取得・照合';
+      const board = await allRaceMarkets(id);
+      const { input, source } = joinOdds(id, cardSource, board, phase === 'final' ? 'final' : 'auto', features);
+      report.odds = true;
+      report.acquired = true;
+      report.pricePhase = input.price_phase;
+      step = '三本柱の推論';
+      report.executed = true;
+      const score = await runPython('inference', null, input);
+      if (score.error) throw new Error(score.error);
+      report.inferred = true;
+      step = '推論結果の保存';
+      const recordedAt = new Date().toISOString();
+      const stored = await persistScore(id, {
+        input, source, score, recordedAt, assets: versions, processing: { ...report, saved: true },
+      });
+      report.saved = true;
+      step = '結果・払戻の照合';
+      const settled = await liveResult(id);
+      if (hosted && ['confirmed', 'cancelled'].includes(reconciliation(settled))) {
+        await remoteStore.hostedRecords.saveSettlement(day, id, settled).catch(() => {});
+      }
+      return { ...report, resultStatus: reconciliation(settled), models: modelStatuses(balanceRow(stored, settled)) };
+    } catch (error) {
+      const failure = { ...report, step, error: error.message };
+      await rememberFailure(day, phase, failure).catch((storageError) => {
+        failure.error += ' ／ 処理記録の保存失敗: ' + storageError.message;
+      });
+      return failure;
+    }
+  })().finally(() => processing.delete(key));
+  processing.set(key, job);
+  return job;
+}
+
+function modelStatuses(row) {
+  return pillarIds.map((id) => ({ id, status: raceStatus(row, id) }));
+}
+
+function raceMeta({ id, track, no, type, grade }) {
+  return { id, track, no, type, grade };
+}
+
+async function dayCatalog(day, phase, archiveRows = [], fixed = [], replays = []) {
+  const known = [...archiveRows.map((row) => row.card), ...fixed.map(snapshotCard), ...replays.map(snapshotCard)];
+  const catalog = new Map(known.map((row) => [row.id, raceMeta(row)]));
+  let warning;
+  try {
+    // A canonical final-price day is already a verified catalog. For other days use the live schedule.
+    if (!archiveRows.length || phase !== 'final') {
+      for (const race of await daily(day)) catalog.set(race.id, raceMeta(race));
+    }
+  } catch (error) {
+    if (!known.length) throw error;
+    warning = '公開日程を取得できません。保存済みのレースを表示しています。';
+  }
+  return { races: [...catalog.values()], warning };
+}
+
+async function dayDashboard(day, phase) {
+  const [snapshots, replays, failures, archived] = await Promise.all([
+    liveRows(day, day), replayRows(day), processingRows(day, phase),
+    phase === 'final' ? archivedDay(day).catch(() => []) : [],
+  ]);
+  const fixed = snapshots.map((row) => row.value);
+  const { races, warning } = await dayCatalog(day, phase, archived, fixed, replays);
+  const archiveById = new Map(archived.map((row) => [row.card.id, { ...row, pricePhase: 'final' }]));
+  const [fixedRows, replayResults] = await Promise.all([
+    settledRecords(fixed),
+    settledRecords(replays),
+  ]);
+  const fixedById = new Map(fixedRows.map((row) => [row.score.race_id, { ...row, pricePhase: 'preclose' }]));
+  const replayById = new Map(replayResults.map((row) => [row.score.race_id, { ...row, pricePhase: 'final' }]));
+  const failuresById = new Map(failures.map((row) => [row.id, row]));
+  const fixedSaved = new Map(fixed.map((record) => [record.input.race_id, record]));
+  const replaySaved = new Map(replays.map((record) => [record.input.race_id, record]));
+  const finalTotals = summarize(races.map(({ id }) => {
+    const historical = archiveById.get(id);
+    return historical?.score ? historical : replayById.get(id) ?? (phase === 'final' ? failuresById.get(id) : undefined) ?? historical ?? {};
+  }), (row, id) => row.payouts ? settleHistorical(row, id) : liveSettle(row, id));
+  const precloseTotals = summarize(races.map(({ id }) => fixedById.get(id) ?? {}), liveSettle);
+  const diagnostics = [];
+  const chosenRows = [];
+  const annotated = races.map((race) => {
+    const id = race.id;
+    const historical = archiveById.get(id);
+    const failure = failuresById.get(id);
+    const chosen = historical?.score ? historical
+      : replayById.get(id) ?? (phase === 'preclose' ? fixedById.get(id) : undefined) ?? failure ?? historical;
+    chosenRows.push(chosen ?? {});
+    const saved = chosen?.pricePhase === 'final' ? replaySaved.get(id) : fixedSaved.get(id);
+    const verified = saved ? existingReport(saved, chosen.pricePhase)
+      : historical?.score ? { id, acquired: true, inferred: true, saved: true, reused: true, pricePhase: 'final' } : failure;
+    if (verified) diagnostics.push({ ...verified, resultStatus: reconciliation(chosen?.result) ?? (historical?.score ? 'confirmed' : undefined) });
+    return { ...race, models: modelStatuses(chosen), pricePhase: chosen?.score ? chosen.pricePhase : undefined };
+  });
+  const overviewTotals = summarize(chosenRows, (row, id) => row.payouts ? settleHistorical(row, id) : liveSettle(row, id));
+  return { races: annotated, totals: phase === 'final' ? finalTotals : precloseTotals, replayTotals: finalTotals,
+    overviewTotals, diagnostics, warning };
+}
+
+async function requestIds(request) {
+  let body = '';
+  for await (const part of request) {
+    body += part;
+    if (body.length > 2048) return null;
+  }
+  try {
+    const { ids } = JSON.parse(body);
+    return Array.isArray(ids) && ids.length > 0 && ids.length <= 5 &&
+      ids.every((id) => typeof id === 'string' && /^\d{16}$/.test(id)) && new Set(ids).size === ids.length ? ids : null;
+  } catch {
+    return null;
+  }
 }
 
 const staticFiles = new Map([
@@ -379,6 +579,23 @@ createServer(async (request, response) => {
       if (!/^\d{16}$/.test(id)) return send(response, { error: 'レースIDが不正です' }, 400);
       return send(response, publicSnapshot(await snapshot(id)));
     }
+    if (request.method === 'POST' && pathname === '/api/day-process') {
+      const origin = request.headers.origin;
+      if ((origin && new URL(origin).host !== request.headers.host) ||
+          request.headers['sec-fetch-site'] === 'cross-site') return send(response, { error: '不正な取得元です' }, 403);
+      if (!validDate(day) || !['preclose', 'final'].includes(phase)) {
+        return send(response, { error: '日付または検証区分が不正です' }, 400);
+      }
+      const ids = await requestIds(request);
+      if (!ids) return send(response, { error: '対象レースは1〜5件で指定してください' }, 400);
+      const archived = phase === 'final' ? await archivedDay(day).catch(() => []) : [];
+      const { races } = await dayCatalog(day, phase, archived);
+      const allowed = new Set(races.map((race) => race.id));
+      if (ids.some((raceId) => !allowed.has(raceId))) return send(response, { error: '指定日の開催対象外です' }, 400);
+      const byId = new Map(archived.map((row) => [row.card.id, row]));
+      const reports = await Promise.all(ids.map((raceId) => processRace(day, phase, raceId, byId.get(raceId))));
+      return send(response, { reports });
+    }
     if (request.method !== 'GET' || !['/api/day', '/api/race', '/api/ledger', '/api/performance'].includes(pathname)) {
       return send(response, { error: 'ページが見つかりません' }, 404);
     }
@@ -397,53 +614,22 @@ createServer(async (request, response) => {
       return send(response, { status, totals, days, start, end, phase }, status === 'ready' ? 200 : 202);
     }
     if (!validDate(day)) return send(response, { error: '日付が不正です' }, 400);
+    if (pathname === '/api/day' || pathname === '/api/ledger') {
+      const dashboard = await dayDashboard(day, phase);
+      return send(response, pathname === '/api/day' ? dashboard : {
+        totals: dashboard.totals, replayTotals: dashboard.replayTotals, diagnostics: dashboard.diagnostics,
+      });
+    }
     if (phase === 'final') {
       const rows = await archivedDay(day).catch(() => []);
-      if (pathname === '/api/race') {
-        if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) return send(response, { error: 'レースIDと日付が一致しません' }, 400);
-        const row = rows.find(({ card }) => card.id === id);
-        if (row?.score) {
-          const raceBalance = pillarIds.map((id) => ({ id, ...settleHistorical(row, id) }));
-          return send(response, { ...row, archived: true, raceBalance });
-        }
-        const detail = await evaluatedRace(id, phase, null, row);
-        return detail ? send(response, detail) : send(response, { error: 'レース情報を取得できません' }, 404);
+      if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) return send(response, { error: 'レースIDと日付が一致しません' }, 400);
+      const row = rows.find(({ card }) => card.id === id);
+      if (row?.score) {
+        const raceBalance = pillarIds.map((model) => ({ id: model, ...settleHistorical(row, model) }));
+        return send(response, { ...row, archived: true, raceBalance });
       }
-      if (rows.length) {
-        const responseDay = dayResponse(rows.map(({ card: { id, track, no, type, grade } }) => ({
-          id, track, no, type, grade,
-        })), rows, settleHistorical);
-        return send(response, pathname === '/api/day' ? responseDay : { totals: responseDay.totals });
-      }
-      const current = await daily(day).catch(() => []);
-      const scored = await cachedEvaluations(current, 'final');
-      const responseDay = dayResponse(current.map(({ id, track, no, type, grade }) => ({
-        id, track, no, type, grade,
-      })), scored, liveSettle);
-      return send(response, pathname === '/api/day' ? responseDay : { totals: responseDay.totals });
-    }
-    if (pathname === '/api/day' || pathname === '/api/ledger') {
-      const [records, attempts] = await Promise.all([liveRows(day, day), attemptRows(day, day)]);
-      const saved = records.map(({ value }) => value);
-      let warning;
-      const [current, scored] = await Promise.all([
-        daily(day).catch((error) => {
-          if (!saved.length) throw error;
-          warning = '公開日程を取得できません。保存済みレースを表示しています。';
-          return [];
-        }),
-        settledRecords(saved),
-      ]);
-      const rows = new Map(current.map(({ id, track, no, type, grade }) => [id, { id, track, no, type, grade }]));
-      for (const r of saved) {
-        const { id, track, no, type, grade } = snapshotCard(r);
-        if (!rows.has(id)) rows.set(id, { id, track, no, type, grade });
-      }
-      const catalog = [...rows.values()];
-      const checked = await cachedEvaluations(catalog, 'preclose');
-      const responseDay = dayResponse(catalog, [...attempts, ...scored], liveSettle, warning, checked);
-      if (pathname === '/api/day') return send(response, responseDay);
-      return send(response, { totals: responseDay.totals });
+      const detail = await evaluatedRace(id, phase, null, row);
+      return detail ? send(response, detail) : send(response, { error: 'レース情報を取得できません' }, 404);
     }
     if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) return send(response, { error: 'レースIDと日付が一致しません' }, 400);
     const saved = await readSnapshot(id);

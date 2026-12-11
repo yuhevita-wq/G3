@@ -10,11 +10,13 @@ const card = {
   id: '2820260903030001', date: '2026-09-05', track: '立川', grade: 'F1', type: 'Ａ級一般',
   no: 1, entries, lines: [[3, 1], [2], [5, 4]],
 };
-function officialCard({ blankScore = false } = {}) {
+function officialCard({ blankScore = false, amended = false } = {}) {
   const columns = '競走得点,S,B,逃,捲,差,マ,1着,2着,3着,着外,勝率,2連対率,3連対率'.split(',');
   const headings = columns.map((c) => '<th>' + c + '</th>').join('');
   const rows = entries.slice().reverse().map((e) => {
-    const fields = ['A1', '追', '3.92', blankScore ? '—' : '84.00', '3', '1', '0', '1',
+    const changed = amended && e.car === 1;
+    const gear = changed ? '<span class="before">3.92</span><br><span class="after">3.93</span>' : '3.92';
+    const fields = [changed ? 'SS' : 'A1', '追', gear, blankScore ? '—' : '84.00', '3', '1', '0', '1',
       '3', '2', '3', '3', '3', '11', '15.0', '30.0', '45.0'];
     return '<tr><td class="num">' + e.car + '</td><td class="rider">' + e.name +
       '<span class="home">東京 / 32 / 90</span></td>' + fields.map((c) => '<td>' + c + '</td>').join('') + '</tr>';
@@ -30,6 +32,12 @@ test('公開カードの列と車番順を推論入力に対応させる', () =>
   assert.equal(features.race.deadline, '2026-09-05T10:40:00+09:00');
   assert.equal(features.entries[0].top3_rate, 45);
   assert.equal(features.entries[0].s_count, 3);
+});
+test('S級S班と公式出走表の変更後ギヤ倍率を使う', () => {
+  const revised = { ...card, entries: entries.map((e) => e.car === 1 ? { ...e, class: 'SS' } : e) };
+  const features = cardFeatures(officialCard({ amended: true }), revised);
+  assert.equal(features.entries[0].class, 'SS');
+  assert.equal(features.entries[0].gear, 3.93);
 });
 test('欠損した得点、未取得ライン、欠場を計算に通さない', () => {
   assert.throws(() => cardFeatures(officialCard({ blankScore: true }), card), /scoreが未取得/);
