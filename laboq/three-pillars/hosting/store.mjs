@@ -21,6 +21,22 @@ async function read(path) {
   const data = await bytes(path, true);
   return data ? JSON.parse(data) : null;
 }
+const persistedScores = new Map();
+
+function readScore(path) {
+  if (persistedScores.has(path)) return persistedScores.get(path);
+  const pending = read(path).then((value) => {
+    if (!value && persistedScores.get(path) === pending) persistedScores.delete(path);
+    return value;
+  }).catch((error) => {
+    if (persistedScores.get(path) === pending) persistedScores.delete(path);
+    throw error;
+  });
+  persistedScores.set(path, pending);
+  if (persistedScores.size > 512) persistedScores.delete(persistedScores.keys().next().value);
+  return pending;
+}
+
 async function files(prefix) {
   const rows = [];
   let cursor;
@@ -35,7 +51,7 @@ const snapshotPath = (day, id) => 'live/records/' + day + '/' + id + '.json';
 const failurePath = (day, id) => 'live/attempts/' + day + '/' + id + '.json';
 
 export const hostedRecords = {
-  read: (day, id) => read(snapshotPath(day, id)),
+  read: (day, id) => readScore(snapshotPath(day, id)),
   async save(day, id, value) {
     const path = snapshotPath(day, id);
     try {
@@ -47,7 +63,7 @@ export const hostedRecords = {
       return stored;
     }
   },
-  readReplay: (day, id) => read('live/replays/' + day + '/' + id + '.json'),
+  readReplay: (day, id) => readScore('live/replays/' + day + '/' + id + '.json'),
   async saveReplay(day, id, value) {
     const path = 'live/replays/' + day + '/' + id + '.json';
     try {
@@ -74,7 +90,7 @@ export const hostedRecords = {
     const rows = [];
     for (let i = 0; i < paths.length; i += 8) {
       rows.push(...await Promise.all(paths.slice(i, i + 8).map(async ([path, day]) => ({
-        day, value: await read(path),
+        day, value: await (['records', 'replays'].includes(kind) ? readScore(path) : read(path)),
       }))));
     }
     return rows.filter((row) => row.value).sort((a, b) => a.day.localeCompare(b.day));

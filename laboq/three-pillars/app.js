@@ -63,7 +63,7 @@ function updateDate() {
   el('day').max = '';
   for (const id of ['start', 'end']) {
     el(id).min = historical ? '2021-01-01' : '';
-    el(id).max = historical ? '2026-10-31' : '';
+    el(id).max = '';
   }
   el('day').value = state.day;
   el('day-label').textContent = label(state.day) + ' ・ ' + phases[state.phase];
@@ -104,6 +104,10 @@ let purchaseProcessing = false;
 function renderPurchases() {
   clearTimeout(purchaseDeadlineTimer);
   const container = el('purchase-groups');
+  if (state.storageUnavailable) {
+    container.textContent = '保存済みの買い目を取得できません。';
+    return;
+  }
   const expanded = new Map([...container.querySelectorAll('details[data-purchase-group]')]
     .map((details) => [details.dataset.purchaseGroup, details.open]));
   const races = [...state.list].sort((a, b) => a.track.localeCompare(b.track, 'ja') || a.no - b.no);
@@ -230,6 +234,13 @@ function renderVenueBalance() {
 function renderDay(value, phase) {
   state.list = value.races;
   state.venueTotals = value.venueTotals;
+  state.storageUnavailable = Boolean(value.storageUnavailable);
+  if (value.storageUnavailable) {
+    el('overview').replaceChildren();
+    el('day-balances').textContent = value.warning;
+    renderRaces();
+    return;
+  }
 
   el('overview').innerHTML = (value.overviewTotals ?? value.totals).map((r) => {
     const model = models[r.id];
@@ -288,6 +299,7 @@ function loadDay() {
     el('processing').hidden = true;
     state.list = [];
     state.venueTotals = [];
+    state.storageUnavailable = false;
     purchaseProcessing = true;
     renderPurchases();
     renderRaces();
@@ -296,6 +308,12 @@ function loadDay() {
       const value = await api('day', { phase, day }, { signal });
       if (signal.aborted) return;
       renderDay(value, phase);
+      if (value.storageUnavailable) {
+        purchaseProcessing = false;
+        renderRaces();
+        notice('day-status', value.warning, true);
+        return;
+      }
       const ids = value.races.map((race) => race.id);
       if (!ids.length) {
         purchaseProcessing = false;
@@ -338,6 +356,10 @@ function loadDay() {
       if (signal.aborted) return;
       purchaseProcessing = false;
       renderDay(complete, phase);
+      if (complete.storageUnavailable) {
+        notice('day-status', complete.warning, true);
+        return;
+      }
       notice('day-status', '一日分の処理完了 ' + processed.size + ' / ' + ids.length + 'R ・ 推論結果あり ' +
         [...processed.values()].filter((row) => row.saved).length + 'R' +
         (complete.warning ? ' ・ ' + complete.warning : ''));
@@ -472,7 +494,7 @@ async function loadRace() {
 }
 
 function periodDefaults() {
-  const end = state.phase === 'final' && state.day > '2026-10-31' ? '2026-10-31' : state.day;
+  const end = state.day;
   const start = new Date(end + 'T00:00:00Z');
   start.setUTCDate(start.getUTCDate() - 6);
   const first = start.toISOString().slice(0, 10);
@@ -547,7 +569,7 @@ async function loadReport() {
       if (signal.aborted) return;
       if (value.status === 'ready') {
         renderReport(value);
-        const source = state.phase === 'final' ? '収録レース' : '固定記録・取得失敗記録';
+        const source = state.phase === 'final' ? '収録レース・保存済み事後検証' : '固定記録・取得失敗記録';
         notice('report-status', phases[state.phase] + ' ・ ' + start + ' 〜 ' + end + ' ・ ' + source + ' ' + n(value.days) + '日分');
         return;
       }
