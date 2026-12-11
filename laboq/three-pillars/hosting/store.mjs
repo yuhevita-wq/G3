@@ -66,8 +66,11 @@ export const hostedRecords = {
   },
 };
 
+// The pinned canonical manifest has no file for these months.
+const missingMonths = new Set(['2021-01', '2021-04', '2021-12']);
 const months = new Map();
 export function archiveMonth(month) {
+  if (missingMonths.has(month)) return Promise.resolve({ rows: [], totals: [] });
   if (months.has(month)) return months.get(month);
   const pending = bytes('archive/three-pillars-v1/' + month + '.json.gz')
     .then((data) => JSON.parse(gunzipSync(data, { maxOutputLength: 24 * 1024 * 1024 })))

@@ -6,8 +6,8 @@ COPY --from=nodejs /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/n
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 
 WORKDIR /app
-COPY package.json requirements.txt ./
-RUN npm install --omit=dev --no-audit --no-fund && python -m pip install --no-cache-dir -r requirements.txt
+COPY package.json package-lock.json requirements.txt ./
+RUN npm ci --omit=dev --no-audit --no-fund && python -m pip install --no-cache-dir -r requirements.txt
 COPY server.mjs index.html app.js pillars.css ./
 COPY python ./python
 ENV LABOQ_HOSTED=1 LABOQ_HOST=0.0.0.0 LABOQ_STATE_DIR=/tmp/keirin

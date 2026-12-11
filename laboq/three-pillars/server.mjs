@@ -200,13 +200,20 @@ async function finalDays(start, end) {
   const first = start < '2021-01-01' ? '2021-01-01' : start;
   const last = end > '2026-10-31' ? '2026-10-31' : end;
   if (first > last) return [];
-  if (first === last) return [{ day: first, totals: summarize(await historical(first), settleHistorical) }];
+  if (first === last) {
+    const rows = await historical(first);
+    return rows.length ? [{ day: first, totals: summarize(rows, settleHistorical) }] : [];
+  }
   if (hosted) {
-    const result = [];
+    const months = [];
     for (let at = new Date(first.slice(0, 7) + '-01T00:00:00Z'); at.toISOString().slice(0, 7) <= last.slice(0, 7);
       at.setUTCMonth(at.getUTCMonth() + 1)) {
-      const { totals } = await remoteStore.archiveMonth(at.toISOString().slice(0, 7));
-      result.push(...totals.filter(({ day }) => day >= first && day <= last));
+      months.push(at.toISOString().slice(0, 7));
+    }
+    const result = [];
+    for (let i = 0; i < months.length; i += 5) {
+      const batch = await Promise.all(months.slice(i, i + 5).map(remoteStore.archiveMonth));
+      for (const { totals } of batch) result.push(...totals.filter(({ day }) => day >= first && day <= last));
     }
     return result.sort((a, b) => a.day.localeCompare(b.day));
   }
