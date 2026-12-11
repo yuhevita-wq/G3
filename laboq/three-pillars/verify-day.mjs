@@ -39,6 +39,11 @@ for (const model of final.replayTotals) {
   const expected = saved.reduce((sum, row) => sum +
     (row.models?.find((item) => item.id === model.id)?.status.candidates ?? 0), 0);
   assert.equal(model.tickets, expected, model.id);
+  const venues = final.venueTotals.map((row) => row.final.find((entry) => entry.id === model.id));
+  for (const key of ['tickets', 'hits', 'settledStake', 'paid', 'profit']) {
+    assert.equal(venues.reduce((sum, entry) => sum + entry[key], 0), model[key], model.id + ' venue ' + key);
+  }
+
   const listed = final.races.flatMap(({ purchases }) => purchases?.final?.groups ?? [])
     .filter((group) => group.id === model.id).flatMap((group) => group.tickets);
   assert.equal(listed.length, expected, model.id + ' purchase list');

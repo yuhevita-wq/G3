@@ -166,3 +166,10 @@ td:first-child, th:first-child { text-align: left; }
 #model-detail #model-links{margin-top:.65rem}
 #dashboard>.support>summary,#model-detail>summary{cursor:pointer}
 #dashboard>.support #processing{margin:.7rem 0}
+
+.race-choice.race-hit{border:2px solid #f7cc88}
+.race-hit-label{border-radius:.25rem;background:#f7cc88;color:#20170b;padding:.04rem .3rem;font-size:.71rem;font-weight:800;line-height:1.25}
+.race-results h3{margin:0 0 .2rem}
+.race-results>p{margin:.25rem 0}
+#venue-balances h2{margin:0 0 .3rem;font-size:1.15rem}
+#venue-balances h3{margin:.75rem 0 .2rem}

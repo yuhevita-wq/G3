@@ -175,13 +175,16 @@ function renderRaces() {
   const races = state.list.filter((row) => row.track === state.track).sort((a, b) => a.no - b.no);
   const racePicker = el('race-list');
   const raceMarkup = races.length ? races.map((race) => {
-    const groups = (state.phase === 'preclose' ? race.purchases?.preclose ?? race.purchases?.final : race.purchases?.final)?.groups ?? [];
+    const groups = race.purchases?.[race.pricePhase]?.groups ?? [];
     const count = groups.reduce((sum, group) => sum + group.tickets.length, 0);
-    return '<button type="button" class="race-choice" data-race="' + squash(race.id) +
+    const hit = race.models?.some(({ status }) => status?.verification === 'settled' && status.hits > 0);
+    return '<button type="button" class="race-choice' + (hit ? ' race-hit' : '') + '" data-race="' + squash(race.id) +
       '" aria-pressed="' + (race.id === state.id) + '"><strong>' + squash(race.no) +
-      'R</strong>' + (count ? '<small>' + n(count) + '点</small>' : '') + '</button>';
+      'R</strong>' + (hit ? '<span class="race-hit-label">的中</span>' : count ? '<small>' + n(count) + '点</small>' : '') +
+      '</button>';
   }).join('') : '<p class="quiet">' + (tracks.length ? '競輪場を選ぶとレース番号が表示されます。' : '開催場を取得するとレースを選べます。') + '</p>';
   if (racePicker.innerHTML !== raceMarkup) racePicker.innerHTML = raceMarkup;
+  renderVenueBalance();
   renderPurchases();
 }
 
@@ -202,8 +205,32 @@ function renderRacePicks(groups, context, message = '') {
     (summary || '<p class="quiet">' + squash(message || '買う判定の買い目はありません。') + '</p>');
 }
 
+function balanceTable(rows, heading) {
+  return '<h3>' + heading + '</h3>' + table(['モデル', '照合済購入額', '払戻', '収支', '未照合購入額'],
+    rows.map((r) => [models[r.id].short, yen(r.settledStake), yen(r.paid),
+      r.settledStake ? (r.profit > 0 ? '+' : '') + yen(r.profit) : '—', yen(r.pendingStake)]));
+}
+
+function renderVenueBalance() {
+  const section = el('venue-balances');
+  const venue = state.venueTotals?.find((row) => row.track === state.track);
+  section.hidden = !venue;
+  if (!venue) {
+    section.replaceChildren();
+    return;
+  }
+  const hasRecords = (rows) => rows.some((row) => row.scoredRaces > 0);
+  const fixed = state.phase === 'preclose' && hasRecords(venue.preclose)
+    ? balanceTable(venue.preclose, '締切前の固定記録') : '';
+  const final = hasRecords(venue.final) ? balanceTable(venue.final, '確定オッズ・事後検証') : '';
+  section.innerHTML = '<h2>' + squash(venue.track) + 'の収支</h2>' + (fixed + final ||
+    '<p class="quiet">この競輪場の集計対象データはまだありません。</p>');
+}
+
 function renderDay(value, phase) {
   state.list = value.races;
+  state.venueTotals = value.venueTotals;
+
   el('overview').innerHTML = (value.overviewTotals ?? value.totals).map((r) => {
     const model = models[r.id];
     return '<article class="model ' + model.style + '"><h2 class="model-name">' + model.title + '</h2>' +
@@ -214,13 +241,9 @@ function renderDay(value, phase) {
         ['結果・払戻取得失敗', n(r.fetchFailures) + 'R'],
       ]) + '</article>';
   }).join('');
-  function balance(rows, heading) {
-    return '<h3>' + heading + '</h3>' + table(['モデル', '照合済購入額', '払戻', '収支', '未照合購入額'],
-      rows.map((r) => [models[r.id].short, yen(r.settledStake), yen(r.paid), r.settledStake ? yen(r.profit) : '—', yen(r.pendingStake)]));
-  }
   el('day-balances').innerHTML = phase === 'preclose'
-    ? balance(value.totals, '締切前固定記録の日別収支') + balance(value.replayTotals ?? [], '確定オッズ・事後検証の日別収支')
-    : balance(value.totals, '確定オッズ・事後検証の日別収支');
+    ? balanceTable(value.totals, '締切前固定記録の日別収支') + balanceTable(value.replayTotals ?? [], '確定オッズ・事後検証の日別収支')
+    : balanceTable(value.totals, '確定オッズ・事後検証の日別収支');
   renderRaces();
 }
 
@@ -264,6 +287,7 @@ function loadDay() {
     for (const id of ['overview', 'race-list', 'day-balances']) el(id).replaceChildren();
     el('processing').hidden = true;
     state.list = [];
+    state.venueTotals = [];
     purchaseProcessing = true;
     renderPurchases();
     renderRaces();
@@ -373,11 +397,12 @@ function renderSupport(record) {
   }
   const finishes = (record.finishes || []).map((r) => (r.rank ? r.rank + '着 ' : '') +
     r.car + '番 ' + (r.name || '') + (r.rank ? '' : ' ' + (r.status || '')));
-  el('race-support').innerHTML = '<details class="support"><summary>結果・払戻 ・ ' +
-    squash(record.archived ? '結果確定' : results[record.resultStatus]) + '</summary>' +
+  const status = record.archived ? '結果確定' : results[record.resultStatus] || '結果未取得';
+  el('race-support').innerHTML = '<section class="support race-results" aria-label="結果・払戻">' +
+    '<h3>結果・払戻</h3><p class="quiet">' + squash(status) + '</p>' +
     (finishes.length ? '<p>' + finishes.map(squash).join(' ／ ') + '</p>' : '') +
     (payoutRows.length ? table(['券種', '組番・状況', '払戻'], payoutRows) : '') +
-    '</details><details class="support"><summary>出走表・ライン</summary><h3>ライン</h3>' + lines +
+    '</section><details class="support"><summary>出走表・ライン</summary><h3>ライン</h3>' + lines +
     '<h3>出走表</h3>' + table(['車番', '選手', '府県', '級班', '競走得点'], entries) + '</details>';
 }
 function renderRace(record) {

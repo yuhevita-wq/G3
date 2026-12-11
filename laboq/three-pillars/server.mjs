@@ -510,11 +510,25 @@ async function dayDashboard(day, phase) {
   const failuresById = new Map(failures.map((row) => [row.id, row]));
   const fixedSaved = new Map(fixed.map((record) => [record.input.race_id, record]));
   const replaySaved = new Map(replays.map((record) => [record.input.race_id, record]));
-  const finalTotals = summarize(races.map(({ id }) => {
-    const historical = archiveById.get(id);
-    return historical?.score ? historical : replayById.get(id) ?? (phase === 'final' ? failuresById.get(id) : undefined) ?? historical ?? {};
-  }), (row, id) => row.payouts ? settleHistorical(row, id) : liveSettle(row, id));
-  const precloseTotals = summarize(races.map(({ id }) => fixedById.get(id) ?? {}), liveSettle);
+  const settleDay = (row, id) => row.payouts ? settleHistorical(row, id) : liveSettle(row, id);
+  function balancesFor(schedule) {
+    const final = schedule.map(({ id }) => {
+      const historical = archiveById.get(id);
+      return historical?.score ? historical : replayById.get(id) ??
+        (phase === 'final' ? failuresById.get(id) : undefined) ?? historical ?? {};
+    });
+    return {
+      preclose: summarize(schedule.map(({ id }) => fixedById.get(id) ?? {}), liveSettle),
+      final: summarize(final, settleDay),
+    };
+  }
+  const { preclose: precloseTotals, final: finalTotals } = balancesFor(races);
+  const byVenue = new Map();
+  for (const race of races) {
+    if (!byVenue.has(race.track)) byVenue.set(race.track, []);
+    byVenue.get(race.track).push(race);
+  }
+  const venueTotals = [...byVenue].map(([track, schedule]) => ({ track, ...balancesFor(schedule) }));
   const diagnostics = [];
   const chosenRows = [];
   const annotated = races.map((race) => {
@@ -535,9 +549,9 @@ async function dayDashboard(day, phase) {
       },
     };
   });
-  const overviewTotals = summarize(chosenRows, (row, id) => row.payouts ? settleHistorical(row, id) : liveSettle(row, id));
+  const overviewTotals = summarize(chosenRows, settleDay);
   return { races: annotated, totals: phase === 'final' ? finalTotals : precloseTotals, replayTotals: finalTotals,
-    overviewTotals, diagnostics, warning };
+    overviewTotals, venueTotals, diagnostics, warning };
 }
 
 async function requestIds(request) {
@@ -641,7 +655,7 @@ createServer(async (request, response) => {
     if (pathname === '/api/day' || pathname === '/api/ledger') {
       const dashboard = await dayDashboard(day, phase);
       return send(response, pathname === '/api/day' ? dashboard : {
-        totals: dashboard.totals, replayTotals: dashboard.replayTotals, diagnostics: dashboard.diagnostics,
+        totals: dashboard.totals, replayTotals: dashboard.replayTotals, venueTotals: dashboard.venueTotals, diagnostics: dashboard.diagnostics,
       });
     }
     if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) {
