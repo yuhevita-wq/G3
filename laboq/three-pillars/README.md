@@ -35,3 +35,9 @@ LABOQ_PYTHON="$PWD/.venv/bin/python" npm start
 - 締切前の全券種オッズ、詳細な出走表項目、時刻、並びの取得可否は開催と提供元の公開状況に従います。締切前オッズでの成績は、各開催日の固定記録から確認できます。
 
 再現監査: https://github.com/yuhevita-wq/keirin-market-analysis-/actions/runs/48791176262
+
+## 公開環境
+
+公開版は Python 3.12 と Node.js を含むコンテナで実行し、締切前記録を非公開の Blob ストアに固定保存します。GitHub Actions の認可済み環境で確定オッズを処理し、保存するのは表示対象の推論結果・確定結果と日別集計です。復号鍵・全オッズ・暗号化原本は公開環境へ転送しません。
+
+公開用コンテナを組み立てる際は `esbuild server.mjs --bundle --format=esm --platform=node --packages=external` でサーバーと取得処理をまとめ、同梱の `hosting/Dockerfile` のルートに置きます。

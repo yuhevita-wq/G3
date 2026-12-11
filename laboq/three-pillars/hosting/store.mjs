@@ -1,0 +1,92 @@
+import { get, list, put } from '@vercel/blob';
+import { gunzipSync } from 'node:zlib';
+
+const privateBlob = { access: 'private' };
+async function bytes(path, missing = false) {
+  const blob = await get(path, { ...privateBlob, useCache: false });
+  if (!blob) {
+    if (missing) return null;
+    throw new Error('この期間の確定オッズ検証データは取込中です');
+  }
+  if (blob.statusCode !== 200) throw new Error('保存データを読み取れません');
+  return Buffer.from(await new Response(blob.stream).arrayBuffer());
+}
+async function save(path, value, overwrite = false) {
+  await put(path, JSON.stringify(value), {
+    ...privateBlob, addRandomSuffix: false, allowOverwrite: overwrite,
+    contentType: 'application/json',
+  });
+}
+async function read(path) {
+  const data = await bytes(path, true);
+  return data ? JSON.parse(data) : null;
+}
+async function files(prefix) {
+  const rows = [];
+  let cursor;
+  do {
+    const page = await list({ prefix, cursor, limit: 1000 });
+    rows.push(...page.blobs);
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return rows;
+}
+const snapshotPath = (day, id) => 'live/records/' + day + '/' + id + '.json';
+const failurePath = (day, id) => 'live/attempts/' + day + '/' + id + '.json';
+
+export const hostedRecords = {
+  read: (day, id) => read(snapshotPath(day, id)),
+  async save(day, id, value) {
+    const path = snapshotPath(day, id);
+    try {
+      await save(path, value);
+      return value;
+    } catch (error) {
+      const stored = await read(path);
+      if (!stored) throw error;
+      return stored;
+    }
+  },
+  async attempt(day, id, error) {
+    await save(failurePath(day, id), { id, error, recordedAt: new Date().toISOString() }, true);
+  },
+  lastError: (day, id) => read(failurePath(day, id)),
+  async range(kind, start, end) {
+    const pattern = start === end ? start + '/' : '';
+    const roots = await files('live/' + kind + '/' + pattern);
+    const paths = roots.map((blob) => [blob.pathname, blob.pathname.split('/')[2]])
+      .filter(([, day]) => day >= start && day <= end);
+    const rows = [];
+    for (let i = 0; i < paths.length; i += 8) {
+      rows.push(...await Promise.all(paths.slice(i, i + 8).map(async ([path, day]) => ({
+        day, value: await read(path),
+      }))));
+    }
+    return rows.filter((row) => row.value).sort((a, b) => a.day.localeCompare(b.day));
+  },
+};
+
+const months = new Map();
+export function archiveMonth(month) {
+  if (months.has(month)) return months.get(month);
+  const pending = bytes('archive/three-pillars-v1/' + month + '.json.gz')
+    .then((data) => JSON.parse(gunzipSync(data, { maxOutputLength: 24 * 1024 * 1024 })))
+    .catch((error) => { months.delete(month); throw error; });
+  months.set(month, pending);
+  if (months.size > 5) months.delete(months.keys().next().value);
+  return pending;
+}
+
+export async function publishArchiveMonth(month, buffer) {
+  const archive = JSON.parse(gunzipSync(buffer, { maxOutputLength: 24 * 1024 * 1024 }));
+  if (!archive.rows?.length || archive.month !== month || archive.version !== 'three-pillars-v1' ||
+      archive.rows.length > 4000 || archive.rows.some((row) => !row.card?.date?.startsWith(month + '-') ||
+        (row.score && row.score.pillars?.some((pillar) => pillar.price_phase !== 'final')))) {
+    throw new Error('取込データの形式が不正です');
+  }
+  await put('archive/three-pillars-v1/' + month + '.json.gz', buffer, {
+    ...privateBlob, addRandomSuffix: false, allowOverwrite: true, contentType: 'application/gzip',
+  });
+  months.delete(month);
+  return archive.rows.length;
+}

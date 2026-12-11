@@ -1,11 +1,13 @@
 """Server entry point for frozen inference and canonical historical replay."""
 
+import gzip
 import hashlib
 import json
 import os
 from pathlib import Path
 import sys
 import warnings
+from itertools import groupby
 
 PINNED_DATA = {
     "keirin_data.py": "5c913667c1d15e5d63d75e17b7884472344e3be6",
@@ -38,10 +40,9 @@ def safe_score(row):
         return score(row)
 
 
-def historical_day(day):
+def historical_records(start, end):
     reader = canonical_reader()
-    result = []
-    for row in reader(day, day):
+    for row in reader(start, end):
         features = row["features"]
         race = features["race"]
         entries = sorted(features["entries"], key=lambda e: e["car_no"])
@@ -77,17 +78,19 @@ def historical_day(day):
             out["score"] = safe_score({k: row[k] for k in INPUT_KEYS})
         except (ValueError, KeyError, ArithmeticError, RuntimeWarning, TypeError):
             out["error"] = "固定モデルの入力契約または推論検証を満たしません"
-        result.append(out)
-    return result
+        yield out
 
 
-def historical_range(start, end):
-    reader = canonical_reader()
+def historical_day(day):
+    return list(historical_records(day, day))
+
+
+def daily_totals(records):
     from three_pillars_inference import CONFIG
 
     days = {}
-    for row in reader(start, end):
-        day = row["features"]["race"]["race_date"]
+    for record in records:
+        day = record["card"]["date"]
         if day not in days:
             days[day] = {
                 spec["id"]: dict(
@@ -98,17 +101,15 @@ def historical_range(start, end):
                 for spec in CONFIG["models"]
             }
         totals = days[day]
-        try:
-            output = safe_score({key: row[key] for key in INPUT_KEYS})
-        except (ValueError, KeyError, ArithmeticError, RuntimeWarning, TypeError):
+        if "score" not in record:
             for total in totals.values():
                 total["unavailable"] += 1
             continue
-        payouts = row["labels"]["payout_yen"]
-        for pillar in output["pillars"]:
+        for pillar in record["score"]["pillars"]:
             total = totals[pillar["id"]]
             tickets = pillar["tickets"]
-            paid = [payouts[pillar["market"]].get(t["selection"], 0) for t in tickets]
+            payouts = record["payouts"][pillar["market"]]
+            paid = [payouts.get(t["selection"], 0) for t in tickets]
             hits = sum(v > 0 for v in paid)
             total["scoredRaces"] += 1
             total["candidateRaces"] += bool(tickets)
@@ -121,11 +122,24 @@ def historical_range(start, end):
     return [{"day": day, "totals": list(days[day].values())} for day in sorted(days)]
 
 
+def export_archive(start, end, folder):
+    destination = Path(folder)
+    destination.mkdir(parents=True, exist_ok=True)
+    for month, records in groupby(historical_records(start, end), key=lambda row: row["card"]["date"][:7]):
+        rows = list(records)
+        payload = {"version": "three-pillars-v1", "month": month, "rows": rows, "totals": daily_totals(rows)}
+        with gzip.open(destination / (month + ".json.gz"), "wt", encoding="utf-8") as stream:
+            json.dump(payload, stream, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
 def main():
     action = sys.argv[1]
+    if action == "export_archive":
+        export_archive(*sys.argv[2:5])
+        return
     if action in ("historical", "historical_range"):
         try:
-            value = historical_day(sys.argv[2]) if action == "historical" else historical_range(*sys.argv[2:4])
+            value = historical_day(sys.argv[2]) if action == "historical" else daily_totals(historical_records(*sys.argv[2:4]))
         except RuntimeError as exc:
             message = str(exc)
             if not message.startswith("競輪統合データ"):
