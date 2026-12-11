@@ -91,17 +91,18 @@ export function cardFeatures(html, card) {
   };
 }
 
-export async function precloseInput(id) {
-  const { card, text, fetchedAt: cardAt } = await raceCardSource(id);
+export function joinOdds(id, cardSource, board, mode = 'auto') {
+  const { card, text, fetchedAt: cardAt } = cardSource;
   const features = cardFeatures(text, card);
   const end = Date.parse(features.race.deadline);
-  if (!Number.isFinite(end) || Date.now() >= end) fail('締切済みです。発走前記録を新規作成できません');
-  const board = await allRaceMarkets(id);
   const fetchedAt = Date.parse(board.fetchedAt);
   if (board.raceId !== id || Date.parse(board.deadline) !== end ||
-      !(Date.parse(cardAt) <= fetchedAt && fetchedAt < end)) fail('オッズの実取得時刻と締切を照合できません');
+      !(Date.parse(cardAt) <= fetchedAt)) fail('オッズの実取得時刻と締切を照合できません');
   if (board.entries.length !== card.entries.length || board.entries.some((r) =>
     r.absent || !card.entries.some((e) => e.car === r.car && e.key === r.key))) fail('オッズと出走表の選手が一致しません');
+  const phase = mode === 'auto' ? (fetchedAt < end ? 'preclose' : 'final') : mode;
+  if (phase === 'preclose' && fetchedAt >= end) fail('締切済みです。締切前の記録は新規作成できません');
+  if (phase === 'final' && fetchedAt < end) fail('確定オッズはまだ公開されていません');
   const n = features.entries.length;
   const final_odds = {};
   const sources = {};
@@ -111,15 +112,24 @@ export async function precloseInput(id) {
       if (Object.keys(market.quotes).length) fail('車立てと枠券の発売が矛盾しています');
       continue;
     }
-    if (market.status !== 'available' || market.phase !== 'pre_race' ||
-        !(Date.parse(market.observedAt) <= fetchedAt && fetchedAt < end)) {
-      fail(key + 'の全組番または締切前の価格時点を確認できません');
-    }
+    if (market.status !== 'available') fail(key + 'の全組番を取得できません');
+    if (phase === 'final' && market.phase !== 'final') fail(key + 'の確定オッズを確認できません');
+    if (phase === 'preclose' && (market.phase !== 'pre_race' ||
+        !(Date.parse(market.observedAt) <= fetchedAt))) fail(key + 'の締切前の価格時点を確認できません');
     final_odds[key] = Object.fromEntries(Object.entries(market.quotes).map(([k, q]) => [k, [q.low, q.high]]));
     sources[key] = { observedAt: market.observedAt, fetchedAt: market.fetchedAt, url: market.source };
   }
   return {
-    input: { race_id: id, features, final_odds, price_phase: 'preclose' },
+    input: { race_id: id, features, final_odds, price_phase: phase },
     source: { cardAt, oddsAt: board.fetchedAt, cardUrl: card.url, markets: sources },
   };
+}
+
+export async function publicOddsInput(id, mode, source) {
+  const cardSource = source ?? await raceCardSource(id);
+  return joinOdds(id, cardSource, await allRaceMarkets(id), mode);
+}
+
+export async function precloseInput(id) {
+  return publicOddsInput(id, 'preclose');
 }

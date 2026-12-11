@@ -145,10 +145,10 @@ def main():
             if not message.startswith("競輪統合データ"):
                 raise
             value = {"error": message}
-    elif action == "preclose":
+    elif action == "inference":
         row = json.load(sys.stdin)
-        if set(row) != set(INPUT_KEYS) or row["price_phase"] != "preclose":
-            raise ValueError("invalid preclose request")
+        if set(row) != set(INPUT_KEYS) or row["price_phase"] not in ("preclose", "final"):
+            raise ValueError("invalid inference request")
         try:
             value = safe_score(row)
         except (ValueError, KeyError, ArithmeticError, RuntimeWarning, TypeError):

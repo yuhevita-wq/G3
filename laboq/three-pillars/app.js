@@ -26,8 +26,8 @@ function time(value) {
   return Number.isNaN(date.getTime()) ? squash(value) : clock.format(date);
 }
 const phases = { preclose: '締切前オッズ', final: '確定オッズ' };
-const days = { preclose: today(), final: '2026-10-31' };
-const state = { phase: 'preclose', day: days.preclose, view: 'dashboard', list: [], track: '', id: '' };
+
+const state = { phase: 'preclose', day: today(), view: 'dashboard', list: [], track: '', id: '' };
 const active = new Map();
 function begin(key) {
   active.get(key)?.abort();
@@ -57,9 +57,11 @@ function table(headings, rows) {
 }
 function updateDate() {
   const historical = state.phase === 'final';
-  el('phase-note').textContent = historical ? '競輪統合データによる過去検証' : '締切前に固定した実オッズで検証';
+  el('phase-note').textContent = historical ? '確定オッズによる事後検証' : '公開オッズで計算。終了後は確定オッズで事後検証';
   el('today').hidden = historical;
-  for (const id of ['day', 'start', 'end']) {
+  el('day').min = '';
+  el('day').max = '';
+  for (const id of ['start', 'end']) {
     el(id).min = historical ? '2021-01-01' : '';
     el(id).max = historical ? '2026-10-31' : '';
   }
@@ -88,7 +90,7 @@ function show(view, focus = true) {
 }
 function statusChip(model, status) {
   const key = typeof status === 'string' ? status : status.state;
-  const word = { unrecorded: '未記録', unavailable: 'データ不足', empty: '候補なし', candidates: n(status.candidates) + '点' }[key];
+  const word = { unrecorded: '未計算', unavailable: 'データ不足', empty: '候補なし', candidates: n(status.candidates) + '点' }[key];
   const sub = { pending: '結果未確定', failed: '取得失敗', settled: status.hits ? status.hits + '点的中' : '照合済' }[status.verification];
   return '<span class="model-chip"><span class="chip-model">' + model.short + '</span><span class="chip-status ' + key + '">' + word +
     '</span>' + (sub ? '<span class="chip-note">' + sub + '</span>' : '') + '</span>';
@@ -125,7 +127,7 @@ async function loadDay() {
         '<div class="kpi">' + n(r.candidateRaces) + '<span>候補あり / ' + n(r.scoredRaces) + 'R 計算済</span></div>' +
         stats([
           ['候補なし', n(r.scoredRaces - r.candidateRaces) + 'R'], ['データ不足', n(r.unavailable) + 'R'],
-          ['未記録', n(r.unrecorded) + 'R'], ['結果未確定', n(r.pending) + 'R'],
+          ['未計算', n(r.unrecorded) + 'R'], ['結果未確定', n(r.pending) + 'R'],
           ['結果・払戻取得失敗', n(r.fetchFailures) + 'R'], ['日別収支', r.settledStake ? yen(r.profit) : '—'],
         ]) + '</article>';
     }).join('');
@@ -151,16 +153,16 @@ function renderModels(record) {
   el('model-links').innerHTML = Object.entries(models).map(([id, model]) => '<a href="#model-' + id + '">' + model.short + '</a>').join('');
   el('race-models').innerHTML = Object.entries(models).map(([id, model]) => {
     const p = score?.pillars.find((pillar) => pillar.id === id);
-    const source = p && record.snapshot?.source.markets[p.market];
+    const source = p && (record.snapshot?.source ?? record.analysis?.source)?.markets[p.market];
     const balance = record.raceBalance?.find((row) => row.id === id);
     const range = source ? '価格時点 ' + time(source.observedAt) + ' ／ 取得 ' + time(source.fetchedAt)
       : '競輪統合データの確定オッズ ・ 取得時刻の記録なし';
     return '<article id="model-' + id + '" class="model detail ' + model.style + '"><div class="model-header"><h2 class="model-name">' +
-      model.title + '</h2><span class="candidate-count">' + (p ? p.tickets.length + '点' : record.error ? 'データ不足' : '未記録') +
+      model.title + '</h2><span class="candidate-count">' + (p ? p.tickets.length + '点' : record.error ? 'データ不足' : '未計算') +
       '</span></div>' + (p ? '<p class="quiet model-caption">' + range + ' ／ 基準 ' + p.threshold.toFixed(2) +
       (p.market === 'wide' ? ' ・ 下限オッズで判定' : '') + '</p>' : '') +
       (p?.tickets.length ? ticketTable(p.tickets, p.market === '3renpuku' ? overlap : new Set()) :
-        '<p class="model-caption">' + squash(p ? '基準を満たす組番なし' : record.error || '締切前オッズの固定記録がありません。') + '</p>') +
+        '<p class="model-caption">' + squash(p ? '基準を満たす組番なし' : record.error || record.calculationMessage || '計算結果を取得できませんでした。') + '</p>') +
       (balance ? '<p class="quiet model-caption">仮想購入 ' + yen(balance.stake) + ' ／ 払戻 ' + yen(balance.paid) + ' ／ 収支 ' +
         yen(balance.paid === null ? null : balance.paid - balance.stake) + '</p>' : '') + '</article>';
   }).join('');
@@ -172,7 +174,7 @@ function renderSupport(record) {
     '<li>' + line.map(squash).join(' – ') + '</li>').join('') + '</ul>' : '<p class="quiet">公開ライン未取得</p>';
   const payoutRows = [];
   for (const [market, value] of Object.entries(record.payouts || {})) {
-    const final = state.phase === 'final';
+    const final = record.archived === true;
     const payouts = final ? Object.entries(value).map(([key, yen]) => ({ key, yen })) : value.payouts;
     for (const row of payouts) payoutRows.push([markets[market], row.key, yen(row.yen)]);
     if (value.specialYen) payoutRows.push([markets[market], '特払', yen(value.specialYen)]);
@@ -182,7 +184,7 @@ function renderSupport(record) {
   const finishes = (record.finishes || []).map((r) => (r.rank ? r.rank + '着 ' : '') +
     r.car + '番 ' + (r.name || '') + (r.rank ? '' : ' ' + (r.status || '')));
   el('race-support').innerHTML = '<details class="support"><summary>結果・払戻 ・ ' +
-    squash(state.phase === 'final' ? '結果確定' : results[record.resultStatus]) + '</summary>' +
+    squash(record.archived ? '結果確定' : results[record.resultStatus]) + '</summary>' +
     (finishes.length ? '<p>' + finishes.map(squash).join(' ／ ') + '</p>' : '') +
     (payoutRows.length ? table(['券種', '組番・状況', '払戻'], payoutRows) : '') +
     '</details><details class="support"><summary>出走表・ライン</summary><h3>ライン</h3>' + lines +
@@ -191,14 +193,17 @@ function renderSupport(record) {
 function renderRace(record) {
   const {card, snapshot} = record;
   const score = record.score ?? snapshot?.score;
+  const pricePhase = score?.pillars[0]?.price_phase;
+  const context = pricePhase === 'final' ? '確定オッズ・事後検証'
+    : pricePhase === 'preclose' ? (snapshot ? '締切前の固定記録' : '締切前オッズ・未保存')
+    : phases[state.phase];
   el('race-heading').innerHTML = '<div class="race-heading"><h1>' + squash(card.track) + ' ' + card.no + 'R</h1><p class="quiet">' +
-    squash(label(card.date)) + ' ・ ' + squash([card.grade, card.type].filter(Boolean).join(' / ')) + ' ・ ' + phases[state.phase] +
+    squash(label(card.date)) + ' ・ ' + squash([card.grade, card.type].filter(Boolean).join(' / ')) + ' ・ ' + context +
     (score ? ' ・ ' + squash(score.model_version) : '') +
     (snapshot ? '<br>固定保存 ' + time(snapshot.recordedAt) + ' ／ 締切 ' + time(snapshot.deadline) + '（JST）' : '') + '</p></div>';
   renderModels(record);
   renderSupport(record);
-  if (state.phase !== 'preclose' || snapshot || state.day < today() ||
-      ['confirmed', 'cancelled'].includes(record.resultStatus)) return;
+  if (state.phase !== 'preclose' || snapshot || pricePhase !== 'preclose' || Date.parse(record.analysis?.deadline) <= Date.now()) return;
   el('capture').innerHTML = '<button type="button" class="button primary" id="save">締切前オッズを取得・固定</button><p id="save-status" role="status" class="quiet"></p>';
   el('save').addEventListener('click', async (event) => {
     const { id, phase } = state;
@@ -232,7 +237,7 @@ async function loadRace() {
 }
 
 function periodDefaults() {
-  const end = state.day;
+  const end = state.phase === 'final' && state.day > '2026-10-31' ? '2026-10-31' : state.day;
   const start = new Date(end + 'T00:00:00Z');
   start.setUTCDate(start.getUTCDate() - 6);
   const first = start.toISOString().slice(0, 10);
@@ -321,9 +326,7 @@ async function loadReport() {
 for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => show(button.dataset.view));
 for (const button of document.querySelectorAll('[data-phase]')) button.addEventListener('click', () => {
   if (state.phase === button.dataset.phase) return;
-  days[state.phase] = state.day;
   state.phase = button.dataset.phase;
-  state.day = days[state.phase];
   state.track = '';
   for (const tab of document.querySelectorAll('[data-phase]')) tab.setAttribute('aria-pressed', String(tab === button));
   updateDate();
