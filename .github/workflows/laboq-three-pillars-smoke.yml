@@ -35,7 +35,7 @@ jobs:
           python -c 'import sys; sys.path.insert(0, "python"); from three_pillars_inference import CONFIG; assert len(CONFIG["models"]) == 3'
           npm start >"$RUNNER_TEMP/laboq-server.log" 2>&1 &
           trap 'cat "$RUNNER_TEMP/laboq-server.log"; kill "$!" 2>/dev/null || true' EXIT
-          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ | grep '三本柱の検証状況'
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ | grep 'id="track-picker"'
           node verify-day.mjs http://127.0.0.1:8080 2026-12-11
           node --import tsx --input-type=module <<'JS'
           import { allRaceMarkets, raceCardSource } from '../lib/live.ts';

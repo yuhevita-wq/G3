@@ -19,7 +19,7 @@
         <button id="install-app" class="button small" type="button" hidden>アプリをインストール</button>
       </div>
       <nav class="main-nav" aria-label="メインメニュー">
-        <button type="button" data-view="dashboard" aria-current="page">検証ダッシュボード</button>
+        <button type="button" data-view="dashboard" aria-current="page">買い目</button>
         <button type="button" data-view="performance">検証記録</button>
       </nav>
     </div>
@@ -35,45 +35,49 @@
 
     <section id="dashboard">
       <div class="section-top">
-        <div><h1>三本柱の検証状況</h1><p id="day-label" class="quiet"></p></div>
+        <div><h1>レースを選ぶ</h1><p id="day-label" class="quiet"></p></div>
         <div class="controls">
           <button id="today" class="button small" type="button">今日</button>
           <label class="sr-only" for="day">開催日</label><input id="day" type="date">
           <button id="refresh" class="button small" type="button">再取得</button>
         </div>
       </div>
+      <section class="race-picker" aria-label="開催とレース">
+        <h2 id="track-heading">競輪場</h2>
+        <div id="track-picker" role="group" aria-labelledby="track-heading"></div>
+        <h2 id="race-picker-heading">レース</h2>
+        <div id="race-list" role="group" aria-labelledby="race-picker-heading"></div>
+      </section>
+
+      <section id="detail" class="selected-race" aria-label="選択したレース" hidden>
+        <div id="race-heading"></div>
+        <p id="detail-status" class="notice" role="status"></p>
+        <div id="race-picks"></div>
+        <div id="capture"></div>
+        <details id="model-detail" class="support" hidden>
+          <summary>モデル別の根拠・期待値</summary>
+          <nav id="model-links" class="model-links" aria-label="モデル一覧"></nav>
+          <div id="race-models"></div>
+        </details>
+        <div id="race-support"></div>
+      </section>
+
       <p id="day-status" class="notice" role="status"></p>
-      <section id="purchase-list" aria-labelledby="purchase-heading">
-        <div class="section-top compact">
-          <h2 id="purchase-heading">買う判定の買い目一覧</h2>
-          <label class="select-label" for="track">競輪場 <select id="track"><option value="">全競輪場</option></select></label>
-        </div>
-        <div id="purchase-groups"></div>
-      </section>
-      <section id="processing" class="support" hidden aria-labelledby="processing-heading">
-        <h2 id="processing-heading">一日分の処理状況</h2>
-        <div id="processing-counts"></div>
-        <details id="processing-details"><summary>失敗理由・照合状況</summary><ul id="processing-errors"></ul></details>
-      </section>
-      <div id="overview" class="model-grid"></div>
-      <div id="day-balances"></div>
 
-      <section class="schedule" aria-labelledby="schedule-heading">
-        <div class="section-top compact">
-          <div><h2 id="schedule-heading">開催・レース</h2><p id="race-count" class="quiet"></p></div>
-        </div>
-        <div id="race-list"></div>
-      </section>
-    </section>
-
-    <section id="detail" hidden>
-      <button class="button back" id="back" type="button">← レース一覧</button>
-      <div id="race-heading"></div>
-      <p id="detail-status" class="notice" role="status"></p>
-      <div id="capture"></div>
-      <nav id="model-links" class="model-links" aria-label="モデル一覧"></nav>
-      <div id="race-models"></div>
-      <div id="race-support"></div>
+      <details class="support">
+        <summary>その日の買い目一覧</summary>
+        <section id="purchase-list" aria-label="日別の買い目一覧"><div id="purchase-groups"></div></section>
+      </details>
+      <details class="support">
+        <summary>日別収支・処理状況</summary>
+        <section id="processing" hidden aria-labelledby="processing-heading">
+          <h2 id="processing-heading">一日分の処理状況</h2>
+          <div id="processing-counts"></div>
+          <details id="processing-details"><summary>失敗理由・照合状況</summary><ul id="processing-errors"></ul></details>
+        </section>
+        <div id="overview" class="model-grid"></div>
+        <div id="day-balances"></div>
+      </details>
     </section>
 
     <section id="performance" hidden>

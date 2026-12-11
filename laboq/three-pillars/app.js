@@ -70,31 +70,34 @@ function updateDate() {
 }
 function show(view, focus = true) {
   state.view = view;
-  for (const id of ['dashboard', 'detail', 'performance']) {
-    el(id).hidden = id !== view;
-    if (id !== view) active.get(id)?.abort();
-  }
+  if (view !== 'dashboard') active.get('detail')?.abort();
+  if (view !== 'performance') active.get('performance')?.abort();
+  for (const id of ['dashboard', 'performance']) el(id).hidden = id !== view;
   for (const button of document.querySelectorAll('[data-view]')) {
-    if (button.dataset.view === (view === 'detail' ? 'dashboard' : view)) button.setAttribute('aria-current', 'page');
+    if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
-  if (view === 'dashboard') loadDay();
-  if (view === 'detail') loadRace();
-  if (view === 'performance') loadReport();
+  if (view === 'dashboard') {
+    loadDay();
+    if (state.id) loadRace();
+  } else {
+    loadReport();
+  }
   if (focus) {
-    const target = el(view).querySelector('h1') ?? el('back');
-    target.tabIndex = -1;
-    target.focus({ preventScroll: true });
+    const heading = el(view).querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 }
-function statusChip(model, status) {
-  const key = typeof status === 'string' ? status : status.state;
-  const word = { unrecorded: '未計算', unavailable: 'データ不足', empty: '候補なし', candidates: n(status.candidates) + '点' }[key];
-  const sub = { pending: '結果未確定', failed: '取得失敗', settled: status.hits ? status.hits + '点的中' : '照合済' }[status.verification];
-  return '<span class="model-chip"><span class="chip-model">' + model.short + '</span><span class="chip-status ' + key + '">' + word +
-    '</span>' + (sub ? '<span class="chip-note">' + sub + '</span>' : '') + '</span>';
+
+function ticketChips(tickets) {
+  return '<ul class="purchase-tickets">' + tickets.map((ticket) => {
+    const odds = ticket.odds_min === ticket.odds_max ? ticket.odds_min : ticket.odds_min + '–' + ticket.odds_max;
+    return '<li><b class="purchase-combination">' + squash(ticket.selection) + '</b><small>' + squash(odds) + '倍</small></li>';
+  }).join('') + '</ul>';
 }
+
 let purchaseDeadlineTimer;
 let purchaseProcessing = false;
 
@@ -103,8 +106,7 @@ function renderPurchases() {
   const container = el('purchase-groups');
   const expanded = new Map([...container.querySelectorAll('details[data-purchase-group]')]
     .map((details) => [details.dataset.purchaseGroup, details.open]));
-  const races = state.list.filter((race) => !state.track || race.track === state.track)
-    .sort((a, b) => a.track.localeCompare(b.track, 'ja') || a.no - b.no);
+  const races = [...state.list].sort((a, b) => a.track.localeCompare(b.track, 'ja') || a.no - b.no);
   const now = Date.now();
   const active = [];
   const expired = [];
@@ -133,12 +135,7 @@ function renderPurchases() {
       return '<article class="purchase-race"><header><button type="button" class="purchase-race-link" data-price="' + price + '" data-race="' + squash(race.id) + '">' +
         squash(race.track) + ' ' + squash(race.no) + 'R</button>' + cutoff + '</header>' +
         list.groups.map((group) => '<div class="purchase-model ' + models[group.id].style + '"><strong>' +
-          squash(models[group.id].title) + '</strong><ul class="purchase-tickets">' +
-          group.tickets.map((ticket) => {
-            const odds = ticket.odds_min === ticket.odds_max ? ticket.odds_min :
-              ticket.odds_min + '–' + ticket.odds_max;
-            return '<li><b class="purchase-combination">' + squash(ticket.selection) + '</b><small>' + squash(odds) + '倍</small></li>';
-          }).join('') + '</ul></div>').join('') + '</article>';
+          squash(models[group.id].title) + '</strong>' + ticketChips(group.tickets) + '</div>').join('') + '</article>';
     }).join('');
   }
   const empty = purchaseProcessing ? '買い目を集計中…' : '該当する買い目はありません。';
@@ -163,20 +160,43 @@ function renderPurchases() {
 
 function renderRaces() {
   const tracks = [...new Set(state.list.map((row) => row.track))];
-  if (!tracks.includes(state.track)) state.track = '';
-  const track = el('track');
-  track.replaceChildren(new Option('全競輪場', ''), ...tracks.map((name) => new Option(name, name)));
-  track.value = state.track;
-  track.disabled = !tracks.length;
+  if (tracks.length && state.track && !tracks.includes(state.track)) clearRace(true);
+  const trackPicker = el('track-picker');
+  const trackMarkup = tracks.length ? tracks.map((track) =>
+    '<button type="button" class="track-choice" aria-pressed="' + (track === state.track) +
+    '" data-track="' + squash(track) + '">' + squash(track.replace(/競輪$/, '')) + '</button>').join('')
+    : '<p class="quiet">' + (purchaseProcessing ? '開催を取得中…' : '開催なし') + '</p>';
+  if (trackPicker.innerHTML !== trackMarkup) trackPicker.innerHTML = trackMarkup;
+  const races = state.list.filter((row) => row.track === state.track).sort((a, b) => a.no - b.no);
+  const racePicker = el('race-list');
+  const raceMarkup = races.length ? races.map((race) => {
+    const groups = (state.phase === 'preclose' ? race.purchases?.preclose ?? race.purchases?.final : race.purchases?.final)?.groups ?? [];
+    const count = groups.reduce((sum, group) => sum + group.tickets.length, 0);
+    return '<button type="button" class="race-choice" data-race="' + squash(race.id) +
+      '" aria-pressed="' + (race.id === state.id) + '"><strong>' + squash(race.no) +
+      'R</strong>' + (count ? '<small>' + n(count) + '点</small>' : '') + '</button>';
+  }).join('') : '<p class="quiet">' + (tracks.length ? '競輪場を選ぶとレース番号が表示されます。' : '開催場を取得するとレースを選べます。') + '</p>';
+  if (racePicker.innerHTML !== raceMarkup) racePicker.innerHTML = raceMarkup;
   renderPurchases();
-  const races = state.list.filter((row) => !state.track || row.track === state.track);
-  el('race-count').textContent = races.length ? new Set(races.map((r) => r.track)).size + '場 / ' + races.length + 'R' : '表示対象のレースなし';
-  el('race-list').innerHTML = '<div class="schedule-list">' + races.map((row) =>
-    '<button type="button" class="race-button" data-race="' + squash(row.id) + '"><span class="race-title"><strong>' +
-    squash(row.track) + '</strong><span class="race-no">' + row.no + 'R</span><span class="race-tag">' +
-    squash([row.grade, row.type, row.pricePhase === 'final' ? '確定・事後検証' : row.pricePhase === 'preclose' ? '締切前・保存済' : ''].filter(Boolean).join(' / ')) + '</span></span>' +
-    row.models.map(({id, status}) => statusChip(models[id], status)).join('') + '</button>').join('') + '</div>';
 }
+
+function clearRace(clearTrack = false) {
+  active.get('detail')?.abort();
+  state.id = '';
+  state.detailPrice = undefined;
+  if (clearTrack) state.track = '';
+  el('detail').hidden = true;
+}
+
+function renderRacePicks(groups, context, message = '') {
+  const summary = groups.filter((group) => group.tickets.length).map((group) =>
+    '<div class="selected-pool ' + models[group.id].style + '"><h3>' + squash(models[group.id].title) +
+    ' <span class="quiet">' + n(group.tickets.length) + '点</span></h3>' + ticketChips(group.tickets) + '</div>').join('');
+  el('race-picks').innerHTML = '<div class="selected-buy-heading"><h3>買う判定の買い目</h3>' +
+    (context ? '<span class="quiet">' + squash(context) + '</span>' : '') + '</div>' +
+    (summary || '<p class="quiet">' + squash(message || '買う判定の買い目はありません。') + '</p>');
+}
+
 function renderDay(value, phase) {
   state.list = value.races;
   el('overview').innerHTML = (value.overviewTotals ?? value.totals).map((r) => {
@@ -241,8 +261,7 @@ function loadDay() {
     state.list = [];
     purchaseProcessing = true;
     renderPurchases();
-    el('race-count').textContent = '';
-    el('track').disabled = true;
+    renderRaces();
     notice('day-status', '開催一覧を取得中…');
     try {
       const value = await api('day', { phase, day }, { signal });
@@ -251,7 +270,7 @@ function loadDay() {
       const ids = value.races.map((race) => race.id);
       if (!ids.length) {
         purchaseProcessing = false;
-        renderPurchases();
+        renderRaces();
         notice('day-status', value.warning || 'この日付の開催・収録データはありません。');
         return;
       }
@@ -296,7 +315,7 @@ function loadDay() {
     } catch (error) {
       if (!signal.aborted) {
         purchaseProcessing = false;
-        renderPurchases();
+        renderRaces();
         notice('day-status', error.message, true);
       }
     }
@@ -363,17 +382,22 @@ function renderRace(record) {
   const context = pricePhase === 'final' ? '確定オッズ・事後検証'
     : pricePhase === 'preclose' ? (snapshot ? '締切前の固定記録' : '締切前オッズ・未保存')
     : phases[state.phase];
-  el('race-heading').innerHTML = '<div class="race-heading"><h1>' + squash(card.track) + ' ' + card.no + 'R</h1><p class="quiet">' +
+  el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(card.track) + ' ' + card.no + 'R</h2><p class="quiet">' +
     squash(label(card.date)) + ' ・ ' + squash([card.grade, card.type].filter(Boolean).join(' / ')) + ' ・ ' + context +
     (score ? ' ・ ' + squash(score.model_version) : '') +
     (snapshot ? '<br>固定保存 ' + time(snapshot.recordedAt) + ' ／ 締切 ' + time(snapshot.deadline) + '（JST）' : '') + '</p></div>';
+  const deadline = Date.parse(snapshot?.deadline ?? record.analysis?.deadline);
+  const pickLabel = pricePhase === 'preclose' && deadline <= Date.now() ? '締切済みの固定記録' : context;
+  renderRacePicks(score?.pillars ?? [], pickLabel,
+    !score ? record.error || record.calculationMessage || '買い目は未計算です。' : '');
   renderModels(record);
+  el('model-detail').hidden = !score;
   renderSupport(record);
   if (state.phase !== 'preclose' || snapshot || pricePhase !== 'preclose' || Date.parse(record.analysis?.deadline) <= Date.now()) return;
   el('capture').innerHTML = '<button type="button" class="button primary" id="save">締切前オッズを取得・固定</button><p id="save-status" role="status" class="quiet"></p>';
   el('save').addEventListener('click', async (event) => {
     const { id, phase } = state;
-    const stillSelected = () => state.view === 'detail' && state.phase === phase && state.id === id;
+    const stillSelected = () => state.view === 'dashboard' && state.phase === phase && state.id === id;
     event.currentTarget.disabled = true;
     el('save-status').textContent = '出走表と全発売券種を照合中…';
     try {
@@ -391,7 +415,20 @@ function renderRace(record) {
 async function loadRace() {
   const signal = begin('detail');
   for (const id of ['race-heading', 'model-links', 'capture', 'race-models', 'race-support']) el(id).replaceChildren();
-  notice('detail-status', 'レースとモデルの検証記録を取得中…');
+  el('detail').hidden = false;
+  el('model-detail').hidden = true;
+  el('model-detail').open = false;
+  const chosen = state.list.find((row) => row.id === state.id);
+  const price = state.detailPrice ?? (chosen?.purchases?.final || state.phase === 'final' ? 'final' : 'preclose');
+  const list = chosen?.purchases?.[price];
+  const context = price === 'final' ? '確定オッズ・事後検証'
+    : Date.parse(list?.deadline) <= Date.now() ? '締切済みの固定記録' : '締切前';
+  if (chosen) {
+    el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(chosen.track) +
+      ' ' + squash(chosen.no) + 'R</h2></div>';
+  }
+  renderRacePicks(list?.groups ?? [], list ? context : '', '買い目を確認中…');
+  notice('detail-status', list ? '' : 'レース情報を取得中…');
   try {
     const query = state.detailPrice === 'preclose' ? { record: 'preclose' }
       : state.detailPrice === 'final' ? { phase: 'final' } : {};
@@ -495,30 +532,43 @@ for (const button of document.querySelectorAll('[data-view]')) button.addEventLi
 for (const button of document.querySelectorAll('[data-phase]')) button.addEventListener('click', () => {
   if (state.phase === button.dataset.phase) return;
   state.phase = button.dataset.phase;
-  state.track = '';
+  clearRace();
   for (const tab of document.querySelectorAll('[data-phase]')) tab.setAttribute('aria-pressed', String(tab === button));
   updateDate();
   periodDefaults();
   show(state.view === 'performance' ? 'performance' : 'dashboard');
 });
-el('back').addEventListener('click', () => show('dashboard'));
 el('dashboard').addEventListener('click', (event) => {
-  const race = event.target.closest('[data-race]');
+  const track = event.target.closest('[data-track]');
+  if (track) {
+    if (state.track !== track.dataset.track) {
+      clearRace();
+      state.track = track.dataset.track;
+      renderRaces();
+    }
+    return;
+  }
+  const button = event.target.closest('[data-race]');
+  if (!button) return;
+  const race = state.list.find((row) => row.id === button.dataset.race);
   if (!race) return;
-  state.id = race.dataset.race;
-  state.detailPrice = race.dataset.price;
-  show('detail');
+  state.track = race.track;
+  state.id = race.id;
+  state.detailPrice = button.dataset.price;
+  renderRaces();
+  loadRace();
+  if (state.detailPrice) el('detail').scrollIntoView({ block: 'start' });
 });
-el('track').addEventListener('change', () => { state.track = el('track').value; renderRaces(); });
 el('day').addEventListener('change', () => {
   if (!el('day').value || !el('day').validity.valid) return;
   state.day = el('day').value;
+  clearRace();
   updateDate();
   periodDefaults();
   loadDay();
 });
 el('today').addEventListener('click', () => {
-  state.day = today(); updateDate(); periodDefaults(); loadDay();
+  state.day = today(); clearRace(); updateDate(); periodDefaults(); loadDay();
 });
 el('refresh').addEventListener('click', loadDay);
 el('period').addEventListener('submit', (event) => { event.preventDefault(); loadReport(); });
