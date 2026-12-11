@@ -1,0 +1,24 @@
+.phase-detail { color: var(--muted); margin: 12px 0 22px; }
+.pillars-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 18px 0; min-width: 0; }
+.pillars-card h2, .pillars-card h3 { margin: 0 0 12px; }
+.pillars-card .panel-heading { align-items: center; justify-content: space-between; gap: 10px; }
+.pillars-card .panel-heading h2 { margin: 0; }
+#selected-race:empty, #snapshot-action:empty, #prediction:empty, #race-result:empty, [role="status"]:empty { display: none; }
+.results { min-width: 0; }
+.pillars-card .table-wrap { overflow-x: auto; }
+.pillars-card th, .pillars-card td { white-space: nowrap; }
+.pillars-card table { width: 100%; border-collapse: collapse; }
+.pillars-card td, .pillars-card th { padding: 8px 10px; text-align: left; }
+.pillars-card summary { cursor: pointer; }
+.pillars-card details + details { margin-top: 10px; }
+.pillars-lines { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+.pillars-lines li { background: var(--light); padding: 6px 12px; border-radius: 9px; font-weight: 700; }
+.pillars-meta { color: var(--muted); overflow-wrap: anywhere; }
+.pillars-error { color: #9b251b; }
+.pillars-overlap { color: #187358; margin-inline-start: 6px; }
+#snapshot-action button { margin-right: 9px; }
+@media (max-width: 650px) {
+  .topbar .top-status { display: none; }
+  .pillars-card { padding: 12px; }
+  .phase-detail { margin-bottom: 13px; }
+}

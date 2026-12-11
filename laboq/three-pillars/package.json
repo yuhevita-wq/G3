@@ -1,0 +1,15 @@
+{
+  "name": "laboq-three-pillars",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --import tsx server.mjs",
+    "test": "node --import tsx --test tests.mjs"
+  },
+  "dependencies": {
+    "tsx": "4.20.6"
+  }
+}

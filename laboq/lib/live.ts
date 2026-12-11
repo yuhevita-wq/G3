@@ -12,13 +12,17 @@ export async function daily(date:string){
  const rows=parseDaily(await html(`https://keirin.kdreams.jp/kaisai/${date.replaceAll('-','/')}/`),date);
  if(dailyCache.size>8)dailyCache.clear();dailyCache.set(date,{at:Date.now(),rows});return rows;
 }
-export async function raceCard(id:string){
+export async function raceCardSource(id:string){
  if(!/^\d{16}$/.test(id))throw Error('16桁のレースIDを指定してください');
  const date=dateFromId(id);const rows=await daily(date);const r=rows.find(x=>x.id===id);
  if(!r?.url)throw Error('指定レースが公開出走表に見つかりませんでした');
- const text=await html(r.url);const title=cleanTitle(text);
+ const text=await html(r.url),fetchedAt=new Date().toISOString(),title=cleanTitle(text);
  if(!title.includes(r.track)||!title.includes(`${r.no}R`))throw Error('出走表と指定レースの一致を確認できませんでした');
- const entries=parseEntries(text,id);return {...r,entries,lines:parseLines(text,entries)};
+ const entries=parseEntries(text,id);
+ return {card:{...r,entries,lines:parseLines(text,entries)},text,fetchedAt};
+}
+export async function raceCard(id:string){
+ return (await raceCardSource(id)).card;
 }
 function cleanTitle(text:string){return text.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.normalize('NFKC')||'';}
 
