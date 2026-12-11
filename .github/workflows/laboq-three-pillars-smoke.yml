@@ -37,8 +37,8 @@ jobs:
           python -c 'import sys; sys.path.insert(0, "python"); from three_pillars_inference import CONFIG; assert len(CONFIG["models"]) == 3'
           npm start >"$RUNNER_TEMP/laboq-server.log" 2>&1 &
           trap 'cat "$RUNNER_TEMP/laboq-server.log"; kill "$!" 2>/dev/null || true' EXIT
-          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ | rg 'ラボキュー 三本柱'
-          curl --fail --silent --show-error 'http://127.0.0.1:8080/api/day?phase=final&day=2026-11-01' | rg -F '{"races":[]}'
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ | grep 'ラボキュー 三本柱'
+          curl --fail --silent --show-error 'http://127.0.0.1:8080/api/day?phase=final&day=2026-11-01' | grep -F '{"races":[]}'
           node --input-type=module <<'JS'
           const today = new Date();
           for (const offset of [-1, 0, 1]) {
