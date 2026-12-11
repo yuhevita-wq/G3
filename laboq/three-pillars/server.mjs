@@ -559,6 +559,12 @@ const staticFiles = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/pillars.css', ['pillars.css', 'text/css; charset=utf-8']],
+  ['/manifest.webmanifest', ['pwa/manifest.webmanifest', 'application/manifest+json; charset=utf-8']],
+  ['/install.js', ['pwa/install.js', 'text/javascript; charset=utf-8']],
+  ['/sw.js', ['pwa/sw.js', 'text/javascript; charset=utf-8']],
+  ['/icons/keirin-192.png', ['pwa/keirin-192.png', 'image/png']],
+  ['/icons/keirin-512.png', ['pwa/keirin-512.png', 'image/png']],
+  ['/icons/keirin-maskable-512.png', ['pwa/keirin-maskable-512.png', 'image/png']],
 ]);
 const assets = new Map();
 for (const [url, [file, type]] of staticFiles) {
@@ -574,7 +580,7 @@ function send(response, data, status = 200) {
 createServer(async (request, response) => {
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('X-Content-Type-Options', 'nosniff');
-  response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+  response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'");
   try {
     const { pathname, searchParams: query } = new URL(request.url, 'http://localhost');
     const asset = assets.get(pathname);

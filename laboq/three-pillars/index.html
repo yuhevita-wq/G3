@@ -5,13 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101617">
   <title>競輪市場分析</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/keirin-192.png" type="image/png" sizes="192x192">
   <link rel="stylesheet" href="/pillars.css">
+  <script src="/install.js" type="module"></script>
   <script src="/app.js" type="module"></script>
 </head>
 <body>
   <header class="top">
     <div class="top-inner">
-      <a class="identity" href="/" aria-label="競輪市場分析 ホーム"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>競輪市場分析</span></a>
+      <div class="brand-controls">
+        <a class="identity" href="/" aria-label="競輪市場分析 ホーム"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>競輪市場分析</span></a>
+        <button id="install-app" class="button small" type="button" hidden>アプリをインストール</button>
+      </div>
       <nav class="main-nav" aria-label="メインメニュー">
         <button type="button" data-view="dashboard" aria-current="page">検証ダッシュボード</button>
         <button type="button" data-view="performance">検証記録</button>

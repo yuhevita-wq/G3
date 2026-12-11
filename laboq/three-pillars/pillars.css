@@ -30,6 +30,7 @@ h3 { font-size: 1.04rem; line-height: 1.45; }
 .top { border-bottom: 1px solid var(--rule); background: #131a1c; }
 .top-inner, .frame { max-width: 1250px; margin: auto; padding-inline: clamp(16px, 4vw, 52px); }
 .top-inner { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 24px; }
+.brand-controls { display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; }
 .identity { display: inline-flex; gap: 11px; align-items: center; font-weight: 800; white-space: nowrap; }
 .mark { display: inline-flex; gap: 3px; align-items: end; width: 28px; height: 27px; }
 .mark i { display: block; width: 6px; background: var(--green); border-radius: 2px; transform: skew(-9deg); }
@@ -117,6 +118,7 @@ td:first-child, th:first-child { text-align: left; }
 }
 @media (max-width: 470px) {
   .top-inner { display: block; padding-top: 10px; }
+  .brand-controls { justify-content: space-between; gap: .35rem .65rem; }
   .identity { font-size: .92rem; }
   .main-nav { margin-top: 2px; }.main-nav button { padding-inline: 10px; font-size: .83rem; }
   .stat-grid dt { font-size: .68rem; }.stat-grid dd { font-size: .98rem; }

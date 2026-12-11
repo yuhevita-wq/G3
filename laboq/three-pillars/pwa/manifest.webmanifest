@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "競輪市場分析",
+  "short_name": "競輪市場分析",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101617",
+  "theme_color": "#101617",
+  "icons": [
+    { "src": "/icons/keirin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/keirin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/keirin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
