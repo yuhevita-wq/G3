@@ -5,6 +5,7 @@ import { resolve, dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { allRaceMarkets, allRaceResults, daily, raceCardSource } from '../lib/live.ts';
 import { dateFromId, validDate } from '../lib/bank.ts';
 import { parseSevenResult } from '../lib/seven-markets.ts';
@@ -28,6 +29,13 @@ for (const [file, expected] of Object.entries(versions)) {
 }
 
 const hosted = process.env.LABOQ_HOSTED === '1';
+const dailyArchive = hosted ? await readFile(resolve(python, 'consensus-daily.b64'), 'ascii')
+  .then((encoded) => {
+    const digest = createHash('sha1').update('blob ' + Buffer.byteLength(encoded) + '\0').update(encoded).digest('hex');
+    if (digest !== 'dbb59ab8b61f211fd2b94fd884d96563f7d1c970') throw new Error('Verified daily archive blob mismatch');
+    return JSON.parse(gunzipSync(Buffer.from(encoded, 'base64')));
+  })
+  .catch((error) => { if (error.code !== 'ENOENT') throw error; return null; }) : null;
 const remoteStore = hosted ? await import('./hosting/store.mjs') : null;
 const dir = resolve(process.env.LABOQ_STATE_DIR || resolve(here, 'state'));
 await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -351,6 +359,7 @@ async function archivedFinalDays(start, end) {
   const first = start < '2021-01-01' ? '2021-01-01' : start;
   const last = end > '2026-10-31' ? '2026-10-31' : end;
   if (first > last) return [];
+  if (dailyArchive) return dailyArchive.days.filter(({ day }) => day >= first && day <= last);
   if (first === last) {
     const rows = await archivedDay(first);
     return rows.length ? [{ day: first, totals: summarize(rows, settleHistorical) }] : [];
@@ -374,7 +383,12 @@ async function archivedFinalDays(start, end) {
 }
 
 async function finalDays(start, end) {
-  const [archived, replays] = await Promise.all([archivedFinalDays(start, end), replayRecords(start, end)]);
+  let storageUnavailable = false;
+  const [archived, replays] = await Promise.all([archivedFinalDays(start, end), replayRecords(start, end).catch((error) => {
+    if (!isStorageDenied(error) || !dailyArchive) throw error;
+    storageUnavailable = true;
+    return [];
+  })]);
   const days = new Map(archived.map(({ day, totals }) => [day, totals]));
   const replaysByDay = new Map();
   for (const { day, value } of replays) {
@@ -390,7 +404,12 @@ async function finalDays(start, end) {
     days.set(day, summarize([...canonical.values()],
       (row, id) => row.payouts ? settleHistorical(row, id) : liveSettle(row, id)));
   }
-  return [...days].sort(([dayA], [dayB]) => dayA.localeCompare(dayB)).map(([day, totals]) => ({ day, totals }));
+  for (const { day, totals } of previewDays(start, end)) {
+    if (!days.has(day) && day > '2026-10-31') days.set(day, totals);
+  }
+  const result = [...days].sort(([dayA], [dayB]) => dayA.localeCompare(dayB)).map(([day, totals]) => ({ day, totals }));
+  if (storageUnavailable) result.storageUnavailable = true;
+  return result;
 }
 
 async function liveRows(start, end) {
@@ -781,7 +800,8 @@ createServer(async (request, response) => {
           previewOnly = true;
           return previewDays(start, end);
         });
-        return send(response, { status: 'ready', totals: aggregateDays(days), days: days.length, start, end, phase, previewOnly });
+        return send(response, { status: 'ready', totals: aggregateDays(days), days: days.length, start, end, phase,
+          previewOnly, storageUnavailable: days.storageUnavailable });
       }
       const job = report(phase, start, end);
       if (job.status === 'failed') return send(response, { error: job.error }, 503);

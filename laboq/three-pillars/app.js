@@ -700,7 +700,8 @@ async function loadReport() {
       if (value.status === 'ready') {
         renderReport(value);
         const source = value.previewOnly ? '今回の確定オッズ検証分（保存済み記録は取得できません）'
-          : state.phase === 'final' ? '収録レース・保存済み事後検証' : '固定記録・取得失敗記録';
+          : value.storageUnavailable ? '競輪統合データ・今回の確定オッズ検証分（一部の保存済み記録は取得不可）'
+          : state.phase === 'final' ? '収録レース・事後検証' : '固定記録・取得失敗記録';
         notice('report-status', phases[state.phase] + ' ・ ' + start + ' 〜 ' + end + ' ・ ' + source + ' ' + n(value.days) + '日分');
         return;
       }
