@@ -43,9 +43,19 @@ def safe_score(row):
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
         try:
-            return score(row)
+            existing = score(row)
         except INFERENCE_ERRORS:
-            return {**original_score(row), "consensus_error": "一致ワイドの推論を完了できませんでした"}
+            existing = {**original_score(row), "consensus_error": "一致ワイドの推論を完了できませんでした"}
+        return with_shin_wide(row, existing)
+
+
+def with_shin_wide(row, existing):
+    from shin_wide_inference import score
+
+    try:
+        return {**existing, "shin_wide": score(row)}
+    except INFERENCE_ERRORS:
+        return {**existing, "shin_wide_error": "Shin単独の推論を完了できませんでした"}
 
 
 def historical_records(start, end):
@@ -168,7 +178,10 @@ def main():
             raise ValueError("invalid replay input")
         with warnings.catch_warnings():
             warnings.simplefilter("error", RuntimeWarning)
-            value = append_consensus(row, payload["score"])
+            existing = payload["score"]
+            if not any(pillar["id"] == "wide_consensus" for pillar in existing["pillars"]):
+                existing = append_consensus(row, existing)
+            value = with_shin_wide(row, existing)
     elif action == "inference":
         row = json.load(sys.stdin)
         if set(row) != set(INPUT_KEYS) or row["price_phase"] not in ("preclose", "final"):

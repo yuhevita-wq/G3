@@ -208,6 +208,23 @@ function clearRace(clearTrack = false) {
   el('detail').hidden = true;
 }
 
+function renderShinWide(record) {
+  const score = record.score ?? record.snapshot?.score;
+  const shin = score?.shin_wide;
+  const recalculated = record.analysis?.shinWideRecalculated || record.snapshot?.shinWideRecalculated;
+  const heading = '<div class="selected-pool shin-wide"><h3>Shin単独・ワイド' +
+    (shin ? ' <span class="quiet">' + n(shin.tickets.length) + '点</span>' : '') + '</h3>';
+  if (!shin) return heading + '<p class="quiet">' +
+    squash(score?.shin_wide_error || (record.error ? 'データ不足' : '未計算')) + '</p></div>';
+  const caption = '<p class="quiet">期待値 ' + shin.threshold.toFixed(2) + '以上・下限オッズで判定' +
+    (recalculated ? ' ・ 保存済み入力から再計算' : '') + '</p>';
+  const rows = shin.tickets.map((t) => [t.selection,
+    t.odds_min.toFixed(1) + (t.odds_min === t.odds_max ? '' : '〜' + t.odds_max.toFixed(1)),
+    pct(t.shin_probability * 100), t.shin_expected_return_proxy.toFixed(4)]);
+  return heading + caption + (rows.length ? table(['組番', 'オッズ', 'Shin確率', 'Shin期待値'], rows)
+    : '<p class="quiet">基準を満たす組番なし</p>') + '</div>';
+}
+
 function renderRacePicks(groups, context, message = '', record) {
   const consensus = groups.find((group) => group.id === consensusId);
   const balance = record?.raceBalance?.find((row) => row.id === consensusId);
@@ -223,7 +240,7 @@ function renderRacePicks(groups, context, message = '', record) {
         : '<p class="quiet">' + squash(consensus ? '一致候補なし' : record.score?.consensus_error ?? (record.error ? 'データ不足' : '未計算')) + '</p>') +
       (balance?.stake ? '<p class="quiet">仮想購入 ' + yen(balance.stake) + ' ／ 払戻 ' + yen(balance.paid) +
         ' ／ 収支 ' + yen(balance.paid == null ? null : balance.paid - balance.stake) + '</p>' : '') +
-      '</div>' : '');
+      '</div>' : '') + (record && (record.card || record.score) ? renderShinWide(record) : '');
 }
 
 function balanceTable(rows, heading) {

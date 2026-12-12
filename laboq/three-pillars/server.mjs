@@ -15,7 +15,9 @@ import { aggregateDays, consensusId, pillarIds, raceStatus, settleHistorical, se
 const here = dirname(fileURLToPath(import.meta.url));
 const python = resolve(here, 'python');
 const consensusVersion = 'wide-consensus-v1';
+const shinWideVersion = 'shin-wide-v1';
 const versions = {
+  'shin_wide_inference.py': '0231439f1d2dd58f0e8a61efac6be7050bf8789e',
   'wide_consensus_inference.py': '26dd4e1a6496ee068443357526b87e7ba5e20a6a',
   'market_formulas.py': 'ab0a2a5e8f1fdc814eb941dba8e7dc342ec87252',
   'three_pillars_inference.py': '5e12fbf7b2096294d096f066ffe91ced2c2e6c7b',
@@ -193,7 +195,7 @@ async function snapshot(id) {
 const calculations = new Map();
 
 function calculateRace(id, mode, cardSource, fresh = false) {
-  const key = consensusVersion + '/' + mode + '/' + id;
+  const key = [consensusVersion, shinWideVersion, mode, id].join('/');
   const cached = calculations.get(key);
   if (cached && (cached.until === Infinity || (!fresh && cached.until > Date.now()))) return cached.promise;
   const entry = { until: Infinity };
@@ -226,18 +228,21 @@ function calculateRace(id, mode, cardSource, fresh = false) {
 }
 
 const consensusReplays = new Map();
-async function evaluatedRecord(record) {
+async function evaluatedRecord(record, includeShin = false) {
   const input = record?.input;
-  if (!input || !record.score || record.score.pillars.some((pillar) => pillar.id === consensusId)) return record;
+  if (!input || !record.score) return record;
+  const hasConsensus = record.score.pillars.some((pillar) => pillar.id === consensusId);
+  if (hasConsensus && (!includeShin || record.score.shin_wide)) return record;
   const deadline = Date.parse(input.features?.race?.deadline);
   const fetched = Date.parse(record.source?.oddsAt);
   if (input.price_phase === 'preclose' && !(fetched < deadline && Date.parse(record.recordedAt) < deadline)) return record;
   if (input.price_phase !== 'preclose' && input.price_phase !== 'final') return record;
   if (!input.final_odds?.wide || !input.final_odds?.['3rentan']) return record;
-  const key = [consensusVersion, input.price_phase, input.race_id, record.recordedAt, record.source?.oddsAt].join('/');
+  const key = [consensusVersion, shinWideVersion, input.price_phase, input.race_id, record.recordedAt, record.source?.oddsAt].join('/');
   if (!consensusReplays.has(key)) {
     const pending = runPython('consensus_replay', null, { input, score: record.score })
-      .then((score) => ({ ...record, score, consensusRecalculated: true }))
+      .then((score) => ({ ...record, score, consensusRecalculated: !hasConsensus,
+        shinWideRecalculated: Boolean(score.shin_wide) }))
       .catch(() => record);
     consensusReplays.set(key, pending);
     if (consensusReplays.size > 512) consensusReplays.delete(consensusReplays.keys().next().value);
@@ -246,8 +251,8 @@ async function evaluatedRecord(record) {
 }
 
 async function evaluatedRace(id, phase, saved, archived, fixedOnly, fresh) {
-  const replay = fixedOnly && saved ? null : await evaluatedRecord(await readReplay(dateFromId(id), id));
-  if (fixedOnly || Date.now() >= Date.parse(saved?.input?.features?.race?.deadline)) saved = await evaluatedRecord(saved);
+  const replay = fixedOnly && saved ? null : await evaluatedRecord(await readReplay(dateFromId(id), id), true);
+  if (fixedOnly || Date.now() >= Date.parse(saved?.input?.features?.race?.deadline)) saved = await evaluatedRecord(saved, true);
   const [source, result] = await Promise.all([
     raceCardSource(id).catch((error) => ({ error: error.message })),
     replay ? resultFor(replay) : liveResult(id),
@@ -258,7 +263,7 @@ async function evaluatedRace(id, phase, saved, archived, fixedOnly, fresh) {
   const savedView = phase === 'preclose' && !replay ? publicSnapshot(saved) : null;
   const showFixed = savedView && (fixedOnly || Date.now() >= Date.parse(savedView.deadline));
   const analysis = replay ? { score: replay.score, source: replay.source, pricePhase: 'final', recordedAt: replay.recordedAt,
-    consensusRecalculated: replay.consensusRecalculated }
+    consensusRecalculated: replay.consensusRecalculated, shinWideRecalculated: replay.shinWideRecalculated }
     : showFixed ? null : source.card
     ? await calculateRace(id, phase === 'final' ? 'final' : 'auto', source, fresh) : { error: source.error };
   const snapshot = showFixed || (analysis?.pricePhase === 'preclose' && savedView) ? savedView : null;
@@ -276,7 +281,7 @@ async function evaluatedRace(id, phase, saved, archived, fixedOnly, fresh) {
 function publicSnapshot(record) {
   if (!record) return null;
   return { score: record.score, recordedAt: record.recordedAt, source: record.source,
-    consensusRecalculated: record.consensusRecalculated,
+    consensusRecalculated: record.consensusRecalculated, shinWideRecalculated: record.shinWideRecalculated,
     deadline: record.input.features.race.deadline, start: record.input.features.race.start_time };
 }
 
