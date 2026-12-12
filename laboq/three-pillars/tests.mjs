@@ -56,7 +56,7 @@ const score = {
 test('過去収支はワイド複数的中を合算し、3連複の重複はモデルごとに計上する', () => {
   const record = { score, payouts: { '3renpuku': { '1-2-3': 900 }, wide: { '1-2': 240, '1-3': 360 } } };
   const totals = summarize([record], settleHistorical);
-  assert.deepEqual(totals.map(({ settledStake, paid }) => [settledStake, paid]), [[100, 900], [200, 600], [100, 900]]);
+  assert.deepEqual(totals.map(({ settledStake, paid }) => [settledStake, paid]), [[100, 900], [200, 600], [100, 900], [0, 0]]);
 });
 test('締切前記録の未照合額は回収率から独立し、確定ワイドは全額を合算する', () => {
   const id = 'cross_logit_wide';
@@ -87,4 +87,20 @@ test('モデル別の日別・累積収支と結果未確定・取得失敗を�
   assert.equal(raceStatus({ score, result: { status: 'failed' } }, 'cross_logit_wide').verification, 'failed');
   assert.equal(raceStatus({ error: 'オッズ未取得' }, 'cross_logit_wide'), 'unavailable');
   assert.equal(raceStatus({}, 'cross_logit_wide'), 'unrecorded');
+});
+
+test('一致ワイドの旧記録は未計算で、的中と収支は独立して集計する', () => {
+  const payouts = { '3renpuku': { '1-2-3': 900 }, wide: { '1-2': 240, '1-3': 360 } };
+  const legacy = { score, payouts };
+  const agreement = { id: 'wide_consensus', market: 'wide', tickets: [{ selection: '1-3' }] };
+  const upgraded = { score: { ...score, pillars: [...score.pillars, agreement] }, payouts };
+  assert.equal(raceStatus(legacy, agreement.id), 'unrecorded');
+  const prior = summarize([legacy], settleHistorical);
+  const now = summarize([legacy, upgraded], settleHistorical);
+  assert.deepEqual(now.map(({ settledStake, paid }) => [settledStake, paid]), [[200, 1800], [400, 1200], [200, 1800], [100, 360]]);
+  const totals = aggregateDays([{ day: '2026-09-05', totals: prior.slice(0, 3) }, { day: '2026-09-06', totals: now }]);
+  const consensus = totals.find((row) => row.id === agreement.id);
+  assert.equal(consensus.unrecorded, 2);
+  assert.equal(consensus.scoredRaces, 1);
+  assert.deepEqual(consensus.series, [{ day: '2026-09-06', daily: 260, profit: 260 }]);
 });

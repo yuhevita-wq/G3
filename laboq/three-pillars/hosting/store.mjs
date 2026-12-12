@@ -100,11 +100,20 @@ export const hostedRecords = {
 // The pinned canonical manifest has no file for these months.
 const missingMonths = new Set(['2021-01', '2021-04', '2021-12']);
 const months = new Map();
+const archiveVersions = ['three-pillars-wide-consensus-v2', 'three-pillars-v1'];
+const archivePath = (version, month) => 'archive/' + version + '/' + month + '.json.gz';
+
+async function readArchiveMonth(month) {
+  for (const version of archiveVersions) {
+    const data = await bytes(archivePath(version, month), true);
+    if (data) return JSON.parse(gunzipSync(data, { maxOutputLength: 24 * 1024 * 1024 }));
+  }
+  throw new Error('この期間の確定オッズ検証データは取込中です');
+}
 export function archiveMonth(month) {
   if (missingMonths.has(month)) return Promise.resolve({ rows: [], totals: [] });
   if (months.has(month)) return months.get(month);
-  const pending = bytes('archive/three-pillars-v1/' + month + '.json.gz')
-    .then((data) => JSON.parse(gunzipSync(data, { maxOutputLength: 24 * 1024 * 1024 })))
+  const pending = readArchiveMonth(month)
     .catch((error) => { months.delete(month); throw error; });
   months.set(month, pending);
   if (months.size > 5) months.delete(months.keys().next().value);
@@ -113,12 +122,16 @@ export function archiveMonth(month) {
 
 export async function publishArchiveMonth(month, buffer) {
   const archive = JSON.parse(gunzipSync(buffer, { maxOutputLength: 24 * 1024 * 1024 }));
-  if (!archive.rows?.length || archive.month !== month || archive.version !== 'three-pillars-v1' ||
+  if (!archive.rows?.length || archive.month !== month || !archiveVersions.includes(archive.version) ||
       archive.rows.length > 4000 || archive.rows.some((row) => !row.card?.date?.startsWith(month + '-') ||
         (row.score && row.score.pillars?.some((pillar) => pillar.price_phase !== 'final')))) {
     throw new Error('取込データの形式が不正です');
   }
-  await put('archive/three-pillars-v1/' + month + '.json.gz', buffer, {
+  if (archive.version === archiveVersions[0] && archive.rows.some((row) =>
+    row.score && !row.score.consensus_error && row.score.pillars[3]?.id !== 'wide_consensus')) {
+    throw new Error('一致ワイドの検証結果がありません');
+  }
+  await put(archivePath(archive.version, month), buffer, {
     ...privateBlob, addRandomSuffix: false, allowOverwrite: true, contentType: 'application/gzip',
   });
   months.delete(month);

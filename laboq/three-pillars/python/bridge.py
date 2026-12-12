@@ -15,6 +15,8 @@ PINNED_DATA = {
     "vault_public_cert.pem": "8cd4c9e4c9a53ca5776e4c25d985100aa0c7360b",
 }
 INPUT_KEYS = ("race_id", "features", "final_odds", "price_phase")
+ARCHIVE_VERSION = "three-pillars-wide-consensus-v2"
+INFERENCE_ERRORS = (ValueError, KeyError, ArithmeticError, RuntimeWarning, TypeError)
 
 
 def canonical_reader():
@@ -33,11 +35,15 @@ def canonical_reader():
 
 
 def safe_score(row):
-    from three_pillars_inference import score
-    # Domain warnings are treated as a failed calculation for this race.
+    from three_pillars_inference import score as original_score
+    from wide_consensus_inference import score
+
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
-        return score(row)
+        try:
+            return score(row)
+        except INFERENCE_ERRORS:
+            return {**original_score(row), "consensus_error": "一致ワイドの推論を完了できませんでした"}
 
 
 def historical_records(start, end):
@@ -87,26 +93,33 @@ def historical_day(day):
 
 def daily_totals(records):
     from three_pillars_inference import CONFIG
+    from wide_consensus_inference import ID
+
+    model_ids = [spec["id"] for spec in CONFIG["models"]] + [ID]
 
     days = {}
     for record in records:
         day = record["card"]["date"]
         if day not in days:
             days[day] = {
-                spec["id"]: dict(
-                    id=spec["id"], scoredRaces=0, candidateRaces=0, settledRaces=0,
+                model_id: dict(
+                    id=model_id, scoredRaces=0, candidateRaces=0, settledRaces=0,
                     hitRaces=0, tickets=0, hits=0, settledStake=0, paid=0,
                     pendingStake=0, unavailable=0, unrecorded=0, pending=0, fetchFailures=0,
                 )
-                for spec in CONFIG["models"]
+                for model_id in model_ids
             }
         totals = days[day]
         if "score" not in record:
             for total in totals.values():
                 total["unavailable"] += 1
             continue
-        for pillar in record["score"]["pillars"]:
-            total = totals[pillar["id"]]
+        pillars = {pillar["id"]: pillar for pillar in record["score"]["pillars"]}
+        for model_id, total in totals.items():
+            pillar = pillars.get(model_id)
+            if pillar is None:
+                total["unavailable" if model_id == ID and record["score"].get("consensus_error") else "unrecorded"] += 1
+                continue
             tickets = pillar["tickets"]
             payouts = record["payouts"][pillar["market"]]
             paid = [payouts.get(t["selection"], 0) for t in tickets]
@@ -127,7 +140,7 @@ def export_archive(start, end, folder):
     destination.mkdir(parents=True, exist_ok=True)
     for month, records in groupby(historical_records(start, end), key=lambda row: row["card"]["date"][:7]):
         rows = list(records)
-        payload = {"version": "three-pillars-v1", "month": month, "rows": rows, "totals": daily_totals(rows)}
+        payload = {"version": ARCHIVE_VERSION, "month": month, "rows": rows, "totals": daily_totals(rows)}
         with gzip.open(destination / (month + ".json.gz"), "wt", encoding="utf-8") as stream:
             json.dump(payload, stream, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
@@ -145,6 +158,15 @@ def main():
             if not message.startswith("競輪統合データ"):
                 raise
             value = {"error": message}
+    elif action == "consensus_replay":
+        from wide_consensus_inference import append_consensus
+        payload = json.load(sys.stdin)
+        row = payload["input"]
+        if set(row) != set(INPUT_KEYS):
+            raise ValueError("invalid replay input")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", RuntimeWarning)
+            value = append_consensus(row, payload["score"])
     elif action == "inference":
         row = json.load(sys.stdin)
         if set(row) != set(INPUT_KEYS) or row["price_phase"] not in ("preclose", "final"):

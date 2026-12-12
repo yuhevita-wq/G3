@@ -2,9 +2,12 @@ const models = {
   cross_logit_trio: { title: 'クロスロジット・3連複', short: 'クロス・3連複', style: 'cross', color: '#91f1cd' },
   cross_logit_wide: { title: 'クロスロジット・ワイド', short: 'クロス・ワイド', style: 'wide', color: '#b8b8ff' },
   rulsif_trio: { title: 'RuLSIF・3連複', short: 'RuLSIF・3連複', style: 'density', color: '#f7cc88' },
+  wide_consensus: { title: '一致ワイド（クロスロジット × Shin）', short: '一致ワイド', style: 'consensus', color: '#9edcf8' },
 };
 const markets = { '3rentan': '3連単', '3renpuku': '3連複', '2shatan': '2車単', '2shafuku': '2車複',
   wide: 'ワイド', '2wakutan': '2枠単', '2wakufuku': '2枠複' };
+const consensusId = 'wide_consensus';
+const consensusNote = '一致ワイドは独立した仮想成績です。クロス・ワイドと同じ組番のため、両者の収支は合算しません。';
 const results = { confirmed: '結果確定', pending: '結果未確定', cancelled: '中止・返還',
   failed: '結果取得失敗', unavailable: '払戻未取得', not_offered: '発売なし' };
 const el = (id) => document.getElementById(id);
@@ -181,7 +184,7 @@ function renderRaces() {
   const racePicker = el('race-list');
   const raceMarkup = races.length ? races.map((race) => {
     const groups = race.purchases?.[race.pricePhase]?.groups ?? [];
-    const count = groups.reduce((sum, group) => sum + group.tickets.length, 0);
+    const count = groups.filter((group) => group.id !== consensusId).reduce((sum, group) => sum + group.tickets.length, 0);
     const hit = race.models?.some(({ status }) => status?.verification === 'settled' && status.hits > 0);
     return '<button type="button" class="race-choice' + (hit ? ' race-hit' : '') + '" data-race="' + squash(race.id) +
       '" aria-pressed="' + (race.id === state.id) + '"><strong>' + squash(race.no) +
@@ -203,19 +206,30 @@ function clearRace(clearTrack = false) {
   el('detail').hidden = true;
 }
 
-function renderRacePicks(groups, context, message = '') {
-  const summary = groups.filter((group) => group.tickets.length).map((group) =>
+function renderRacePicks(groups, context, message = '', record) {
+  const consensus = groups.find((group) => group.id === consensusId);
+  const balance = record?.raceBalance?.find((row) => row.id === consensusId);
+  const summary = groups.filter((group) => group.id !== consensusId && group.tickets.length).map((group) =>
     '<div class="selected-pool ' + models[group.id].style + '"><h3>' + squash(models[group.id].title) +
     ' <span class="quiet">' + n(group.tickets.length) + '点</span></h3>' + ticketChips(group.tickets) + '</div>').join('');
   el('race-picks').innerHTML = '<div class="selected-buy-heading"><h3>買う判定の買い目</h3>' +
     (context ? '<span class="quiet">' + squash(context) + '</span>' : '') + '</div>' +
-    (summary || '<p class="quiet">' + squash(message || '買う判定の買い目はありません。') + '</p>');
+    (summary || '<p class="quiet">' + squash(message || '買う判定の買い目はありません。') + '</p>') +
+    (record ? '<div class="selected-pool consensus"><h3>' + models[consensusId].title + '</h3>' +
+      (consensus?.tickets.length ? '<p class="quiet">' + n(consensus.tickets.length) + '点</p>' +
+        (consensus.tickets[0].shin_probability == null ? ticketChips(consensus.tickets) : consensusTable(consensus.tickets, balance))
+        : '<p class="quiet">' + squash(consensus ? '一致候補なし' : record.score?.consensus_error ?? (record.error ? 'データ不足' : '未計算')) + '</p>') +
+      (balance?.stake ? '<p class="quiet">仮想購入 ' + yen(balance.stake) + ' ／ 払戻 ' + yen(balance.paid) +
+        ' ／ 収支 ' + yen(balance.paid == null ? null : balance.paid - balance.stake) + '</p>' : '') +
+      '</div>' : '');
 }
 
 function balanceTable(rows, heading) {
   return '<h3>' + heading + '</h3>' + table(['モデル', '照合済購入額', '払戻', '収支', '未照合購入額'],
-    rows.map((r) => [models[r.id].short, yen(r.settledStake), yen(r.paid),
-      r.settledStake ? (r.profit > 0 ? '+' : '') + yen(r.profit) : '—', yen(r.pendingStake)]));
+    rows.map((r) => r.id === consensusId && !r.scoredRaces
+      ? [models[r.id].short, r.unavailable ? 'データ不足' : '未計算', '—', '—', '—']
+      : [models[r.id].short, yen(r.settledStake), yen(r.paid),
+        r.settledStake ? (r.profit > 0 ? '+' : '') + yen(r.profit) : '—', yen(r.pendingStake)]));
 }
 
 function currentBalanceTables(races) {
@@ -223,9 +237,10 @@ function currentBalanceTables(races) {
     .map(([phase, title]) => {
       const rows = races.flatMap((race) => race.balances?.[phase] ?? []);
       if (!rows.length) return '';
-      const totals = Object.keys(models).map((id) => ({ id, settledStake: 0, paid: 0, pendingStake: 0 }));
+      const totals = Object.keys(models).map((id) => ({ id, scoredRaces: 0, settledStake: 0, paid: 0, pendingStake: 0 }));
       for (const row of rows) {
         const model = totals.find((total) => total.id === row.id);
+        model.scoredRaces++;
         if (row.paid == null) {
           model.pendingStake += row.stake;
         } else {
@@ -246,7 +261,8 @@ function renderCurrentDayBalance() {
   const tables = currentBalanceTables(state.list);
   el('day-current-balances').innerHTML =
     '<h2>日別収支の途中経過</h2><p class="quiet">各モデル1点100円の仮想収支。' + coverage + '</p>' +
-    (tables || '<p class="quiet">' + (purchaseProcessing ? '計算結果を取得中…' : '照合できるデータはありません。') + '</p>');
+    (tables ? tables + '<p class="quiet">' + consensusNote + '</p>'
+      : '<p class="quiet">' + (purchaseProcessing ? '計算結果を取得中…' : '照合できるデータはありません。') + '</p>');
 }
 
 function renderVenueBalance() {
@@ -436,6 +452,15 @@ function ticketTable(tickets, overlap) {
       t.expected_return_proxy.toFixed(4) + '</td><td>' + t.odds_min.toFixed(1) +
       (t.odds_min === t.odds_max ? '' : '〜' + t.odds_max.toFixed(1)) + '</td></tr>').join('') + '</tbody></table></div>';
 }
+function consensusTable(tickets, balance) {
+  const hits = new Set(balance?.hitSelections);
+  return table(['組番', 'オッズ', 'クロス確率', 'クロス期待値', 'Shin確率', 'Shin期待値'],
+    tickets.map((t) => [t.selection + (hits.has(t.selection) ? ' 的中' : ''),
+      t.odds_min.toFixed(1) + (t.odds_min === t.odds_max ? '' : '〜' + t.odds_max.toFixed(1)),
+      pct(t.cross_probability * 100), t.cross_expected_return_proxy.toFixed(4),
+      pct(t.shin_probability * 100), t.shin_expected_return_proxy.toFixed(4)]));
+}
+
 function renderModels(record) {
   const score = record.score ?? record.snapshot?.score;
   const cross = new Set(score?.pillars.find((p) => p.id === 'cross_logit_trio').tickets.map((t) => t.selection));
@@ -445,14 +470,18 @@ function renderModels(record) {
     const p = score?.pillars.find((pillar) => pillar.id === id);
     const source = p && (record.analysis?.source ?? record.snapshot?.source)?.markets?.[p.market];
     const balance = record.raceBalance?.find((row) => row.id === id);
+    const recalculated = id === consensusId && (record.snapshot?.consensusRecalculated || record.analysis?.consensusRecalculated);
+    const missing = record.error || (id === consensusId && score?.consensus_error);
+    const caption = recalculated ? ' ・ 保存済み入力から再計算' : '';
     const range = source ? '価格時点 ' + time(source.observedAt) + ' ／ 取得 ' + time(source.fetchedAt)
       : '競輪統合データの確定オッズ ・ 取得時刻の記録なし';
     return '<article id="model-' + id + '" class="model detail ' + model.style + '"><div class="model-header"><h2 class="model-name">' +
-      model.title + '</h2><span class="candidate-count">' + (p ? p.tickets.length + '点' : record.error ? 'データ不足' : '未計算') +
+      model.title + '</h2><span class="candidate-count">' + (p ? p.tickets.length + '点' : missing ? 'データ不足' : '未計算') +
       '</span></div>' + (p ? '<p class="quiet model-caption">' + range + ' ／ 基準 ' + p.threshold.toFixed(2) +
-      (p.market === 'wide' ? ' ・ 下限オッズで判定' : '') + '</p>' : '') +
-      (p?.tickets.length ? ticketTable(p.tickets, p.market === '3renpuku' ? overlap : new Set()) :
-        '<p class="model-caption">' + squash(p ? '基準を満たす組番なし' : record.error || record.calculationMessage || '計算結果を取得できませんでした。') + '</p>') +
+      (p.market === 'wide' ? ' ・ 下限オッズで判定' : '') + caption + '</p>' : '') +
+      (p?.tickets.length ? (id === consensusId ? consensusTable(p.tickets, balance)
+        : ticketTable(p.tickets, p.market === '3renpuku' ? overlap : new Set())) :
+        '<p class="model-caption">' + squash(p ? '基準を満たす組番なし' : missing || record.calculationMessage || '未計算') + '</p>') +
       (balance ? '<p class="quiet model-caption">仮想購入 ' + yen(balance.stake) + ' ／ 払戻 ' + yen(balance.paid) + ' ／ 収支 ' +
         yen(balance.paid === null ? null : balance.paid - balance.stake) + '</p>' : '') + '</article>';
   }).join('');
@@ -517,7 +546,7 @@ function renderRace(record) {
     ? (liveView ? '締切済み' : '締切済みの固定記録') : context;
   renderRacePicks(closedLiveView ? [] : score?.pillars ?? [], pickLabel,
     closedLiveView ? '締切を過ぎました。確定オッズの公開後に事後検証できます。'
-      : !score ? record.error || record.calculationMessage || '買い目は未計算です。' : '');
+      : !score ? record.error || record.calculationMessage || '買い目は未計算です。' : '', closedLiveView ? null : record);
   const source = record.analysis?.source ?? snapshot?.source;
   if (source?.oddsAt) {
     const times = ['3renpuku', 'wide'].filter((key) => source.markets?.[key]?.observedAt)
@@ -567,7 +596,8 @@ async function loadRace(refresh = false) {
       el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(chosen.track) +
         ' ' + squash(chosen.no) + 'R</h2></div>';
     }
-    renderRacePicks(list?.groups ?? [], list ? context : '', '買い目を確認中…');
+    renderRacePicks(list?.groups ?? [], list ? context : '', '買い目を確認中…',
+      list?.groups.some((group) => group.id === consensusId) ? {} : undefined);
     notice('detail-status', list ? '' : 'レース情報を取得中…');
   }
   try {
@@ -638,7 +668,7 @@ function renderReport(value) {
         ['参加', n(row.candidateRaces) + 'R'], ['計算済', n(row.scoredRaces) + 'R'], ['照合済み参加', n(row.settledRaces) + 'R'],
         ['実測的中', n(row.hitRaces) + 'R / ' + n(row.hits) + '点'], ['実測レース的中率', pct(row.raceHitRate)], ['回収率', pct(row.roi)],
         ['照合済み仮想購入額', yen(row.settledStake)], ['払戻', yen(row.paid)], ['未照合仮想購入額', yen(row.pendingStake)],
-        ['データ不足', n(row.unavailable) + 'R'], ['結果未確定', n(row.pending) + 'R'], ['結果・払戻取得失敗', n(row.fetchFailures) + 'R'],
+        ['データ不足', n(row.unavailable) + 'R'], ['未計算', n(row.unrecorded) + 'R'], ['結果未確定', n(row.pending) + 'R'], ['結果・払戻取得失敗', n(row.fetchFailures) + 'R'],
       ]) + '</article>';
   }).join('');
   const seriesByDay = new Map();
@@ -650,10 +680,10 @@ function renderReport(value) {
       seriesByDay.get(point.day)[row.id] = point;
     }
   }
-  el('report-days').innerHTML = seriesByDay.size ? '<h2>日別収支と累積収支</h2>' +
+  el('report-days').innerHTML = '<p class="quiet">' + consensusNote + '</p>' + (seriesByDay.size ? '<h2>日別収支と累積収支</h2>' +
     table(['開催日', ...Object.values(models).map((m) => m.short + ' 日別 / 累積')],
       [...seriesByDay.entries()].reverse().map(([day, data]) => [day, ...Object.keys(models).map((id) =>
-        yen(data[id]?.daily) + ' / ' + yen(data[id]?.profit))])) : '';
+        yen(data[id]?.daily) + ' / ' + yen(data[id]?.profit))])) : '');
 }
 async function loadReport() {
   const signal = begin('performance');
@@ -669,7 +699,8 @@ async function loadReport() {
       if (signal.aborted) return;
       if (value.status === 'ready') {
         renderReport(value);
-        const source = state.phase === 'final' ? '収録レース・保存済み事後検証' : '固定記録・取得失敗記録';
+        const source = value.previewOnly ? '今回の確定オッズ検証分（保存済み記録は取得できません）'
+          : state.phase === 'final' ? '収録レース・保存済み事後検証' : '固定記録・取得失敗記録';
         notice('report-status', phases[state.phase] + ' ・ ' + start + ' 〜 ' + end + ' ・ ' + source + ' ' + n(value.days) + '日分');
         return;
       }

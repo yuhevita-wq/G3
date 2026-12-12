@@ -1,6 +1,7 @@
 import { settleVehicleTickets } from '../lib/seven-markets.ts';
 
-export const pillarIds = ['cross_logit_trio', 'cross_logit_wide', 'rulsif_trio'];
+export const consensusId = 'wide_consensus';
+export const pillarIds = ['cross_logit_trio', 'cross_logit_wide', 'rulsif_trio', consensusId];
 
 export function settleLive(score, result, pillarId) {
   const pillar = score.pillars.find((p) => p.id === pillarId);
@@ -25,6 +26,7 @@ export function settleHistorical(record, pillarId) {
 export function raceStatus(record, id) {
   if (!record?.score) return record?.error ? 'unavailable' : 'unrecorded';
   const pillar = record.score.pillars.find((p) => p.id === id);
+  if (!pillar) return id === consensusId && record.score.consensus_error ? 'unavailable' : 'unrecorded';
   const { status, value } = record.result ?? {};
   const market = value?.markets?.[pillar.market === 'wide' ? 'wide' : 'trio'];
   const balance = record.payouts ? settleHistorical(record, id) : settleLive(record.score, value, id);
@@ -90,8 +92,15 @@ export function aggregateDays(days) {
     const series = [];
     for (const { day, totals } of days) {
       const row = totals.find((r) => r.id === id);
+      if (!row) {
+        const reference = totals[0];
+        total.unrecorded += (reference?.scoredRaces ?? 0) + (reference?.unavailable ?? 0) + (reference?.unrecorded ?? 0);
+        continue;
+      }
       for (const field of countFields) total[field] += row[field] ?? 0;
-      series.push({ day, profit: total.paid - total.settledStake, daily: row.paid - row.settledStake });
+      if (id !== consensusId || row.scoredRaces > 0) {
+        series.push({ day, profit: total.paid - total.settledStake, daily: row.paid - row.settledStake });
+      }
     }
     return { ...calculateRates(total), series };
   });

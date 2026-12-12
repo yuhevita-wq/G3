@@ -9,11 +9,13 @@ import { allRaceMarkets, allRaceResults, daily, raceCardSource } from '../lib/li
 import { dateFromId, validDate } from '../lib/bank.ts';
 import { parseSevenResult } from '../lib/seven-markets.ts';
 import { cardDeadline, cardFeatures, joinOdds, precloseInput, publicOddsInput, markets } from './live-input.mjs';
-import { aggregateDays, pillarIds, raceStatus, settleHistorical, settleLive, summarize } from './ledger.mjs';
+import { aggregateDays, consensusId, pillarIds, raceStatus, settleHistorical, settleLive, summarize } from './ledger.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const python = resolve(here, 'python');
+const consensusVersion = 'wide-consensus-v1';
 const versions = {
+  'wide_consensus_inference.py': '26dd4e1a6496ee068443357526b87e7ba5e20a6a',
   'market_formulas.py': 'ab0a2a5e8f1fdc814eb941dba8e7dc342ec87252',
   'three_pillars_inference.py': '5e12fbf7b2096294d096f066ffe91ced2c2e6c7b',
   'three_pillars_models.json': '82dc8574030a383443045087bb56aebefa78f76a',
@@ -99,7 +101,7 @@ async function readSnapshot(id) {
 
 function runPython(action, dates, payload) {
   const env = { ...process.env, OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1' };
-  if (action === 'inference') delete env.KEIRIN_SEVEN_BET_PRIVATE_KEY_PEM;
+  if (['inference', 'consensus_replay'].includes(action)) delete env.KEIRIN_SEVEN_BET_PRIVATE_KEY_PEM;
   return new Promise((resolve, reject) => {
     const args = [python + '/bridge.py', action, ...(dates ?? [])];
     const child = execFile(process.env.LABOQ_PYTHON || 'python3.12', args, {
@@ -183,7 +185,7 @@ async function snapshot(id) {
 const calculations = new Map();
 
 function calculateRace(id, mode, cardSource, fresh = false) {
-  const key = mode + '/' + id;
+  const key = consensusVersion + '/' + mode + '/' + id;
   const cached = calculations.get(key);
   if (cached && (cached.until === Infinity || (!fresh && cached.until > Date.now()))) return cached.promise;
   const entry = { until: Infinity };
@@ -215,8 +217,29 @@ function calculateRace(id, mode, cardSource, fresh = false) {
   return entry.promise;
 }
 
+const consensusReplays = new Map();
+async function evaluatedRecord(record) {
+  const input = record?.input;
+  if (!input || !record.score || record.score.pillars.some((pillar) => pillar.id === consensusId)) return record;
+  const deadline = Date.parse(input.features?.race?.deadline);
+  const fetched = Date.parse(record.source?.oddsAt);
+  if (input.price_phase === 'preclose' && !(fetched < deadline && Date.parse(record.recordedAt) < deadline)) return record;
+  if (input.price_phase !== 'preclose' && input.price_phase !== 'final') return record;
+  if (!input.final_odds?.wide || !input.final_odds?.['3rentan']) return record;
+  const key = [consensusVersion, input.price_phase, input.race_id, record.recordedAt, record.source?.oddsAt].join('/');
+  if (!consensusReplays.has(key)) {
+    const pending = runPython('consensus_replay', null, { input, score: record.score })
+      .then((score) => ({ ...record, score, consensusRecalculated: true }))
+      .catch(() => record);
+    consensusReplays.set(key, pending);
+    if (consensusReplays.size > 512) consensusReplays.delete(consensusReplays.keys().next().value);
+  }
+  return consensusReplays.get(key);
+}
+
 async function evaluatedRace(id, phase, saved, archived, fixedOnly, fresh) {
-  const replay = fixedOnly && saved ? null : await readReplay(dateFromId(id), id);
+  const replay = fixedOnly && saved ? null : await evaluatedRecord(await readReplay(dateFromId(id), id));
+  if (fixedOnly || Date.now() >= Date.parse(saved?.input?.features?.race?.deadline)) saved = await evaluatedRecord(saved);
   const [source, result] = await Promise.all([
     raceCardSource(id).catch((error) => ({ error: error.message })),
     replay ? resultFor(replay) : liveResult(id),
@@ -226,7 +249,8 @@ async function evaluatedRace(id, phase, saved, archived, fixedOnly, fresh) {
   if (!card) return null;
   const savedView = phase === 'preclose' && !replay ? publicSnapshot(saved) : null;
   const showFixed = savedView && (fixedOnly || Date.now() >= Date.parse(savedView.deadline));
-  const analysis = replay ? { score: replay.score, source: replay.source, pricePhase: 'final', recordedAt: replay.recordedAt }
+  const analysis = replay ? { score: replay.score, source: replay.source, pricePhase: 'final', recordedAt: replay.recordedAt,
+    consensusRecalculated: replay.consensusRecalculated }
     : showFixed ? null : source.card
     ? await calculateRace(id, phase === 'final' ? 'final' : 'auto', source, fresh) : { error: source.error };
   const snapshot = showFixed || (analysis?.pricePhase === 'preclose' && savedView) ? savedView : null;
@@ -234,11 +258,8 @@ async function evaluatedRace(id, phase, saved, archived, fixedOnly, fresh) {
   const payouts = result.value ? Object.fromEntries(Object.entries(result.value.markets).map(([kind, market]) => [
     markets[kind], market,
   ])) : null;
-  const verified = replay?.score ?? (showFixed ? savedView.score : null);
-  const raceBalance = verified ? pillarIds.map((id) => {
-    const { stake, paid } = settleLive(verified, result.value, id);
-    return { id, stake, paid };
-  }) : [];
+  const verified = replay?.score ?? (showFixed ? savedView.score : analysis?.score);
+  const raceBalance = verified ? raceBalances({ score: verified, result }) : [];
   return { card, snapshot, score, analysis, payouts, resultStatus: result.status,
     finishes: result.value?.finishes, raceBalance, error: analysis?.error,
     calculationMessage: analysis?.calculationMessage };
@@ -247,6 +268,7 @@ async function evaluatedRace(id, phase, saved, archived, fixedOnly, fresh) {
 function publicSnapshot(record) {
   if (!record) return null;
   return { score: record.score, recordedAt: record.recordedAt, source: record.source,
+    consensusRecalculated: record.consensusRecalculated,
     deadline: record.input.features.race.deadline, start: record.input.features.race.start_time };
 }
 
@@ -265,18 +287,38 @@ function snapshotCard(record) {
 async function settledRecords(records) {
   const rows = [];
   for (let offset = 0; offset < records.length; offset += 5) {
-    const batch = await Promise.all(records.slice(offset, offset + 5).map(async (record) => ({
-      score: record.score, result: await resultFor(record),
-    })));
+    const batch = await Promise.all(records.slice(offset, offset + 5).map(async (record) => {
+      const [evaluated, result] = await Promise.all([evaluatedRecord(record), resultFor(record)]);
+      return { score: evaluated.score, result };
+    }));
     rows.push(...batch);
   }
   return rows;
 }
 
 const liveSettle = (row, id) => settleLive(row.score, row.result?.value, id);
+const finalPreviews = new Map();
+function rememberFinalPreview(day, row) {
+  const id = row.score.race_id;
+  const previous = finalPreviews.get(id);
+  if (reconciliation(previous?.row.result) === 'confirmed' && reconciliation(row.result) !== 'confirmed') return;
+  finalPreviews.set(id, { day, row });
+  if (finalPreviews.size > 3000) finalPreviews.delete(finalPreviews.keys().next().value);
+}
+function previewDays(start, end) {
+  const grouped = new Map();
+  for (const { day, row } of finalPreviews.values()) {
+    if (day < start || day > end) continue;
+    if (!grouped.has(day)) grouped.set(day, []);
+    grouped.get(day).push(row);
+  }
+  return [...grouped].sort(([a], [b]) => a.localeCompare(b))
+    .map(([day, rows]) => ({ day, totals: summarize(rows, liveSettle) }));
+}
+
 const reportCache = new Map();
 function report(phase, start, end) {
-  const key = [phase, start, end].join('/');
+  const key = [consensusVersion, phase, start, end].join('/');
   const cached = reportCache.get(key);
   if (cached && (cached.status === 'pending' || cached.until > Date.now())) return cached;
   if ([...reportCache.values()].filter((job) => job.status === 'pending').length >= 3) {
@@ -451,7 +493,7 @@ function processRace(day, phase, id, archived, previewOnly) {
         return [];
       });
       const mode = phase === 'final' ? 'final' : 'auto';
-      const reusable = replay ?? (fixed && Date.now() < Date.parse(fixed.input.features.race.deadline) ? fixed : null);
+      const reusable = await evaluatedRecord(replay ?? (fixed && Date.now() < Date.parse(fixed.input.features.race.deadline) ? fixed : null));
       if (reusable) {
         const result = await resultFor(reusable);
         const display = balanceRow(reusable, result);
@@ -496,6 +538,7 @@ function processRace(day, phase, id, archived, previewOnly) {
       }
       const picks = storedPurchaseList(stored);
       const display = balanceRow(stored, settled);
+      if (preview && display.pricePhase === 'final') rememberFinalPreview(day, display);
       return { ...report, preview, resultStatus: reconciliation(settled), models: modelStatuses(display),
         balances: raceBalances(display), purchases: picks && { ...picks, preview } };
     } catch (error) {
@@ -512,11 +555,15 @@ function processRace(day, phase, id, archived, previewOnly) {
 }
 
 function raceBalances(row) {
-  return pillarIds.map((id) => {
-    const { stake, paid } = row.payouts ? settleHistorical(row, id) : settleLive(row.score, row.result?.value, id);
-    return { id, stake, paid };
+  return row.score.pillars.map(({ id, market, tickets }) => {
+    const { stake, paid, hits, rows } = row.payouts ? settleHistorical(row, id) : settleLive(row.score, row.result?.value, id);
+    const hitSelections = row.payouts
+      ? tickets.filter((t) => (row.payouts[market]?.[t.selection] ?? 0) > 0).map((t) => t.selection)
+      : rows.filter((ticket) => ticket.status === 'hit').map((ticket) => ticket.key);
+    return { id, stake, paid, hits, hitSelections };
   });
 }
+
 
 function modelStatuses(row) {
   return pillarIds.map((id) => ({ id, status: raceStatus(row, id) }));
@@ -668,7 +715,8 @@ async function publicRace(id, phase, fresh) {
   const payouts = result.markets ? Object.fromEntries(Object.entries(result.markets).map(([kind, market]) => [
     markets[kind], market,
   ])) : null;
-  return { card: source.card, score: analysis.score, analysis, deadline, payouts, resultStatus: result.status,
+  const raceBalance = analysis.score ? raceBalances({ score: analysis.score, result: { value: result.markets ? result : null } }) : [];
+  return { card: source.card, score: analysis.score, analysis, deadline, payouts, raceBalance, resultStatus: result.status,
     finishes: result.finishes, error: analysis.error, calculationMessage: analysis.calculationMessage };
 }
 
@@ -726,8 +774,14 @@ createServer(async (request, response) => {
       const end = query.get('end') || '';
       if (!validDate(start) || !validDate(end) || start > end) return send(response, { error: '集計期間が不正です' }, 400);
       if (hosted) {
-        const days = await (phase === 'final' ? finalDays(start, end) : liveDays(start, end));
-        return send(response, { status: 'ready', totals: aggregateDays(days), days: days.length, start, end, phase });
+        const queryDays = phase === 'final' ? finalDays(start, end) : liveDays(start, end);
+        let previewOnly = false;
+        const days = await queryDays.catch((error) => {
+          if (phase !== 'final' || !isStorageDenied(error)) throw error;
+          previewOnly = true;
+          return previewDays(start, end);
+        });
+        return send(response, { status: 'ready', totals: aggregateDays(days), days: days.length, start, end, phase, previewOnly });
       }
       const job = report(phase, start, end);
       if (job.status === 'failed') return send(response, { error: job.error }, 503);
@@ -758,7 +812,7 @@ createServer(async (request, response) => {
       ]);
       const archived = rows.find(({ card }) => card.id === id);
       if (archived?.score && !(fixedOnly && saved)) {
-        const raceBalance = pillarIds.map((model) => ({ id: model, ...settleHistorical(archived, model) }));
+        const raceBalance = raceBalances(archived);
         return send(response, { ...archived, archived: true, raceBalance });
       }
       const detail = await evaluatedRace(id, phase, saved, archived, fixedOnly, fresh);

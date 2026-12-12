@@ -56,6 +56,7 @@ h3 { font-size: 1.04rem; line-height: 1.45; }
 .model-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
 .model { --accent: #91f1cd; position: relative; overflow: hidden; border: 1px solid var(--rule); border-top: 3px solid var(--accent); background: var(--panel); border-radius: var(--radius); padding: clamp(14px, 2vw, 20px); min-width: 0; }
 .model.wide, .wide { --accent: #b8b8ff; }
+.model.consensus, .consensus { --accent: #9edcf8; }
 .model.density, .density { --accent: #f7cc88; }
 .model-name { color: var(--accent); letter-spacing: .01em; }
 .model-caption { margin-top: 5px; }
