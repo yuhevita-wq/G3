@@ -72,6 +72,7 @@ function show(view, focus = true) {
   state.view = view;
   if (view !== 'dashboard') {
     active.get('detail')?.abort();
+    active.get('ledger')?.abort();
     clearTimeout(oddsTimer);
   }
   if (view !== 'performance') active.get('performance')?.abort();
@@ -142,8 +143,7 @@ function renderPurchases() {
       const cutoff = Number.isFinite(closing)
         ? '<span class="quiet">締切 ' + new Intl.DateTimeFormat('ja-JP', { ...dateOptions, hour: '2-digit', minute: '2-digit' }).format(closing) + '</span>' : '';
       return '<article class="purchase-race"><header><button type="button" class="purchase-race-link" data-price="' + price + '" data-race="' + squash(race.id) + '">' +
-        squash(race.track) + ' ' + squash(race.no) + 'R</button>' + cutoff +
-        (list.preview ? '<span class="quiet">未保存</span>' : '') + '</header>' +
+        squash(race.track) + ' ' + squash(race.no) + 'R</button>' + cutoff + '</header>' +
         list.groups.map((group) => '<div class="purchase-model ' + models[group.id].style + '"><strong>' +
           squash(models[group.id].title) + '</strong>' + ticketChips(group.tickets) + '</div>').join('') + '</article>';
     }).join('');
@@ -236,7 +236,6 @@ function renderVenueBalance() {
 function renderDay(value, phase) {
   state.list = value.races;
   state.venueTotals = value.venueTotals;
-  state.storageUnavailable = Boolean(value.storageUnavailable);
   if (value.storageUnavailable) {
     el('overview').replaceChildren();
     el('day-balances').textContent = value.warning;
@@ -269,8 +268,7 @@ function renderProcessing(rows, done, total) {
     ['全オッズ取得', n(size('odds')) + 'R'], ['取得成功', n(size('acquired')) + 'R'],
     ['新規推論実行', n(rows.filter((r) => r.executed && !r.reused).length) + 'R'],
     ['新規推論成功', n(rows.filter((r) => r.inferred && !r.reused).length) + 'R'],
-    ['保存済み結果の再利用', n(size('reused')) + 'R'], ['保存済み', n(size('saved')) + 'R'],
-    ['未保存で表示', n(rows.filter((r) => r.preview && r.inferred).length) + 'R'],
+    ['推論結果あり', n(size('inferred')) + 'R'],
     ['処理失敗', n(size('error')) + 'R'],
     ['結果照合済み', n(rows.filter((r) => ['confirmed', 'cancelled'].includes(r.resultStatus)).length) + 'R'],
     ['結果未確定', n(rows.filter((r) => r.resultStatus === 'pending').length) + 'R'],
@@ -286,6 +284,22 @@ function renderProcessing(rows, done, total) {
     return item;
   }));
 }
+async function loadForecastBalances() {
+  const signal = begin('ledger');
+  notice('day-balances', '検証記録を取得中…');
+  try {
+    const value = await api('ledger', {}, { signal });
+    if (signal.aborted) return;
+    state.venueTotals = value.venueTotals;
+    renderVenueBalance();
+    notice('day-balances');
+    el('day-balances').innerHTML = balanceTable(value.totals, '締切前固定記録の日別収支') +
+      balanceTable(value.replayTotals, '確定オッズ・事後検証の日別収支');
+  } catch (error) {
+    if (!signal.aborted) notice('day-balances', error.message, true);
+  }
+}
+
 let dayJob;
 function loadDay() {
   const day = state.day;
@@ -302,15 +316,22 @@ function loadDay() {
     el('processing').hidden = true;
     state.list = [];
     state.venueTotals = [];
-    state.storageUnavailable = false;
+    active.get('ledger')?.abort();
+    if (phase === 'preclose' && el('day-review').open) loadForecastBalances();
     purchaseProcessing = true;
     renderPurchases();
     renderRaces();
     notice('day-status', '開催一覧を取得中…');
     try {
-      const value = await api('day', { phase, day }, { signal });
+      const forecast = phase === 'preclose';
+      const value = await api('day', { phase, day, ...(forecast ? { preview: '1' } : {}) }, { signal });
       if (signal.aborted) return;
-      renderDay(value, phase);
+      if (forecast) {
+        state.list = value.races;
+        renderRaces();
+      } else {
+        renderDay(value, phase);
+      }
       const ids = value.races.map((race) => race.id);
       if (!ids.length) {
         purchaseProcessing = false;
@@ -325,14 +346,12 @@ function loadDay() {
         const selected = ids.slice(offset, offset + 5);
         notice('day-status', '出走表・オッズ取得と三本柱の推論を実行中 ' + processed.size + ' / ' + ids.length + 'R');
         try {
-          const batch = await api('day-process', { phase, day, preview: state.storageUnavailable ? '1' : '0' }, {
+          const batch = await api('day-process', { phase, day, preview: '1',
+            ...(value.storageUnavailable ? { catalog: 'public' } : {}) }, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ids: selected }), signal,
           });
-          for (const report of batch.reports) {
-            processed.set(report.id, report);
-            if (report.preview) state.storageUnavailable = true;
-          }
+          for (const report of batch.reports) processed.set(report.id, report);
         } catch (error) {
           if (signal.aborted) return;
           for (const id of selected) processed.set(id, { id, step: '一括処理リクエスト', error: error.message });
@@ -351,27 +370,10 @@ function loadDay() {
         });
         renderRaces();
       }
-      const reportRows = [...processed.values()];
-      if (state.storageUnavailable) {
-        purchaseProcessing = false;
-        renderDay({ ...value, races: state.list, storageUnavailable: true, venueTotals: [],
-          warning: '保存先にアクセスできません。固定保存と収支集計は停止中です。' }, phase);
-        notice('day-status', '一日分の処理完了 ' + processed.size + ' / ' + ids.length + 'R ・ 未保存で表示 ' +
-          reportRows.filter((row) => row.preview && row.inferred).length + 'R');
-        return;
-      }
-      notice('day-status', '結果・払戻と日別収支を集計中…');
-      const complete = await api('day', { phase, day }, { signal });
-      if (signal.aborted) return;
       purchaseProcessing = false;
-      renderDay(complete.storageUnavailable ? { ...complete, races: state.list } : complete, phase);
-      if (complete.storageUnavailable) {
-        notice('day-status', complete.warning, true);
-        return;
-      }
+      renderRaces();
       notice('day-status', '一日分の処理完了 ' + processed.size + ' / ' + ids.length + 'R ・ 推論結果あり ' +
-        [...processed.values()].filter((row) => row.saved).length + 'R' +
-        (complete.warning ? ' ・ ' + complete.warning : ''));
+        [...processed.values()].filter((row) => row.inferred).length + 'R');
     } catch (error) {
       if (!signal.aborted) {
         purchaseProcessing = false;
@@ -441,8 +443,8 @@ function renderRace(record) {
   const score = record.score ?? snapshot?.score;
   const pricePhase = score?.pillars[0]?.price_phase;
   const liveView = pricePhase === 'preclose' && Boolean(record.analysis?.score);
-  const context = pricePhase === 'final' ? '確定オッズ・事後検証' + (record.storageUnavailable ? '・未保存' : '')
-    : pricePhase === 'preclose' ? (liveView ? '締切前オッズ・未保存' : '締切前の固定記録')
+  const context = pricePhase === 'final' ? '確定オッズ・事後検証'
+    : pricePhase === 'preclose' ? (liveView ? '締切前オッズ' : '締切前の固定記録')
     : phases[state.phase];
   el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(card.track) + ' ' + card.no + 'R</h2><p class="quiet">' +
     squash(label(card.date)) + ' ・ ' + squash([card.grade, card.type].filter(Boolean).join(' / ')) + ' ・ ' + context +
@@ -465,17 +467,11 @@ function renderRace(record) {
       'アプリ取得 ' + time(source.oddsAt) + '（日本時間）';
     el('race-picks').prepend(timing);
   }
-  if (record.storageUnavailable) {
-    const warning = document.createElement('p');
-    warning.className = 'quiet';
-    warning.textContent = record.warning;
-    el('race-picks').append(warning);
-  }
   renderModels(record);
   el('model-detail').hidden = !score || closedLiveView;
   renderSupport(record);
   const refreshable = state.phase === 'preclose' && !state.detailPrice && pricePhase !== 'final' &&
-    (!Number.isFinite(deadline) || deadline > Date.now()) && card.date === today();
+    (!Number.isFinite(deadline) || deadline > Date.now()) && card.date >= today();
   if (refreshable) {
     const refresh = document.createElement('button');
     refresh.type = 'button';
@@ -492,24 +488,6 @@ function renderRace(record) {
       loadRace(true);
     }, Math.min(30_000, Math.max(0, deadline - Date.now() + 10)));
   }
-  if (!refreshable || snapshot || !liveView || record.storageUnavailable) return;
-  el('capture').insertAdjacentHTML('beforeend', '<button type="button" class="button primary" id="save">締切前オッズを取得・固定</button><p id="save-status" role="status" class="quiet"></p>');
-  el('save').addEventListener('click', async (event) => {
-    const { id, phase } = state;
-    const stillSelected = () => state.view === 'dashboard' && state.phase === phase && state.id === id;
-    event.currentTarget.disabled = true;
-    el('save-status').textContent = '出走表と全発売券種を照合中…';
-    try {
-      await api('preclose', {id}, {method: 'POST'});
-    } catch (error) {
-      if (stillSelected()) {
-        await loadRace();
-        if (stillSelected()) notice('detail-status', '計算不可 ・ ' + error.message, true);
-      }
-      return;
-    }
-    if (stillSelected()) loadRace();
-  });
 }
 async function loadRace(refresh = false) {
   clearTimeout(oddsTimer);
@@ -528,7 +506,7 @@ async function loadRace(refresh = false) {
     const expired = price === 'preclose' && Date.parse(picks?.deadline) <= Date.now();
     const list = picks?.preview && expired ? null : picks;
     const context = (price === 'final' ? '確定オッズ・事後検証'
-      : expired ? '締切済みの固定記録' : '締切前') + (list?.preview ? '・未保存' : '');
+      : expired ? '締切済みの固定記録' : '締切前');
     if (chosen) {
       el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(chosen.track) +
         ' ' + squash(chosen.no) + 'R</h2></div>';
@@ -539,7 +517,9 @@ async function loadRace(refresh = false) {
   try {
     const query = state.detailPrice === 'preclose' ? { record: 'preclose' }
       : state.detailPrice === 'final' ? { phase: 'final' } : {};
-    const record = await api('race', { ...query, ...(refresh ? { fresh: '1' } : {}) }, { signal });
+    const forecast = state.phase === 'preclose' && state.detailPrice !== 'preclose';
+    const record = await api('race', { ...query, ...(forecast ? { preview: '1' } : {}),
+      ...(refresh ? { fresh: '1' } : {}) }, { signal });
     if (signal.aborted) return;
     el('capture').replaceChildren();
     renderRace(record);
@@ -681,7 +661,15 @@ el('day').addEventListener('change', () => {
 el('today').addEventListener('click', () => {
   state.day = today(); clearRace(); updateDate(); periodDefaults(); loadDay();
 });
-el('refresh').addEventListener('click', loadDay);
+el('refresh').addEventListener('click', () => {
+  loadDay();
+  if (state.id) loadRace(true);
+});
+el('day-review').addEventListener('toggle', () => {
+  if (state.phase !== 'preclose') return;
+  if (el('day-review').open) loadForecastBalances();
+  else active.get('ledger')?.abort();
+});
 el('period').addEventListener('submit', (event) => { event.preventDefault(); loadReport(); });
 updateDate();
 periodDefaults();

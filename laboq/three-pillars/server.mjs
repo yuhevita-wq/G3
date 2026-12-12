@@ -630,27 +630,27 @@ function send(response, data, status = 200) {
   response.end(JSON.stringify(data));
 }
 
-const storageError = '保存先にアクセスできません。買い目は未保存で表示します。固定保存と収支集計は停止中です。';
+const storageError = '検証記録の保存先にアクセスできません。';
 const isStorageDenied = (error) => /Vercel Blob:.*(?:403|forbidden)/i.test(error?.message ?? '');
 
-async function dayWithoutStorage(day, phase) {
+async function publicDay(day, phase) {
   const { races } = await dayCatalog(day, phase);
   return { races: races.map((race) => ({ ...race, models: modelStatuses(null) })),
-    totals: [], replayTotals: [], overviewTotals: [], venueTotals: [], diagnostics: [],
-    storageUnavailable: true, warning: storageError };
+    totals: [], replayTotals: [], overviewTotals: [], venueTotals: [], diagnostics: [] };
 }
 
-async function raceWithoutStorage(id, phase, fresh) {
-  const [source, result] = await Promise.all([
-    raceCardSource(id),
+async function publicRace(id, phase, fresh) {
+  const cardSource = raceCardSource(id);
+  const [source, analysis, result] = await Promise.all([
+    cardSource,
+    cardSource.then((source) => calculateRace(id, phase === 'final' ? 'final' : 'auto', source, fresh)),
     liveResult(id),
   ]);
-  const analysis = await calculateRace(id, phase === 'final' ? 'final' : 'auto', source, fresh);
   const payouts = result.value ? Object.fromEntries(Object.entries(result.value.markets).map(([kind, market]) => [
     markets[kind], market,
   ])) : null;
   return { card: source.card, score: analysis.score, analysis, payouts, resultStatus: result.status,
-    finishes: result.value?.finishes, storageUnavailable: true, warning: storageError,
+    finishes: result.value?.finishes,
     error: analysis.error, calculationMessage: analysis.calculationMessage };
 }
 
@@ -668,6 +668,7 @@ createServer(async (request, response) => {
     const phase = query.get('phase');
     const day = query.get('day') || '';
     const id = query.get('id') || '';
+    const preview = query.get('preview') === '1';
     if (hosted && request.method === 'POST' && pathname === '/api/archive-import') {
       const { importArchive } = await import('./hosting/import.mjs');
       const result = await importArchive(request, query.get('month') || '');
@@ -689,8 +690,8 @@ createServer(async (request, response) => {
       }
       const ids = await requestIds(request);
       if (!ids) return send(response, { error: '対象レースは1〜5件で指定してください' }, 400);
-      const preview = query.get('preview') === '1';
-      const archived = preview ? [] : await archivedDay(day).catch(() => []);
+      const archived = preview && (phase === 'preclose' || query.get('catalog') === 'public')
+        ? [] : await archivedDay(day).catch(() => []);
       const { races } = await dayCatalog(day, phase, archived);
       const allowed = new Set(races.map((race) => race.id));
       if (ids.some((raceId) => !allowed.has(raceId))) return send(response, { error: '指定日の開催対象外です' }, 400);
@@ -716,10 +717,11 @@ createServer(async (request, response) => {
       return send(response, { status, totals, days, start, end, phase }, status === 'ready' ? 200 : 202);
     }
     if (!validDate(day)) return send(response, { error: '日付が不正です' }, 400);
+    if (pathname === '/api/day' && preview) return send(response, await publicDay(day, phase));
     if (pathname === '/api/day' || pathname === '/api/ledger') {
       const dashboard = await dayDashboard(day, phase).catch((error) => {
         if (pathname !== '/api/day' || !isStorageDenied(error)) throw error;
-        return dayWithoutStorage(day, phase);
+        return publicDay(day, phase).then((value) => ({ ...value, storageUnavailable: true, warning: storageError }));
       });
       return send(response, pathname === '/api/day' ? dashboard : {
         totals: dashboard.totals, replayTotals: dashboard.replayTotals, venueTotals: dashboard.venueTotals, diagnostics: dashboard.diagnostics,
@@ -730,6 +732,7 @@ createServer(async (request, response) => {
     }
     const fixedOnly = phase === 'preclose' && query.get('record') === 'preclose';
     const fresh = query.get('fresh') === '1';
+    if (preview) return send(response, await publicRace(id, phase, fresh));
     try {
       const [rows, saved] = await Promise.all([
         archivedDay(day).catch((error) => { if (isStorageDenied(error)) throw error; return []; }),
@@ -744,7 +747,7 @@ createServer(async (request, response) => {
       return detail ? send(response, detail) : send(response, { error: 'レース情報を取得できません' }, 404);
     } catch (error) {
       if (!isStorageDenied(error) || fixedOnly) throw error;
-      return send(response, await raceWithoutStorage(id, phase, fresh));
+      return send(response, await publicRace(id, phase, fresh));
     }
   } catch (error) {
     return send(response, { error: isStorageDenied(error) ? storageError : error instanceof Error ? error.message : '取得できませんでした' }, 503);
