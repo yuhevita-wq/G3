@@ -440,7 +440,7 @@ function processRace(day, phase, id, archived, previewOnly) {
     try {
       if (archived?.score) {
         return { ...report, acquired: true, inferred: true, saved: true, reused: true,
-          pricePhase: 'final', resultStatus: 'confirmed' };
+          pricePhase: 'final', resultStatus: 'confirmed', balances: raceBalances(archived) };
       }
       const [replay, fixed] = preview ? [] : await Promise.all([
         readReplay(day, id),
@@ -456,7 +456,8 @@ function processRace(day, phase, id, archived, previewOnly) {
         const result = await resultFor(reusable);
         const display = balanceRow(reusable, result);
         return { ...existingReport(reusable, display.pricePhase), reused: true, executed: false,
-          resultStatus: reconciliation(result), models: modelStatuses(display), purchases: storedPurchaseList(reusable) };
+          resultStatus: reconciliation(result), models: modelStatuses(display),
+          balances: raceBalances(display), purchases: storedPurchaseList(reusable) };
       }
 
       step = '出走表取得';
@@ -494,8 +495,9 @@ function processRace(day, phase, id, archived, previewOnly) {
         await remoteStore.hostedRecords.saveSettlement(day, id, settled).catch(() => {});
       }
       const picks = storedPurchaseList(stored);
-      return { ...report, preview, resultStatus: reconciliation(settled), models: modelStatuses(balanceRow(stored, settled)),
-        purchases: picks && { ...picks, preview } };
+      const display = balanceRow(stored, settled);
+      return { ...report, preview, resultStatus: reconciliation(settled), models: modelStatuses(display),
+        balances: raceBalances(display), purchases: picks && { ...picks, preview } };
     } catch (error) {
       const failure = { ...report, preview, step, error: error.message };
       if (preview) return failure;
@@ -507,6 +509,13 @@ function processRace(day, phase, id, archived, previewOnly) {
   })().finally(() => processing.delete(key));
   processing.set(key, job);
   return job;
+}
+
+function raceBalances(row) {
+  return pillarIds.map((id) => {
+    const { stake, paid } = row.payouts ? settleHistorical(row, id) : settleLive(row.score, row.result?.value, id);
+    return { id, stake, paid };
+  });
 }
 
 function modelStatuses(row) {
@@ -582,7 +591,9 @@ async function dayDashboard(day, phase) {
     const verified = saved ? existingReport(saved, chosen.pricePhase)
       : historical?.score ? { id, acquired: true, inferred: true, saved: true, reused: true, pricePhase: 'final' } : failure;
     if (verified) diagnostics.push({ ...verified, resultStatus: reconciliation(chosen?.result) ?? (historical?.score ? 'confirmed' : undefined) });
+    const final = historical?.score ? historical : replayById.get(id);
     return { ...race, models: modelStatuses(chosen), pricePhase: chosen?.score ? chosen.pricePhase : undefined,
+      balances: final ? { final: raceBalances(final) } : undefined,
       purchases: {
         preclose: phase === 'preclose' ? storedPurchaseList(fixedSaved.get(id)) : null,
         final: historical?.score ? purchaseList(historical.score) : storedPurchaseList(replaySaved.get(id)),

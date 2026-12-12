@@ -218,19 +218,51 @@ function balanceTable(rows, heading) {
       r.settledStake ? (r.profit > 0 ? '+' : '') + yen(r.profit) : '—', yen(r.pendingStake)]));
 }
 
+function currentBalanceTables(races) {
+  return Object.entries({ preclose: '締切前オッズ・今回の照合', final: '確定オッズ・事後検証' })
+    .map(([phase, title]) => {
+      const rows = races.flatMap((race) => race.balances?.[phase] ?? []);
+      if (!rows.length) return '';
+      const totals = Object.keys(models).map((id) => ({ id, settledStake: 0, paid: 0, pendingStake: 0 }));
+      for (const row of rows) {
+        const model = totals.find((total) => total.id === row.id);
+        if (row.paid == null) {
+          model.pendingStake += row.stake;
+        } else {
+          model.settledStake += row.stake;
+          model.paid += row.paid;
+        }
+      }
+      for (const model of totals) model.profit = model.paid - model.settledStake;
+      return balanceTable(totals, title);
+    }).join('');
+}
+
+function renderCurrentDayBalance() {
+  const { processed, failed } = state.dayProgress;
+  const count = state.list.length;
+  const coverage = count ? '処理済み ' + n(processed) + ' / ' + n(count) + 'R' +
+    (failed ? ' ・ 処理失敗 ' + n(failed) + 'R' : '') : '';
+  const tables = currentBalanceTables(state.list);
+  el('day-current-balances').innerHTML =
+    '<h2>日別収支の途中経過</h2><p class="quiet">各モデル1点100円の仮想収支。' + coverage + '</p>' +
+    (tables || '<p class="quiet">' + (purchaseProcessing ? '計算結果を取得中…' : '照合できるデータはありません。') + '</p>');
+}
+
 function renderVenueBalance() {
   const section = el('venue-balances');
   const venue = state.venueTotals?.find((row) => row.track === state.track);
-  section.hidden = !venue;
-  if (!venue) {
+  const current = state.track ? currentBalanceTables(state.list.filter((row) => row.track === state.track)) : '';
+  section.hidden = !venue && !current;
+  if (!venue && !current) {
     section.replaceChildren();
     return;
   }
   const hasRecords = (rows) => rows.some((row) => row.scoredRaces > 0);
-  const fixed = state.phase === 'preclose' && hasRecords(venue.preclose)
+  const fixed = state.phase === 'preclose' && venue && hasRecords(venue.preclose)
     ? balanceTable(venue.preclose, '締切前の固定記録') : '';
-  const final = hasRecords(venue.final) ? balanceTable(venue.final, '確定オッズ・事後検証') : '';
-  section.innerHTML = '<h2>' + squash(venue.track) + 'の収支</h2>' + (fixed + final ||
+  const final = !current && venue && hasRecords(venue.final) ? balanceTable(venue.final, '確定オッズ・事後検証') : '';
+  section.innerHTML = '<h2>' + squash(state.track) + 'の収支</h2>' + (current + fixed + final ||
     '<p class="quiet">この競輪場の集計対象データはまだありません。</p>');
 }
 
@@ -317,9 +349,11 @@ function loadDay() {
     el('processing').hidden = true;
     state.list = [];
     state.venueTotals = [];
+    state.dayProgress = { processed: 0, failed: 0 };
     active.get('ledger')?.abort();
-    if (phase === 'preclose' && el('day-review').open) loadForecastBalances();
+    if (phase === 'preclose' && el('stored-review').open) loadForecastBalances();
     purchaseProcessing = true;
+    renderCurrentDayBalance();
     renderPurchases();
     renderRaces();
     notice('day-status', '開催一覧を取得中…');
@@ -333,9 +367,11 @@ function loadDay() {
       } else {
         renderDay(value, phase);
       }
+      renderCurrentDayBalance();
       const ids = value.races.map((race) => race.id);
       if (!ids.length) {
         purchaseProcessing = false;
+        renderCurrentDayBalance();
         renderRaces();
         notice('day-status', value.warning || 'この日付の開催・収録データはありません。');
         return;
@@ -358,9 +394,12 @@ function loadDay() {
           for (const id of selected) processed.set(id, { id, step: '一括処理リクエスト', error: error.message });
         }
         if (signal.aborted) return;
-        renderProcessing([...processed.values()], processed.size, ids.length);
+        const reports = [...processed.values()];
+        renderProcessing(reports, processed.size, ids.length);
+        state.dayProgress = { processed: processed.size, failed: reports.filter((report) => report.error).length };
         state.list = state.list.map((row) => {
           const report = processed.get(row.id);
+          if (report?.balances) row = { ...row, balances: { ...row.balances, [report.pricePhase]: report.balances } };
           if (report?.models) return { ...row, models: report.models, pricePhase: report.pricePhase,
             purchases: { ...row.purchases, [report.pricePhase]: report.purchases },
           };
@@ -369,15 +408,18 @@ function loadDay() {
           }
           return row;
         });
+        renderCurrentDayBalance();
         renderRaces();
       }
       purchaseProcessing = false;
+      renderCurrentDayBalance();
       renderRaces();
       notice('day-status', '一日分の処理完了 ' + processed.size + ' / ' + ids.length + 'R ・ 推論結果あり ' +
         [...processed.values()].filter((row) => row.inferred).length + 'R');
     } catch (error) {
       if (!signal.aborted) {
         purchaseProcessing = false;
+        renderCurrentDayBalance();
         renderRaces();
         notice('day-status', error.message, true);
       }
@@ -688,9 +730,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) clearTimeout(oddsTimer);
   else if (state.view === 'dashboard' && state.id && state.liveDeadline != null) scheduleOddsRefresh();
 });
-el('day-review').addEventListener('toggle', () => {
+el('stored-review').addEventListener('toggle', () => {
   if (state.phase !== 'preclose') return;
-  if (el('day-review').open) loadForecastBalances();
+  if (el('stored-review').open) loadForecastBalances();
   else active.get('ledger')?.abort();
 });
 el('period').addEventListener('submit', (event) => { event.preventDefault(); loadReport(); });

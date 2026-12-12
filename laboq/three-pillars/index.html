@@ -72,13 +72,17 @@
       </details>
       <details id="day-review" class="support">
         <summary>日別収支・処理状況</summary>
+        <section id="day-current-balances" aria-label="日別収支の途中経過"></section>
         <section id="processing" hidden aria-labelledby="processing-heading">
           <h2 id="processing-heading">一日分の処理状況</h2>
           <div id="processing-counts"></div>
           <details id="processing-details"><summary>失敗理由・照合状況</summary><ul id="processing-errors"></ul></details>
         </section>
         <div id="overview" class="model-grid"></div>
-        <div id="day-balances"></div>
+        <details id="stored-review">
+          <summary>保存済みの検証記録</summary>
+          <div id="day-balances"></div>
+        </details>
       </details>
     </section>
 
