@@ -2,6 +2,7 @@
 
 import gzip
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -29,9 +30,10 @@ def canonical_reader():
         prefix = f"blob {len(content)}\0".encode()
         if hashlib.sha1(prefix + content).hexdigest() != digest:
             raise RuntimeError("競輪統合データの固定版と一致しません")
-    sys.path.insert(0, str(root))
-    from keirin_data import iter_races
-    return iter_races
+    spec = importlib.util.spec_from_file_location("canonical_keirin_data", root / "keirin_data.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.iter_races
 
 
 def safe_score(row):
