@@ -28,6 +28,10 @@ function cardTime(html, label, date) {
   return date + 'T' + time + ':00+09:00';
 }
 
+export function cardDeadline(html, card) {
+  return cardTime(html, '投票締切', card.date);
+}
+
 export function cardFeatures(html, card) {
   const roster = [...card.entries].sort((a, b) => a.car - b.car);
   if (![5, 6, 7, 9].includes(roster.length) || roster.some((e, i) => e.car !== i + 1 || e.absent)) {
@@ -82,7 +86,7 @@ export function cardFeatures(html, card) {
   }
   if (stats.size !== roster.length) fail('全選手の出走表データを取得できません');
   const start = cardTime(html, '発走予定', card.date);
-  const deadline = cardTime(html, '投票締切', card.date);
+  const deadline = cardDeadline(html, card);
   if (Date.parse(start) <= Date.parse(deadline)) fail('発走時刻と締切時刻の関係が不正です');
   return {
     race: {

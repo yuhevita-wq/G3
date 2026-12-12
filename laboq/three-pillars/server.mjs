@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { allRaceMarkets, allRaceResults, daily, raceCardSource } from '../lib/live.ts';
 import { dateFromId, validDate } from '../lib/bank.ts';
-import { cardFeatures, joinOdds, precloseInput, publicOddsInput, markets } from './live-input.mjs';
+import { parseSevenResult } from '../lib/seven-markets.ts';
+import { cardDeadline, cardFeatures, joinOdds, precloseInput, publicOddsInput, markets } from './live-input.mjs';
 import { aggregateDays, pillarIds, raceStatus, settleHistorical, settleLive, summarize } from './ledger.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -640,18 +641,24 @@ async function publicDay(day, phase) {
 }
 
 async function publicRace(id, phase, fresh) {
-  const cardSource = raceCardSource(id);
-  const [source, analysis, result] = await Promise.all([
-    cardSource,
-    cardSource.then((source) => calculateRace(id, phase === 'final' ? 'final' : 'auto', source, fresh)),
-    liveResult(id),
-  ]);
-  const payouts = result.value ? Object.fromEntries(Object.entries(result.value.markets).map(([kind, market]) => [
+  const source = await raceCardSource(id);
+  const analysis = await calculateRace(id, phase === 'final' ? 'final' : 'auto', source, fresh);
+  let deadline = analysis.deadline;
+  if (!deadline) {
+    try { deadline = cardDeadline(source.text, source.card); }
+    catch { /* The upstream card has no verified closing time yet. */ }
+  }
+  let result;
+  try {
+    result = parseSevenResult(source.text, id, source.card.entries, source.card.url);
+  } catch {
+    result = { status: 'failed' };
+  }
+  const payouts = result.markets ? Object.fromEntries(Object.entries(result.markets).map(([kind, market]) => [
     markets[kind], market,
   ])) : null;
-  return { card: source.card, score: analysis.score, analysis, payouts, resultStatus: result.status,
-    finishes: result.value?.finishes,
-    error: analysis.error, calculationMessage: analysis.calculationMessage };
+  return { card: source.card, score: analysis.score, analysis, deadline, payouts, resultStatus: result.status,
+    finishes: result.finishes, error: analysis.error, calculationMessage: analysis.calculationMessage };
 }
 
 createServer(async (request, response) => {

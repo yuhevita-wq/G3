@@ -198,6 +198,7 @@ function clearRace(clearTrack = false) {
   active.get('detail')?.abort();
   state.id = '';
   state.detailPrice = undefined;
+  state.liveDeadline = undefined;
   if (clearTrack) state.track = '';
   el('detail').hidden = true;
 }
@@ -438,6 +439,22 @@ function renderSupport(record) {
     '</section><details class="support"><summary>出走表・ライン</summary><h3>ライン</h3>' + lines +
     '<h3>出走表</h3>' + table(['車番', '選手', '府県', '級班', '競走得点'], entries) + '</details>';
 }
+function scheduleOddsRefresh() {
+  clearTimeout(oddsTimer);
+  const { id, liveDeadline } = state;
+  if (liveDeadline == null || document.hidden) return;
+  const remaining = liveDeadline - Date.now();
+  const cadence = remaining <= 300_000 ? 10_000 : 30_000;
+  oddsTimer = setTimeout(() => {
+    if (state.view !== 'dashboard' || state.id !== id) return;
+    if (liveDeadline <= Date.now()) {
+      renderRacePicks([], '締切済み', '確定オッズの公開を確認中です。');
+      el('model-detail').hidden = true;
+    }
+    loadRace(true);
+  }, Math.min(cadence, Math.max(0, remaining + 10)));
+}
+
 function renderRace(record) {
   const {card, snapshot} = record;
   const score = record.score ?? snapshot?.score;
@@ -446,11 +463,13 @@ function renderRace(record) {
   const context = pricePhase === 'final' ? '確定オッズ・事後検証'
     : pricePhase === 'preclose' ? (liveView ? '締切前オッズ' : '締切前の固定記録')
     : phases[state.phase];
+  const cutoff = snapshot?.deadline ?? record.deadline ?? record.analysis?.deadline;
   el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(card.track) + ' ' + card.no + 'R</h2><p class="quiet">' +
     squash(label(card.date)) + ' ・ ' + squash([card.grade, card.type].filter(Boolean).join(' / ')) + ' ・ ' + context +
     (score ? ' ・ ' + squash(score.model_version) : '') +
-    (snapshot ? '<br>固定保存 ' + time(snapshot.recordedAt) + ' ／ 締切 ' + time(snapshot.deadline) + '（JST）' : '') + '</p></div>';
-  const deadline = Date.parse(snapshot?.deadline ?? record.analysis?.deadline);
+    (snapshot ? '<br>固定保存 ' + time(snapshot.recordedAt) : '') +
+    (cutoff ? (snapshot ? ' ／ ' : '<br>') + '締切 ' + time(cutoff) + '（日本時間）' : '') + '</p></div>';
+  const deadline = Date.parse(cutoff);
   const closedLiveView = liveView && deadline <= Date.now();
   const pickLabel = pricePhase === 'preclose' && deadline <= Date.now()
     ? (liveView ? '締切済み' : '締切済みの固定記録') : context;
@@ -472,6 +491,7 @@ function renderRace(record) {
   renderSupport(record);
   const refreshable = state.phase === 'preclose' && !state.detailPrice && pricePhase !== 'final' &&
     (!Number.isFinite(deadline) || deadline > Date.now()) && card.date >= today();
+  state.liveDeadline = refreshable ? (Number.isFinite(deadline) ? deadline : Infinity) : undefined;
   if (refreshable) {
     const refresh = document.createElement('button');
     refresh.type = 'button';
@@ -479,14 +499,7 @@ function renderRace(record) {
     refresh.textContent = '最新オッズに更新';
     refresh.addEventListener('click', () => loadRace(true));
     el('capture').append(refresh);
-    if (liveView) oddsTimer = setTimeout(() => {
-      if (state.view !== 'dashboard' || state.id !== card.id) return;
-      if (deadline <= Date.now()) {
-        renderRacePicks([], '締切済み', '確定オッズの公開を確認中です。');
-        el('model-detail').hidden = true;
-      }
-      loadRace(true);
-    }, Math.min(30_000, Math.max(0, deadline - Date.now() + 10)));
+    scheduleOddsRefresh();
   }
 }
 async function loadRace(refresh = false) {
@@ -496,6 +509,7 @@ async function loadRace(refresh = false) {
     for (const button of el('capture').querySelectorAll('button')) button.disabled = true;
     notice('detail-status', '最新オッズを取得中…');
   } else {
+    state.liveDeadline = undefined;
     for (const id of ['race-heading', 'model-links', 'capture', 'race-models', 'race-support']) el(id).replaceChildren();
     el('detail').hidden = false;
     el('model-detail').hidden = true;
@@ -528,6 +542,11 @@ async function loadRace(refresh = false) {
     if (!signal.aborted) {
       for (const button of el('capture').querySelectorAll('button')) button.disabled = false;
       notice('detail-status', error.message, true);
+      if (state.liveDeadline > Date.now()) scheduleOddsRefresh();
+      else if (state.liveDeadline != null) {
+        renderRacePicks([], '締切済み', '確定オッズを取得できませんでした。');
+        el('model-detail').hidden = true;
+      }
     }
   }
 }
@@ -664,6 +683,10 @@ el('today').addEventListener('click', () => {
 el('refresh').addEventListener('click', () => {
   loadDay();
   if (state.id) loadRace(true);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearTimeout(oddsTimer);
+  else if (state.view === 'dashboard' && state.id && state.liveDeadline != null) scheduleOddsRefresh();
 });
 el('day-review').addEventListener('toggle', () => {
   if (state.phase !== 'preclose') return;
