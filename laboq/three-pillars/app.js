@@ -70,7 +70,10 @@ function updateDate() {
 }
 function show(view, focus = true) {
   state.view = view;
-  if (view !== 'dashboard') active.get('detail')?.abort();
+  if (view !== 'dashboard') {
+    active.get('detail')?.abort();
+    clearTimeout(oddsTimer);
+  }
   if (view !== 'performance') active.get('performance')?.abort();
   for (const id of ['dashboard', 'performance']) el(id).hidden = id !== view;
   for (const button of document.querySelectorAll('[data-view]')) {
@@ -100,14 +103,11 @@ function ticketChips(tickets) {
 
 let purchaseDeadlineTimer;
 let purchaseProcessing = false;
+let oddsTimer;
 
 function renderPurchases() {
   clearTimeout(purchaseDeadlineTimer);
   const container = el('purchase-groups');
-  if (state.storageUnavailable) {
-    container.textContent = '保存済みの買い目を取得できません。';
-    return;
-  }
   const expanded = new Map([...container.querySelectorAll('details[data-purchase-group]')]
     .map((details) => [details.dataset.purchaseGroup, details.open]));
   const races = [...state.list].sort((a, b) => a.track.localeCompare(b.track, 'ja') || a.no - b.no);
@@ -127,7 +127,7 @@ function renderPurchases() {
       if (closing > now) {
         active.push([race, fixed]);
         nextDeadline = Math.min(nextDeadline, closing);
-      } else {
+      } else if (!fixed.preview) {
         expired.push([race, fixed]);
       }
     }
@@ -142,7 +142,8 @@ function renderPurchases() {
       const cutoff = Number.isFinite(closing)
         ? '<span class="quiet">締切 ' + new Intl.DateTimeFormat('ja-JP', { ...dateOptions, hour: '2-digit', minute: '2-digit' }).format(closing) + '</span>' : '';
       return '<article class="purchase-race"><header><button type="button" class="purchase-race-link" data-price="' + price + '" data-race="' + squash(race.id) + '">' +
-        squash(race.track) + ' ' + squash(race.no) + 'R</button>' + cutoff + '</header>' +
+        squash(race.track) + ' ' + squash(race.no) + 'R</button>' + cutoff +
+        (list.preview ? '<span class="quiet">未保存</span>' : '') + '</header>' +
         list.groups.map((group) => '<div class="purchase-model ' + models[group.id].style + '"><strong>' +
           squash(models[group.id].title) + '</strong>' + ticketChips(group.tickets) + '</div>').join('') + '</article>';
     }).join('');
@@ -159,7 +160,7 @@ function renderPurchases() {
     return;
   }
   container.innerHTML = '<h3>締切前 <span class="quiet">' + counts(active) + '</span></h3>' +
-    (active.length ? listings(active, 'preclose') : '<p class="quiet">' + empty + '</p>') +
+    (active.length ? listings(active, 'live') : '<p class="quiet">' + empty + '</p>') +
     (expired.length ? group('締切済みの固定記録', expired, 'expired', false) : '') +
     (final.length ? group('確定オッズ・事後検証', final, 'final', !active.length) : '');
   if (Number.isFinite(nextDeadline)) {
@@ -193,6 +194,7 @@ function renderRaces() {
 }
 
 function clearRace(clearTrack = false) {
+  clearTimeout(oddsTimer);
   active.get('detail')?.abort();
   state.id = '';
   state.detailPrice = undefined;
@@ -267,7 +269,8 @@ function renderProcessing(rows, done, total) {
     ['全オッズ取得', n(size('odds')) + 'R'], ['取得成功', n(size('acquired')) + 'R'],
     ['新規推論実行', n(rows.filter((r) => r.executed && !r.reused).length) + 'R'],
     ['新規推論成功', n(rows.filter((r) => r.inferred && !r.reused).length) + 'R'],
-    ['保存済み結果の再利用', n(size('reused')) + 'R'], ['推論結果あり', n(size('saved')) + 'R'],
+    ['保存済み結果の再利用', n(size('reused')) + 'R'], ['保存済み', n(size('saved')) + 'R'],
+    ['未保存で表示', n(rows.filter((r) => r.preview && r.inferred).length) + 'R'],
     ['処理失敗', n(size('error')) + 'R'],
     ['結果照合済み', n(rows.filter((r) => ['confirmed', 'cancelled'].includes(r.resultStatus)).length) + 'R'],
     ['結果未確定', n(rows.filter((r) => r.resultStatus === 'pending').length) + 'R'],
@@ -308,12 +311,6 @@ function loadDay() {
       const value = await api('day', { phase, day }, { signal });
       if (signal.aborted) return;
       renderDay(value, phase);
-      if (value.storageUnavailable) {
-        purchaseProcessing = false;
-        renderRaces();
-        notice('day-status', value.warning, true);
-        return;
-      }
       const ids = value.races.map((race) => race.id);
       if (!ids.length) {
         purchaseProcessing = false;
@@ -328,11 +325,14 @@ function loadDay() {
         const selected = ids.slice(offset, offset + 5);
         notice('day-status', '出走表・オッズ取得と三本柱の推論を実行中 ' + processed.size + ' / ' + ids.length + 'R');
         try {
-          const batch = await api('day-process', { phase, day }, {
+          const batch = await api('day-process', { phase, day, preview: state.storageUnavailable ? '1' : '0' }, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ids: selected }), signal,
           });
-          for (const report of batch.reports) processed.set(report.id, report);
+          for (const report of batch.reports) {
+            processed.set(report.id, report);
+            if (report.preview) state.storageUnavailable = true;
+          }
         } catch (error) {
           if (signal.aborted) return;
           for (const id of selected) processed.set(id, { id, step: '一括処理リクエスト', error: error.message });
@@ -351,11 +351,20 @@ function loadDay() {
         });
         renderRaces();
       }
+      const reportRows = [...processed.values()];
+      if (state.storageUnavailable) {
+        purchaseProcessing = false;
+        renderDay({ ...value, races: state.list, storageUnavailable: true, venueTotals: [],
+          warning: '保存先にアクセスできません。固定保存と収支集計は停止中です。' }, phase);
+        notice('day-status', '一日分の処理完了 ' + processed.size + ' / ' + ids.length + 'R ・ 未保存で表示 ' +
+          reportRows.filter((row) => row.preview && row.inferred).length + 'R');
+        return;
+      }
       notice('day-status', '結果・払戻と日別収支を集計中…');
       const complete = await api('day', { phase, day }, { signal });
       if (signal.aborted) return;
       purchaseProcessing = false;
-      renderDay(complete, phase);
+      renderDay(complete.storageUnavailable ? { ...complete, races: state.list } : complete, phase);
       if (complete.storageUnavailable) {
         notice('day-status', complete.warning, true);
         return;
@@ -389,7 +398,7 @@ function renderModels(record) {
   el('model-links').innerHTML = Object.entries(models).map(([id, model]) => '<a href="#model-' + id + '">' + model.short + '</a>').join('');
   el('race-models').innerHTML = Object.entries(models).map(([id, model]) => {
     const p = score?.pillars.find((pillar) => pillar.id === id);
-    const source = p && (record.snapshot?.source ?? record.analysis?.source)?.markets[p.market];
+    const source = p && (record.analysis?.source ?? record.snapshot?.source)?.markets?.[p.market];
     const balance = record.raceBalance?.find((row) => row.id === id);
     const range = source ? '価格時点 ' + time(source.observedAt) + ' ／ 取得 ' + time(source.fetchedAt)
       : '競輪統合データの確定オッズ ・ 取得時刻の記録なし';
@@ -431,22 +440,60 @@ function renderRace(record) {
   const {card, snapshot} = record;
   const score = record.score ?? snapshot?.score;
   const pricePhase = score?.pillars[0]?.price_phase;
-  const context = pricePhase === 'final' ? '確定オッズ・事後検証'
-    : pricePhase === 'preclose' ? (snapshot ? '締切前の固定記録' : '締切前オッズ・未保存')
+  const liveView = pricePhase === 'preclose' && Boolean(record.analysis?.score);
+  const context = pricePhase === 'final' ? '確定オッズ・事後検証' + (record.storageUnavailable ? '・未保存' : '')
+    : pricePhase === 'preclose' ? (liveView ? '締切前オッズ・未保存' : '締切前の固定記録')
     : phases[state.phase];
   el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(card.track) + ' ' + card.no + 'R</h2><p class="quiet">' +
     squash(label(card.date)) + ' ・ ' + squash([card.grade, card.type].filter(Boolean).join(' / ')) + ' ・ ' + context +
     (score ? ' ・ ' + squash(score.model_version) : '') +
     (snapshot ? '<br>固定保存 ' + time(snapshot.recordedAt) + ' ／ 締切 ' + time(snapshot.deadline) + '（JST）' : '') + '</p></div>';
   const deadline = Date.parse(snapshot?.deadline ?? record.analysis?.deadline);
-  const pickLabel = pricePhase === 'preclose' && deadline <= Date.now() ? '締切済みの固定記録' : context;
-  renderRacePicks(score?.pillars ?? [], pickLabel,
-    !score ? record.error || record.calculationMessage || '買い目は未計算です。' : '');
+  const closedLiveView = liveView && deadline <= Date.now();
+  const pickLabel = pricePhase === 'preclose' && deadline <= Date.now()
+    ? (liveView ? '締切済み' : '締切済みの固定記録') : context;
+  renderRacePicks(closedLiveView ? [] : score?.pillars ?? [], pickLabel,
+    closedLiveView ? '締切を過ぎました。確定オッズの公開後に事後検証できます。'
+      : !score ? record.error || record.calculationMessage || '買い目は未計算です。' : '');
+  const source = record.analysis?.source ?? snapshot?.source;
+  if (source?.oddsAt) {
+    const times = ['3renpuku', 'wide'].filter((key) => source.markets?.[key]?.observedAt)
+      .map((key) => markets[key] + ' ' + time(source.markets[key].observedAt));
+    const timing = document.createElement('p');
+    timing.className = 'quiet';
+    timing.textContent = (times.length ? '提供元のオッズ時刻 ' + times.join(' ／ ') + ' ・ ' : '') +
+      'アプリ取得 ' + time(source.oddsAt) + '（日本時間）';
+    el('race-picks').prepend(timing);
+  }
+  if (record.storageUnavailable) {
+    const warning = document.createElement('p');
+    warning.className = 'quiet';
+    warning.textContent = record.warning;
+    el('race-picks').append(warning);
+  }
   renderModels(record);
-  el('model-detail').hidden = !score;
+  el('model-detail').hidden = !score || closedLiveView;
   renderSupport(record);
-  if (state.phase !== 'preclose' || snapshot || pricePhase !== 'preclose' || Date.parse(record.analysis?.deadline) <= Date.now()) return;
-  el('capture').innerHTML = '<button type="button" class="button primary" id="save">締切前オッズを取得・固定</button><p id="save-status" role="status" class="quiet"></p>';
+  const refreshable = state.phase === 'preclose' && !state.detailPrice && pricePhase !== 'final' &&
+    (!Number.isFinite(deadline) || deadline > Date.now()) && card.date === today();
+  if (refreshable) {
+    const refresh = document.createElement('button');
+    refresh.type = 'button';
+    refresh.className = 'button';
+    refresh.textContent = '最新オッズに更新';
+    refresh.addEventListener('click', () => loadRace(true));
+    el('capture').append(refresh);
+    if (liveView) oddsTimer = setTimeout(() => {
+      if (state.view !== 'dashboard' || state.id !== card.id) return;
+      if (deadline <= Date.now()) {
+        renderRacePicks([], '締切済み', '確定オッズの公開を確認中です。');
+        el('model-detail').hidden = true;
+      }
+      loadRace(true);
+    }, Math.min(30_000, Math.max(0, deadline - Date.now() + 10)));
+  }
+  if (!refreshable || snapshot || !liveView || record.storageUnavailable) return;
+  el('capture').insertAdjacentHTML('beforeend', '<button type="button" class="button primary" id="save">締切前オッズを取得・固定</button><p id="save-status" role="status" class="quiet"></p>');
   el('save').addEventListener('click', async (event) => {
     const { id, phase } = state;
     const stillSelected = () => state.view === 'dashboard' && state.phase === phase && state.id === id;
@@ -464,32 +511,44 @@ function renderRace(record) {
     if (stillSelected()) loadRace();
   });
 }
-async function loadRace() {
+async function loadRace(refresh = false) {
+  clearTimeout(oddsTimer);
   const signal = begin('detail');
-  for (const id of ['race-heading', 'model-links', 'capture', 'race-models', 'race-support']) el(id).replaceChildren();
-  el('detail').hidden = false;
-  el('model-detail').hidden = true;
-  el('model-detail').open = false;
-  const chosen = state.list.find((row) => row.id === state.id);
-  const price = state.detailPrice ?? (chosen?.purchases?.final || state.phase === 'final' ? 'final' : 'preclose');
-  const list = chosen?.purchases?.[price];
-  const context = price === 'final' ? '確定オッズ・事後検証'
-    : Date.parse(list?.deadline) <= Date.now() ? '締切済みの固定記録' : '締切前';
-  if (chosen) {
-    el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(chosen.track) +
-      ' ' + squash(chosen.no) + 'R</h2></div>';
+  if (refresh) {
+    for (const button of el('capture').querySelectorAll('button')) button.disabled = true;
+    notice('detail-status', '最新オッズを取得中…');
+  } else {
+    for (const id of ['race-heading', 'model-links', 'capture', 'race-models', 'race-support']) el(id).replaceChildren();
+    el('detail').hidden = false;
+    el('model-detail').hidden = true;
+    el('model-detail').open = false;
+    const chosen = state.list.find((row) => row.id === state.id);
+    const price = state.detailPrice ?? (chosen?.purchases?.final || state.phase === 'final' ? 'final' : 'preclose');
+    const picks = chosen?.purchases?.[price];
+    const expired = price === 'preclose' && Date.parse(picks?.deadline) <= Date.now();
+    const list = picks?.preview && expired ? null : picks;
+    const context = (price === 'final' ? '確定オッズ・事後検証'
+      : expired ? '締切済みの固定記録' : '締切前') + (list?.preview ? '・未保存' : '');
+    if (chosen) {
+      el('race-heading').innerHTML = '<div class="race-heading"><h2>' + squash(chosen.track) +
+        ' ' + squash(chosen.no) + 'R</h2></div>';
+    }
+    renderRacePicks(list?.groups ?? [], list ? context : '', '買い目を確認中…');
+    notice('detail-status', list ? '' : 'レース情報を取得中…');
   }
-  renderRacePicks(list?.groups ?? [], list ? context : '', '買い目を確認中…');
-  notice('detail-status', list ? '' : 'レース情報を取得中…');
   try {
     const query = state.detailPrice === 'preclose' ? { record: 'preclose' }
       : state.detailPrice === 'final' ? { phase: 'final' } : {};
-    const record = await api('race', query, { signal });
+    const record = await api('race', { ...query, ...(refresh ? { fresh: '1' } : {}) }, { signal });
     if (signal.aborted) return;
+    el('capture').replaceChildren();
     renderRace(record);
     notice('detail-status');
   } catch (error) {
-    if (!signal.aborted) notice('detail-status', error.message, true);
+    if (!signal.aborted) {
+      for (const button of el('capture').querySelectorAll('button')) button.disabled = false;
+      notice('detail-status', error.message, true);
+    }
   }
 }
 
@@ -606,10 +665,10 @@ el('dashboard').addEventListener('click', (event) => {
   if (!race) return;
   state.track = race.track;
   state.id = race.id;
-  state.detailPrice = button.dataset.price;
+  state.detailPrice = button.dataset.price === 'live' ? undefined : button.dataset.price;
   renderRaces();
   loadRace();
-  if (state.detailPrice) el('detail').scrollIntoView({ block: 'start' });
+  if (button.dataset.price) el('detail').scrollIntoView({ block: 'start' });
 });
 el('day').addEventListener('change', () => {
   if (!el('day').value || !el('day').validity.valid) return;

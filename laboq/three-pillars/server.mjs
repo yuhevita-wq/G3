@@ -181,10 +181,10 @@ async function snapshot(id) {
 
 const calculations = new Map();
 
-function calculateRace(id, mode, cardSource) {
+function calculateRace(id, mode, cardSource, fresh = false) {
   const key = mode + '/' + id;
   const cached = calculations.get(key);
-  if (cached && cached.until > Date.now()) return cached.promise;
+  if (cached && (cached.until === Infinity || (!fresh && cached.until > Date.now()))) return cached.promise;
   const entry = { until: Infinity };
   entry.promise = (async () => {
     let prepared;
@@ -203,7 +203,6 @@ function calculateRace(id, mode, cardSource) {
       return { calculationMessage: error.message };
     }
   })().then((value) => {
-    entry.value = value;
     const now = Date.now();
     entry.until = value.pricePhase === 'final' ? now + 600_000
       : value.pricePhase === 'preclose' ? Math.min(now + 25_000, Date.parse(value.deadline))
@@ -215,7 +214,7 @@ function calculateRace(id, mode, cardSource) {
   return entry.promise;
 }
 
-async function evaluatedRace(id, phase, saved, archived, fixedOnly = false) {
+async function evaluatedRace(id, phase, saved, archived, fixedOnly, fresh) {
   const replay = fixedOnly && saved ? null : await readReplay(dateFromId(id), id);
   const [source, result] = await Promise.all([
     raceCardSource(id).catch((error) => ({ error: error.message })),
@@ -225,18 +224,21 @@ async function evaluatedRace(id, phase, saved, archived, fixedOnly = false) {
     (await daily(dateFromId(id)).catch(() => [])).find((race) => race.id === id));
   if (!card) return null;
   const savedView = phase === 'preclose' && !replay ? publicSnapshot(saved) : null;
+  const showFixed = savedView && (fixedOnly || Date.now() >= Date.parse(savedView.deadline));
   const analysis = replay ? { score: replay.score, source: replay.source, pricePhase: 'final', recordedAt: replay.recordedAt }
-    : savedView ? null : source.card
-    ? await calculateRace(id, phase === 'final' ? 'final' : 'auto', source) : { error: source.error };
-  const score = savedView?.score ?? analysis?.score;
+    : showFixed ? null : source.card
+    ? await calculateRace(id, phase === 'final' ? 'final' : 'auto', source, fresh) : { error: source.error };
+  const snapshot = showFixed || (analysis?.pricePhase === 'preclose' && savedView) ? savedView : null;
+  const score = analysis?.score ?? (showFixed ? savedView.score : null);
   const payouts = result.value ? Object.fromEntries(Object.entries(result.value.markets).map(([kind, market]) => [
     markets[kind], market,
   ])) : null;
-  const raceBalance = score ? pillarIds.map((id) => {
-    const { stake, paid } = settleLive(score, result.value, id);
+  const verified = replay?.score ?? (showFixed ? savedView.score : null);
+  const raceBalance = verified ? pillarIds.map((id) => {
+    const { stake, paid } = settleLive(verified, result.value, id);
     return { id, stake, paid };
   }) : [];
-  return { card, snapshot: savedView, score, analysis, payouts, resultStatus: result.status,
+  return { card, snapshot, score, analysis, payouts, resultStatus: result.status,
     finishes: result.value?.finishes, raceBalance, error: analysis?.error,
     calculationMessage: analysis?.calculationMessage };
 }
@@ -427,21 +429,27 @@ function balanceRow(record, result) {
 }
 
 const processing = new Map();
-function processRace(day, phase, id, archived) {
-  const key = phase + '/' + id;
+function processRace(day, phase, id, archived, previewOnly) {
+  const key = phase + '/' + id + (previewOnly ? '/preview' : '');
   if (processing.has(key)) return processing.get(key);
   const job = (async () => {
     const report = stages(id);
     let step = '保存記録の確認';
+    let preview = previewOnly;
     try {
       if (archived?.score) {
         return { ...report, acquired: true, inferred: true, saved: true, reused: true,
           pricePhase: 'final', resultStatus: 'confirmed' };
       }
-      const [replay, fixed] = await Promise.all([
+      const [replay, fixed] = preview ? [] : await Promise.all([
         readReplay(day, id),
         phase === 'preclose' ? readSnapshot(id) : null,
-      ]);
+      ]).catch((error) => {
+        if (!isStorageDenied(error)) throw error;
+        preview = true;
+        return [];
+      });
+      const mode = phase === 'final' ? 'final' : 'auto';
       const reusable = replay ?? (fixed && Date.now() < Date.parse(fixed.input.features.race.deadline) ? fixed : null);
       if (reusable) {
         const result = await resultFor(reusable);
@@ -459,7 +467,7 @@ function processRace(day, phase, id, archived) {
       report.line = features.line.length > 0;
       step = '全発売券種のオッズ取得・照合';
       const board = await allRaceMarkets(id);
-      const { input, source } = joinOdds(id, cardSource, board, phase === 'final' ? 'final' : 'auto', features);
+      const { input, source } = joinOdds(id, cardSource, board, mode, features);
       report.odds = true;
       report.acquired = true;
       report.pricePhase = input.price_phase;
@@ -470,19 +478,26 @@ function processRace(day, phase, id, archived) {
       report.inferred = true;
       step = '推論結果の保存';
       const recordedAt = new Date().toISOString();
-      const stored = await persistScore(id, {
-        input, source, score, recordedAt, assets: versions, processing: { ...report, saved: true },
+      const record = { input, source, score, recordedAt, assets: versions };
+      const stored = preview ? record : await persistScore(id, {
+        ...record, processing: { ...report, saved: true },
+      }).catch((error) => {
+        if (!isStorageDenied(error)) throw error;
+        preview = true;
+        return record;
       });
-      report.saved = true;
+      report.saved = !preview;
       step = '結果・払戻の照合';
       const settled = await liveResult(id);
-      if (hosted && ['confirmed', 'cancelled'].includes(reconciliation(settled))) {
+      if (hosted && !preview && ['confirmed', 'cancelled'].includes(reconciliation(settled))) {
         await remoteStore.hostedRecords.saveSettlement(day, id, settled).catch(() => {});
       }
-      return { ...report, resultStatus: reconciliation(settled), models: modelStatuses(balanceRow(stored, settled)),
-        purchases: storedPurchaseList(stored) };
+      const picks = storedPurchaseList(stored);
+      return { ...report, preview, resultStatus: reconciliation(settled), models: modelStatuses(balanceRow(stored, settled)),
+        purchases: picks && { ...picks, preview } };
     } catch (error) {
-      const failure = { ...report, step, error: error.message };
+      const failure = { ...report, preview, step, error: error.message };
+      if (preview) return failure;
       await rememberFailure(day, phase, failure).catch((storageError) => {
         failure.error += ' ／ 処理記録の保存失敗: ' + storageError.message;
       });
@@ -615,7 +630,7 @@ function send(response, data, status = 200) {
   response.end(JSON.stringify(data));
 }
 
-const storageError = '保存先にアクセスできないため、買い目の保存・収支集計を一時停止しています。';
+const storageError = '保存先にアクセスできません。買い目は未保存で表示します。固定保存と収支集計は停止中です。';
 const isStorageDenied = (error) => /Vercel Blob:.*(?:403|forbidden)/i.test(error?.message ?? '');
 
 async function dayWithoutStorage(day, phase) {
@@ -625,13 +640,18 @@ async function dayWithoutStorage(day, phase) {
     storageUnavailable: true, warning: storageError };
 }
 
-async function raceWithoutStorage(id) {
-  const [source, result] = await Promise.all([raceCardSource(id), liveResult(id)]);
+async function raceWithoutStorage(id, phase, fresh) {
+  const [source, result] = await Promise.all([
+    raceCardSource(id),
+    liveResult(id),
+  ]);
+  const analysis = await calculateRace(id, phase === 'final' ? 'final' : 'auto', source, fresh);
   const payouts = result.value ? Object.fromEntries(Object.entries(result.value.markets).map(([kind, market]) => [
     markets[kind], market,
   ])) : null;
-  return { card: source.card, payouts, resultStatus: result.status, finishes: result.value?.finishes,
-    calculationMessage: storageError };
+  return { card: source.card, score: analysis.score, analysis, payouts, resultStatus: result.status,
+    finishes: result.value?.finishes, storageUnavailable: true, warning: storageError,
+    error: analysis.error, calculationMessage: analysis.calculationMessage };
 }
 
 createServer(async (request, response) => {
@@ -669,12 +689,13 @@ createServer(async (request, response) => {
       }
       const ids = await requestIds(request);
       if (!ids) return send(response, { error: '対象レースは1〜5件で指定してください' }, 400);
-      const archived = await archivedDay(day).catch(() => []);
+      const preview = query.get('preview') === '1';
+      const archived = preview ? [] : await archivedDay(day).catch(() => []);
       const { races } = await dayCatalog(day, phase, archived);
       const allowed = new Set(races.map((race) => race.id));
       if (ids.some((raceId) => !allowed.has(raceId))) return send(response, { error: '指定日の開催対象外です' }, 400);
       const byId = new Map(archived.map((row) => [row.card.id, row]));
-      const reports = await Promise.all(ids.map((raceId) => processRace(day, phase, raceId, byId.get(raceId))));
+      const reports = await Promise.all(ids.map((raceId) => processRace(day, phase, raceId, byId.get(raceId), preview)));
       return send(response, { reports });
     }
     if (request.method !== 'GET' || !['/api/day', '/api/race', '/api/ledger', '/api/performance'].includes(pathname)) {
@@ -707,22 +728,23 @@ createServer(async (request, response) => {
     if (!/^\d{16}$/.test(id) || dateFromId(id) !== day) {
       return send(response, { error: 'レースIDと日付が一致しません' }, 400);
     }
+    const fixedOnly = phase === 'preclose' && query.get('record') === 'preclose';
+    const fresh = query.get('fresh') === '1';
     try {
       const [rows, saved] = await Promise.all([
         archivedDay(day).catch((error) => { if (isStorageDenied(error)) throw error; return []; }),
         phase === 'preclose' ? readSnapshot(id) : null,
       ]);
-      const fixedOnly = phase === 'preclose' && query.get('record') === 'preclose';
       const archived = rows.find(({ card }) => card.id === id);
       if (archived?.score && !(fixedOnly && saved)) {
         const raceBalance = pillarIds.map((model) => ({ id: model, ...settleHistorical(archived, model) }));
         return send(response, { ...archived, archived: true, raceBalance });
       }
-      const detail = await evaluatedRace(id, phase, saved, archived, fixedOnly);
+      const detail = await evaluatedRace(id, phase, saved, archived, fixedOnly, fresh);
       return detail ? send(response, detail) : send(response, { error: 'レース情報を取得できません' }, 404);
     } catch (error) {
-      if (!isStorageDenied(error)) throw error;
-      return send(response, await raceWithoutStorage(id));
+      if (!isStorageDenied(error) || fixedOnly) throw error;
+      return send(response, await raceWithoutStorage(id, phase, fresh));
     }
   } catch (error) {
     return send(response, { error: isStorageDenied(error) ? storageError : error instanceof Error ? error.message : '取得できませんでした' }, 503);
