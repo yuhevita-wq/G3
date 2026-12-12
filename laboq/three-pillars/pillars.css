@@ -149,7 +149,7 @@ td:first-child, th:first-child { text-align: left; }
 .race-picker{display:grid;gap:.45rem;margin:0 0 .85rem}
 .race-picker h2{margin:0;font-size:1rem}
 #track-picker{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.35rem}
-#race-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(49px,1fr));gap:.4rem}
+#race-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:.4rem}
 #race-list>.quiet{grid-column:1/-1}
 .track-choice,.race-choice{min-height:42px;border:1px solid var(--rule);border-radius:.55rem;background:var(--panel);color:var(--text);cursor:pointer;font:inherit}
 .track-choice{padding:.4rem .7rem}
@@ -169,6 +169,7 @@ td:first-child, th:first-child { text-align: left; }
 #dashboard>.support #processing{margin:.7rem 0}
 
 .race-choice.race-hit{border:2px solid #f7cc88}
+.race-consensus-label{border-radius:.25rem;background:#9edcf8;color:#102936;padding:.06rem .15rem;white-space:nowrap;font-size:.62rem;font-weight:800;line-height:1.25}
 .race-hit-label{border-radius:.25rem;background:#f7cc88;color:#20170b;padding:.04rem .3rem;font-size:.71rem;font-weight:800;line-height:1.25}
 .race-results h3{margin:0 0 .2rem}
 .race-results>p{margin:.25rem 0}

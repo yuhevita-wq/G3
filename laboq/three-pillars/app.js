@@ -185,10 +185,12 @@ function renderRaces() {
   const raceMarkup = races.length ? races.map((race) => {
     const groups = race.purchases?.[race.pricePhase]?.groups ?? [];
     const count = groups.filter((group) => group.id !== consensusId).reduce((sum, group) => sum + group.tickets.length, 0);
+    const agreement = groups.some((group) => group.id === consensusId && group.tickets.length > 0);
     const hit = race.models?.some(({ status }) => status?.verification === 'settled' && status.hits > 0);
     return '<button type="button" class="race-choice' + (hit ? ' race-hit' : '') + '" data-race="' + squash(race.id) +
       '" aria-pressed="' + (race.id === state.id) + '"><strong>' + squash(race.no) +
-      'R</strong>' + (hit ? '<span class="race-hit-label">的中</span>' : count ? '<small>' + n(count) + '点</small>' : '') +
+      'R</strong>' + (agreement ? '<span class="race-consensus-label">一致ワイド</span>' : '') +
+      (hit ? '<span class="race-hit-label">的中</span>' : count ? '<small>' + n(count) + '点</small>' : '') +
       '</button>';
   }).join('') : '<p class="quiet">' + (tracks.length ? '競輪場を選ぶとレース番号が表示されます。' : '開催場を取得するとレースを選べます。') + '</p>';
   if (racePicker.innerHTML !== raceMarkup) racePicker.innerHTML = raceMarkup;
